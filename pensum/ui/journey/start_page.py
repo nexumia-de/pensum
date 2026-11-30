@@ -60,10 +60,10 @@ class StartPage(JourneySubpage):
                 self.date_check, self.date_row = check, row
                 self.picked = today
                 check.connect("toggled", lambda c: c.get_active() and self._pick(self.picked))
-                calendar = Gtk.Calendar()
-                calendar.connect("day-selected", self._on_calendar)
+                self.calendar = Gtk.Calendar()
+                self.calendar.connect("day-selected", self._on_calendar)
                 button = Gtk.MenuButton(icon_name="x-office-calendar-symbolic",
-                                        popover=Gtk.Popover(child=calendar),
+                                        popover=Gtk.Popover(child=self.calendar),
                                         valign=Gtk.Align.CENTER, tooltip_text=t("ui.start.date"))
                 button.add_css_class("flat")
                 button.update_property([Gtk.AccessibleProperty.LABEL], [t("ui.start.date")])
