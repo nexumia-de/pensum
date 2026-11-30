@@ -12,9 +12,10 @@ if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
 
 from pensum.game import content, records  # noqa: E402
 from pensum.store import dates, tasks  # noqa: E402
+from pensum.store.dataset import Context  # noqa: E402
 from pensum.store.repeat import instances, rules  # noqa: E402
-from journey_support import (button, fresh, iterate, labels, needs_engine, valid,  # noqa: E402
-                             window_with)
+from journey_support import (button, fresh, iterate, labels, needs_engine, started,  # noqa: E402
+                             valid, window_with)
 
 pytestmark = needs_engine
 
@@ -46,6 +47,31 @@ def test_pick_a_date_starts_on_that_day_and_never_before_today(app, tmp_path):
     iterate()
     run = next(v for k, v in run_records(window).items() if k.startswith("run:"))
     assert run["startDay"] == later
+    valid(window)
+    window.close()
+
+
+def test_a_day_selected_in_the_calendar_is_the_start_day(app, tmp_path):
+    """The path a tap takes: the calendar's `day-selected` -> `_on_calendar`
+    -> `_pick` -> Start -> `startJourney`. Selecting the day in code stands
+    in for the tap; the popover and the touch itself are not exercised."""
+    from gi.repository import GLib
+    window = window_with(app, tmp_path, fresh())
+    start = start_page(window)
+    today = window.ds.today()
+    assert start.day == today and not start.date_check.get_active()
+    tomorrow = dates.shift_day(today, 1)
+    year, month, day = (int(part) for part in tomorrow.split("-"))
+    start.calendar.select_day(GLib.DateTime.new_local(year, month, day, 12, 0, 0))
+    iterate()
+    assert start.date_check.get_active() and start.day == tomorrow
+    assert start.date_row.get_subtitle()
+    start._main()
+    iterate()
+    run = next(v for k, v in run_records(window).items() if k.startswith("run:"))
+    assert run["startDay"] == tomorrow
+    station = window.journeys.active()["stations"][0]
+    assert station["acceptedDay"] == tomorrow
     valid(window)
     window.close()
 
@@ -90,6 +116,35 @@ def setup_page(window):
     window.nav.push(SetupPage(window))
     iterate()
     return window.visible_page()
+
+
+def test_a_journey_that_starts_later_says_so_where_its_task_is_set_up(app, tmp_path):
+    """Using a task the user already has leaves today's instance in Today
+    (their task stays theirs), so the page names the day the journey starts."""
+    from pensum.game.sentences import short_date
+    ds = fresh()
+    today = ds.today()
+    tomorrow = dates.shift_day(today, 1)
+    task = tasks.add_task(ds, "Water", Context.today())
+    rule = rules.make_recurring(ds, task["id"], rules.schedule_fields("DAILY", today))
+    started(ds, start=tomorrow)
+    window = window_with(app, tmp_path, ds)
+    page = setup_page(window)
+    hint = content.t("ui.card.starts", date=short_date(tomorrow))
+    assert hint in labels(page) and "Water" in labels(page)
+    page._use(window.journeys.active(), content.journey("gentle-morning")["stages"][0], rule)
+    iterate()
+    assert [t["dueDay"] for t in window.ds.tasks.values() if t.get("repeatCfgId")] == [today]
+    valid(window)
+    window.close()
+
+
+def test_a_journey_that_starts_today_names_no_start_day(app, tmp_path):
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    assert not [text for text in labels(setup_page(window)) if "starts on" in text]
+    window.close()
 
 
 def test_a_station_whose_task_is_gone_says_so(app, tmp_path):

@@ -8,7 +8,7 @@ from gi.repository import Adw, Gtk
 
 from pensum.game import stages
 from pensum.game.content import t
-from pensum.game.sentences import plan_sentence, schedule_text
+from pensum.game.sentences import plan_sentence, schedule_text, short_date
 from pensum.store.repeat import rules
 from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.habits import habit_of
@@ -69,6 +69,10 @@ class SetupPage(JourneySubpage):
                                  title_lines=0, subtitle=t("ui.setup.suggested",
                                                            schedule=schedule_text(stage["schedule"])))
         plan.add(plan_row)
+        # A start day after today: an existing task's instance of today
+        # stays in Today and does not count yet, so the page says when.
+        if (station.get("acceptedDay") or "") > self.model.view["todayStr"]:
+            self.text(t("ui.card.starts", date=short_date(station["acceptedDay"])))
         if station["state"] == "unsupported-repeat":
             cfg = stages.rule_of_binding(self.window.ds, run["runId"], stage["id"])
             self.text(_("Journeys work with tasks that repeat daily, every few days or on "
