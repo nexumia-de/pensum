@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-30
-* **Fix** (#93): `test_reminders_come_without_a_window` failed after `tests/test_ui.py`, because 29 UI tests left their window open on the application all tests share; the reminder watcher then worked on that window's dataset instead of the file. The fixture `app` now closes the windows a test left (an open dialog first, it takes the close request), on top of the session's `application`; a test in `tests/test_reminder_watch.py` leaves a window open on purpose ([development environment](dev-environment.md#run-test-screenshot)).
+* **Fix** (#93): `test_reminders_come_without_a_window` failed after `tests/test_ui.py`, because 29 UI tests left their window open on the application all tests share; the reminder watcher then worked on that window's dataset instead of the file. The fixture `app` now closes the windows a test left (an open dialog first, it takes the close request; a window that stays fails the test's teardown), on top of the session's `application`; a test in `tests/test_reminder_watch.py` leaves a window open on purpose ([development environment](dev-environment.md#run-test-screenshot)).
 
 ## 2026-11-22
 * **New** "Report a Problem…" in the main menu (phosh-toolkit [feedback](../../phosh-toolkit/docs/feedback.md)); the About dialog's issue link is the filled-in bug form. phosh-toolkit pinned at `v0.8.1` (commit `1910057`) in the manifest and the three reusable workflows (`@<commit> # v0.8.1`, were `@main`). No new permission, see [dependencies](dependencies.md#report-a-problem). German text added.

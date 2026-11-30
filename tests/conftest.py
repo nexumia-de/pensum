@@ -76,3 +76,5 @@ def app(application):
             window.close()
         while context.pending():
             context.iteration(False)
+    # A window that refuses to close fails here, not in a later test.
+    assert not application.get_windows(), "a window did not close"
