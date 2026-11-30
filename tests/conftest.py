@@ -43,7 +43,7 @@ def frozen_state(tmp_path):
 
 
 @pytest.fixture(scope="session")
-def app():
+def application():
     """One application for all UI tests, in every test module: a second
     one with the same id can't register on the session bus."""
     import gi
@@ -55,3 +55,24 @@ def app():
     application.register(None)
     Adw.init()
     yield application
+
+
+@pytest.fixture
+def app(application):
+    """The application without a window: one a test left open is closed
+    after it, or the next test's reminder watcher would work on that
+    window's dataset instead of the file (#93)."""
+    yield application
+    import time
+    from gi.repository import GLib
+    context = GLib.MainContext.default()
+    deadline = time.monotonic() + 5
+    while application.get_windows() and time.monotonic() < deadline:
+        for window in application.get_windows():
+            # An open dialog takes the window's close request for itself.
+            dialog = getattr(window, "get_visible_dialog", lambda: None)()
+            if dialog is not None:
+                dialog.force_close()
+            window.close()
+        while context.pending():
+            context.iteration(False)

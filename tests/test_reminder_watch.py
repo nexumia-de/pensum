@@ -76,6 +76,13 @@ def test_a_due_reminder_is_shown_once_and_done_or_snoozed(app, tmp_path, watch):
     window.close()
 
 
+def test_a_window_left_open_ends_with_its_test(app, tmp_path, watch):
+    """What many UI tests do; the next test fails when the window stays
+    (#93)."""
+    window = new_window(app, tmp_path)
+    assert watch._window() is window
+
+
 def test_reminders_come_without_a_window(app, tmp_path, watch):
     """Closed: the watcher reads and writes the file, creates the repeat
     instance of the day and holds the application while a rule reminds."""
