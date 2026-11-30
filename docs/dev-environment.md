@@ -81,6 +81,12 @@ dbus-run-session -- xvfb-run -a /usr/bin/python3.12 -m pytest
 ../phosh-toolkit/scripts/screenshot.sh -i de.nexumia.Pensum -d 4 -e PENSUM_DEMO=1 -e PHOSH_TOOLKIT_TEST_KEYRING=memory -e PYTHONPATH=$PWD:$PYTHONPATH -o shot.png -- /usr/bin/python3.12 -m pensum
 ```
 
+UI tests share one application (fixture `application` in
+`tests/conftest.py`, one per test run: a second one cannot register on
+the session bus). Tests ask for `app`, which closes every window a test
+left open when the test ends, so the next test starts without a window
+and the reminder watcher reads the file (#93).
+
 Other states: `-a app.show-lists`, `-a app.show-current-task`,
 `-a "app.show-list('project:demo-garden')"`. `PENSUM_DEBUG=1` logs
 saves and consistency problems (by kind, never titles).
