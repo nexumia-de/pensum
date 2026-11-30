@@ -81,3 +81,16 @@ with the owner's own folder (make a backup export first):
       sync error, both edits shown.
 - [ ] The same with the owner's server: does it give ETags (strong
       ones)? Without, Day Planner compares the file before writing.
+
+## A journey that starts on a picked day (#100)
+
+A test selects the day on the calendar in code and finds the start day
+kept ([journeys](journeys.md)); the tap in the popover is not tested.
+Left:
+
+- [ ] On the phone: start a journey, **Pick a date**, tap tomorrow in
+      the calendar, **Start**: the row shows tomorrow's date, the card
+      and **Set up the task** say "Your journey starts on …", and
+      **Create the Task** gives a task due tomorrow.
+- [ ] If the journey starts today instead: reopen #100 and say whether
+      the row's date changed when the day was tapped.

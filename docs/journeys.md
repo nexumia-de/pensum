@@ -131,7 +131,10 @@ navigation view so a swipe goes back:
   its thing, the sentence that another of the same kind grows,
   `start_build.py`), set up (with why a station has no task: gone, or
   its repeat ended after starting smaller; the earlier station's task,
-  which stays as it is and can be opened), continue and finished,
+  which stays as it is and can be opened; "Your journey starts on
+  {date}." while the station's `acceptedDay` is after today, because an
+  existing task's instance of today stays in Today and does not count
+  yet), continue and finished,
   station details, weekly look back (1–7 or skip), shelf (a habit whose
   task no longer repeats gets **Set up the task**, the same set-up page
   for that habit), how it motivates you. The full list against QuestArc:
