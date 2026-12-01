@@ -88,9 +88,16 @@ A test selects the day on the calendar in code and finds the start day
 kept ([journeys](journeys.md)); the tap in the popover is not tested.
 Left:
 
-- [ ] On the phone: start a journey, **Pick a date**, tap tomorrow in
+- [x] On the phone: start a journey, **Pick a date**, tap tomorrow in
       the calendar, **Start**: the row shows tomorrow's date, the card
       and **Set up the task** say "Your journey starts on …", and
       **Create the Task** gives a task due tomorrow.
-- [ ] If the journey starts today instead: reopen #100 and say whether
+      (phone 2026-12-01: passed with Day Planner 0.6.1 from the `nexumia`
+      remote, empty data dir, taps in a headless cage at
+      360×720: the row showed tomorrow as soon as the day was tapped,
+      card and set-up page said "Your journey starts on …", `startDay`
+      and `acceptedDay` were tomorrow, the created task and its repeat
+      rule start tomorrow)
+- [x] If the journey starts today instead: reopen #100 and say whether
       the row's date changed when the day was tapped.
+      (phone 2026-12-01: not needed, the journey started tomorrow)
