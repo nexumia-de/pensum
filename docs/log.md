@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-02
+* **New** (#101, QuestArc#183): the start page offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday (on a Sunday) or the 1st (`sentences.tomorrow`, `StartPage._when_group`). The text `ui.start.tomorrow` is on QuestArc's `main` but in no release yet (the manifest pins 4.3.1, the newest is 4.5.1): until the pinned archive has it the row is not shown, never the bare key. Tested with QuestArc's `main` and with an archive without the text; no changelog fragment yet, it comes with the pin that carries the text ([journeys](journeys.md)).
+
 ## 2026-12-01
 * **Update** (#100): the phone checks of a journey started on a picked day pass on the phone with Day Planner 0.6.1 (empty data directory, private session bus, taps in a headless cage at 360×720): tapping tomorrow in **Pick a date**'s calendar shows that day in the row, the card and **Set up the task** say "Your journey starts on …", the data has `startDay` and `acceptedDay` tomorrow, and **Create the Task** gives a task and repeat rule starting tomorrow ([owner checks](owner-checks.md)). The other phone items need the owner's data, Phosh's notification portal, a reboot or a day of use and stay open.
 

@@ -143,6 +143,14 @@ def next_monday(day):
     return dates.shift_day(day, (7 - value.weekday()) % 7 or 7)
 
 
+def tomorrow(day):
+    """Tomorrow as a start day, or None on the two days it would repeat
+    another choice: when it is next Monday (on a Sunday) or the 1st
+    (QuestArc docs/decisions/start-tomorrow.md)."""
+    found = dates.shift_day(day, 1)
+    return None if found in (next_monday(day), first_of_next_month(day)) else found
+
+
 def first_of_next_month(day):
     value = dates.parse_day(day)
     year, month = (value.year + 1, 1) if value.month == 12 else (value.year, value.month + 1)

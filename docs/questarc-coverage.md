@@ -73,6 +73,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | 2 Choose a journey, preview | covered | `choose_page.py` |
 | 3 Start: moment, reason, start day | covered | `start_page.py` |
 | 3 Start: **Pick a date** (today or later) | covered | `start_page.py` |
+| 3 Start: **Tomorrow, {date}** between Today and Next Monday, left out when it is next Monday or the 1st (QuestArc#183) | covered; the row appears with the first QuestArc release that has `ui.start.tomorrow` | `start_page.py`, `pensum/game/sentences.py` (`tomorrow`) |
 | 3 Start: **Tie the new step to** (chain) | covered | `start_page.py` |
 | 3 Start: plan check (optional) | covered | `plan_check.py` |
 | 3 Start: what you build, **Change**; "builds another of the same kind" | covered | `start_build.py` |

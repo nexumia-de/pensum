@@ -9,7 +9,7 @@ from gi.repository import Adw, Gtk
 from pensum.game import content, engine, moments
 from pensum.game.content import t
 from pensum.game.sentences import (capitalise, find_stage, first_of_next_month, next_monday,
-                                   short_date)
+                                   short_date, tomorrow)
 from pensum.ui.journey import plan_check, start_build
 from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.moment_rows import MomentRows
@@ -40,17 +40,22 @@ class StartPage(JourneySubpage):
         self.set_main(label, self._start)
 
     def _when_group(self, today):
-        """Today, next Monday, the first of next month, or **Pick a date**
-        (today or later)."""
+        """Today, tomorrow, next Monday, the first of next month, or **Pick
+        a date** (today or later). Tomorrow waits for a QuestArc release that
+        has its text and is left out when it is next Monday or the 1st."""
         when = self.group(t("ui.start.when"))
         self.day = today
         first = None
-        for label, day in ((t("ui.start.today"), today),
-                           (t("ui.start.monday", date=short_date(next_monday(today))),
-                            next_monday(today)),
-                           (t("ui.start.month", date=short_date(first_of_next_month(today))),
-                            first_of_next_month(today)),
-                           (t("ui.start.date"), None)):
+        options = [(t("ui.start.today"), today)]
+        soon = tomorrow(today)
+        if soon and t("ui.start.tomorrow") != "ui.start.tomorrow":
+            options.append((t("ui.start.tomorrow", date=short_date(soon)), soon))
+        options += [(t("ui.start.monday", date=short_date(next_monday(today))),
+                     next_monday(today)),
+                    (t("ui.start.month", date=short_date(first_of_next_month(today))),
+                     first_of_next_month(today)),
+                    (t("ui.start.date"), None)]
+        for label, day in options:
             check = Gtk.CheckButton(active=day == today, group=first)
             first = first or check
             row = Adw.ActionRow(title=label, activatable_widget=check)
