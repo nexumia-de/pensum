@@ -212,3 +212,15 @@ def test_day_planners_own_texts_follow_the_locale(monkeypatch):
     assert len(template) >= len(wanted) and all(template.values())
     monkeypatch.setenv("LANG", "C.UTF-8")
     assert i18n._("Journey") == "Journey"
+
+
+def test_tomorrow_is_a_start_day_unless_it_repeats_another_choice():
+    """QuestArc docs/decisions/start-tomorrow.md: left out when it is next
+    Monday (on a Sunday) or the 1st (the last day of a month)."""
+    assert sentences.tomorrow("2026-11-04") == "2026-11-05"
+    assert sentences.tomorrow("2026-11-07") == "2026-11-08"  # Saturday
+    assert sentences.tomorrow("2026-11-08") is None  # Sunday: tomorrow is Monday
+    assert sentences.tomorrow("2026-11-30") is None  # tomorrow is 1 December
+    assert sentences.tomorrow("2026-12-31") is None  # tomorrow is 1 January
+    assert sentences.tomorrow("2026-11-29") is None  # Sunday, tomorrow is Monday the 30th
+    assert sentences.tomorrow("2026-02-28") is None  # tomorrow is 1 March

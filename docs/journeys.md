@@ -124,7 +124,10 @@ navigation view so a swipe goes back:
   its menu holds **What you build**, **Stations** (the stations as a list
   with their state in words, `stations_page.py`), pause or resume, end
   (with Undo), the shelf and how QuestArc motivates you.
-- Choose and preview, start (own reason, start day or **Pick a date**,
+- Choose and preview, start (own reason, start day (Today, **Tomorrow**,
+  Next Monday, the 1st of next month; Tomorrow is left out when it is
+  next Monday or the 1st, and shown only when the pinned QuestArc has
+  `ui.start.tomorrow`, 4.5.1 and older have not) or **Pick a date**,
   today or later; **What you build** with "You build: …" and the kinds
   to change it in place, written with the start through `chooseBuild`
   only when the user picked another kind; at a moment that already has

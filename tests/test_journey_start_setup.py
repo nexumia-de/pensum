@@ -10,6 +10,8 @@ import pytest
 if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
     pytest.skip("needs a display", allow_module_level=True)
 
+from gi.repository import Adw, Gtk  # noqa: E402
+
 from pensum.game import content, records  # noqa: E402
 from pensum.store import dates, tasks  # noqa: E402
 from pensum.store.dataset import Context  # noqa: E402
@@ -49,6 +51,68 @@ def test_pick_a_date_starts_on_that_day_and_never_before_today(app, tmp_path):
     assert run["startDay"] == later
     valid(window)
     window.close()
+
+
+def when_rows(widget):
+    """The check buttons of "When to start", in order, with their row titles."""
+    found = []
+    child = widget.get_first_child()
+    while child:
+        if isinstance(child, Adw.ActionRow) and isinstance(child.get_activatable_widget(),
+                                                           Gtk.CheckButton):
+            found.append((child.get_title(), child.get_activatable_widget()))
+        found += when_rows(child)
+        child = child.get_next_sibling()
+    return found
+
+
+def when_options(page):
+    """Only the rows from Today to Pick a date."""
+    rows = when_rows(page)
+    first = next(i for i, (title, _) in enumerate(rows) if title == content.t("ui.start.today"))
+    last = next(i for i, (title, _) in enumerate(rows) if title == content.t("ui.start.date"))
+    return rows[first:last + 1]
+
+
+@pytest.mark.parametrize("today, tomorrow", [
+    ("2026-12-02", "2026-12-03"),  # Wednesday
+    ("2026-12-05", "2026-12-06"),  # Saturday: Sunday is not Monday
+    ("2026-12-06", None),  # Sunday: tomorrow is next Monday
+    ("2026-12-31", None),  # tomorrow is the 1st
+])
+def test_tomorrow_is_offered_between_today_and_next_monday(app, tmp_path, monkeypatch,
+                                                           today, tomorrow):
+    """QuestArc's `ui.start.tomorrow` row, left out when tomorrow is next
+    Monday or the 1st (docs/decisions/start-tomorrow.md there)."""
+    from pensum.game import sentences
+    from pensum.ui.journey import start_page as page
+    window = window_with(app, tmp_path, fresh())
+    monkeypatch.setattr(window.ds, "today", lambda: today)
+    monkeypatch.setattr(page, "t", lambda key, **p: content.t(key, **p)
+                        if key != "ui.start.tomorrow" else "Tomorrow, " + p.get("date", "{date}"))
+    start = start_page(window)
+    rows = when_options(start)
+    titles = [title for title, _ in rows]
+    assert titles[0] == content.t("ui.start.today")
+    if tomorrow is None:
+        assert not any(title.startswith("Tomorrow, ") for title in titles)
+        return
+    want = f"Tomorrow, {sentences.short_date(tomorrow)}"
+    assert titles[1] == want and len(titles) == 5
+    rows[1][1].set_active(True)
+    assert start.day == tomorrow
+    rows[0][1].set_active(True)
+    assert start.day == today
+
+
+def test_without_the_text_in_the_pinned_questarc_there_is_no_tomorrow_row(app, tmp_path):
+    """The pinned release may not have `ui.start.tomorrow` yet: no row
+    then, never the bare key."""
+    if content.t("ui.start.tomorrow") != "ui.start.tomorrow":
+        pytest.skip("this QuestArc has the text")
+    window = window_with(app, tmp_path, fresh())
+    titles = [title for title, _ in when_options(start_page(window))]
+    assert not any("tomorrow" in title.lower() for title in titles) and len(titles) <= 4
 
 
 def test_a_day_selected_in_the_calendar_is_the_start_day(app, tmp_path):
