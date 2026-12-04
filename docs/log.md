@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-04
+* **Update** (#110): CI's apt downloads retry five times (`-o Acquire::Retries=5`, as in Cirro; Ubuntu 24.04's apt default is 3). `real-app` also writes `/etc/apt/apt.conf.d/80-retries` before `npx playwright install --with-deps`, because Playwright runs `apt-get update` and `apt-get install` itself through `sudo` and passes no options.
+
 ## 2026-12-02
 * **New** (#101, QuestArc#183): the start page offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday (on a Sunday) or the 1st (`sentences.tomorrow`, `StartPage._when_group`). The text `ui.start.tomorrow` is on QuestArc's `main` but in no release yet (the manifest pins 4.3.1, the newest is 4.5.1): until the pinned archive has it the row is not shown, never the bare key. Tested with QuestArc's `main` and with an archive without the text; no changelog fragment yet, it comes with the pin that carries the text ([journeys](journeys.md)).
 

@@ -99,7 +99,10 @@ jobs:
           node-version: 22
       - name: Install Playwright with Chromium
         working-directory: tests/real_app
+        # --with-deps runs apt-get itself (sudo, no options passed through),
+        # so its downloads get the retries from apt's configuration.
         run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Start Super Productivity at the pinned version
