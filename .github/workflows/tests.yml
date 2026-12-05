@@ -41,7 +41,7 @@ jobs:
           echo "dir=$PWD/.questarc" >> "$GITHUB_OUTPUT"
       - name: Install dependencies
         run: |
-          apt=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120)
+          apt=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 -o Acquire::Retries=5)
           "${apt[@]}" update -q
           "${apt[@]}" install -y -q --no-install-recommends \
             python3-pytest python3-gi python3-gi-cairo python3-cffi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-rsvg-2.0 gir1.2-soup-3.0 glib-networking gjs \
@@ -99,7 +99,10 @@ jobs:
           node-version: 22
       - name: Install Playwright with Chromium
         working-directory: tests/real_app
+        # --with-deps runs apt-get itself (sudo, no options passed through),
+        # so its downloads get the retries from apt's configuration.
         run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Start Super Productivity at the pinned version
@@ -116,7 +119,7 @@ jobs:
         run: |
           python3 -m venv /tmp/webdav
           /tmp/webdav/bin/pip install --no-deps -r tests/real_app/requirements-webdav.txt
-          sudo apt-get install -y -q --no-install-recommends python3-cffi
+          sudo apt-get -o Acquire::Retries=5 install -y -q --no-install-recommends python3-cffi
           /usr/bin/python3 -m pip install --user --break-system-packages --no-deps -r tests/requirements.txt
       - name: Sync with Super Productivity over WebDAV and read the folder
         env:
