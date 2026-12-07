@@ -40,7 +40,8 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   right. An open task's subtasks follow its row in the same boxed list,
   their check button indented by 24 px (`SUBTASK_INDENT`), so they can be
   ticked off without opening the task (#126); done and backlog tasks stay
-  one row each.
+  one row each. A subtask the list shows as its own row (on Today, planned
+  for today while its parent is not) is not repeated under its parent.
 - **Task** (pushed, swipe back): title, time spent (opens the time
   editor), estimate, Today, planned day and time, deadline, priority,
   project, tags, notes, subtasks, and Delete at the end (out of easy

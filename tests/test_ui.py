@@ -549,6 +549,14 @@ def test_subtasks_show_under_their_task_and_tick_off_there(app, tmp_path):
     iterate()
     late = [r.task_id for r in page.rows if r.get_parent() is page.overdue_list]
     assert late == [parent["id"], first["id"], second["id"]]
+    # A subtask planned for today is in Today by its day: one row only.
+    planning.schedule_day(ds, second["id"], ds.today())
+    window.changed()
+    iterate()
+    late = [r.task_id for r in page.rows if r.get_parent() is page.overdue_list]
+    assert late == [parent["id"], first["id"]]
+    assert [r.task_id for r in page.rows].count(second["id"]) == 1
+    assert validate.problems(ds.data) == []
 
     # A done task keeps its subtasks to itself.
     planning.schedule_day(ds, parent["id"], ds.today())

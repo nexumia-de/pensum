@@ -187,6 +187,9 @@ class TaskListPage(Adw.NavigationPage):
         scrolled = adjustment.get_value()
         self.rows = []
         overdue = ds.overdue_tasks(today) if self.context.kind == "today" else []
+        # A subtask the list shows as its own row (planned for today, its
+        # parent not) is not shown under its parent a second time.
+        self._listed = {t["id"] for t in overdue + open_tasks + done_tasks}
         self.overdue_list.remove_all()
         for task in overdue:
             row = TaskRow(self.window, task["id"], self._overdue_label, self.context)
@@ -241,6 +244,8 @@ class TaskListPage(Adw.NavigationPage):
         from the list (#126). They move among each other, as on the task page."""
         rows = []
         for sub in self.window.ds.subtasks(task):
+            if sub["id"] in self._listed:
+                continue
             row = TaskRow(self.window, sub["id"])
             row.show_as_subtask()
             self.rows.append(row)
