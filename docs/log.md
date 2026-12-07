@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-07
+* **Update** (#126): an open task's subtasks show right under its row in the list (open, sections, overdue), indented, with their own check button and timer, so they are ticked off from the list; they open, reorder and drag among each other as on the task page. A section's count still counts tasks. Done and backlog tasks keep one row each ([design](design.md)).
+
 ## 2026-12-06
 * **Update**: the reusable workflows and the pre-commit hooks of phosh-toolkit are pinned to v0.10.0 (`3cf8d3f`, before v0.8.1). Its Flatpak workflow takes each screenshot once (phone, light) on a pull request instead of at every size and colour scheme, and a newer push cancels the builds of the older one; release pull requests, pushes to the default branch and tags are unchanged. The `phosh-toolkit` module in the manifest stays at its tag.
 

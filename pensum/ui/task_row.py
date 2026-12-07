@@ -52,6 +52,8 @@ def summary(ds, task, today, running_ms=0):
     return " · ".join(parts)
 
 
+SUBTASK_INDENT = 24  # px a subtask's row is indented under its parent's
+
 MOVES = ((N_("Move to Top"), "top", -10_000), (N_("Move Up"), "up", -1),
          (N_("Move Down"), "down", 1), (N_("Move to Bottom"), "bottom", 10_000))
 
@@ -198,6 +200,11 @@ class TaskRow(Adw.ActionRow):
         if order.move(self.window.ds, self.task_id, self.context, offset):
             self.window.changed()
             self.window.focus_task_row(self.task_id)
+
+    def show_as_subtask(self):
+        """Indented under its parent's row in a list, so it reads as part
+        of that task."""
+        self.check.set_margin_start(SUBTASK_INDENT)
 
     @property
     def task(self):

@@ -319,8 +319,8 @@ def test_sections_in_a_list(app, tmp_path):
     page = window.list_page
     assert [g.section_id for g in page.section_groups] == ["demo-launch"]
     launch = page.section_groups[0]
-    loose = [r for r in page.rows if r.get_parent() is page.open_list]
-    inside = [r for r in page.rows if r.get_parent() is launch.list]
+    loose = [r for r in page.rows if r.get_parent() is page.open_list and r.in_main_list]
+    inside = [r for r in page.rows if r.get_parent() is launch.list and r.in_main_list]
     assert len(loose) == 1 and len(inside) == 1 and launch.list.get_visible()
     planned, review = inside[0].task_id, loose[0].task_id
     assert ds.data["section"]["entities"]["demo-launch"]["taskIds"] == [planned]
@@ -394,8 +394,8 @@ def test_sections_in_a_list(app, tmp_path):
     iterate()
     assert "demo-launch" not in ds.data["section"]["entities"]
     assert [g.section_id for g in page.section_groups] == [later_id]
-    assert {r.task_id for r in page.rows if r.get_parent() is page.open_list} == {
-        planned, review}
+    assert {r.task_id for r in page.rows
+            if r.get_parent() is page.open_list and r.in_main_list} == {planned, review}
     assert validate.problems(ds.data) == []
     # A tag's list has no sections and no entry to add one.
     window.show_list(Context("tag", "demo-errands"))
@@ -495,6 +495,68 @@ def test_note_checkbox_and_editing(app, tmp_path):
     box = window.nav.get_visible_page().notes
     assert box.editing and box.switch.get_visible()
     assert window.get_focus() is not box.text
+    window.close()
+
+
+def test_subtasks_show_under_their_task_and_tick_off_there(app, tmp_path):
+    """#126: an open task's subtasks follow its row, indented, in the open
+    list, a section and the overdue list; ticking one there marks it done.
+    Done and backlog tasks stay one row each."""
+    from pensum.store import dates, planning, sections, tasks
+    from pensum.ui import row_drag
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    parent = tasks.add_task(ds, "Clean the kitchen", today)
+    first = tasks.add_subtask(ds, parent["id"], "Dishes")
+    second = tasks.add_subtask(ds, parent["id"], "Floor")
+    other = tasks.add_task(ds, "Call mum", today)
+    window.changed()
+    iterate()
+    page = window.list_page
+    shown = [r.task_id for r in page.rows if r.get_parent() is page.open_list]
+    # New tasks go to the top.
+    assert shown == [other["id"], parent["id"], first["id"], second["id"]]
+    rows = {r.task_id: r for r in page.rows}
+    assert rows[first["id"]].check.get_margin_start() > rows[parent["id"]].check.get_margin_start()
+    assert not rows[first["id"]].in_main_list and rows[parent["id"]].in_main_list
+    # Subtasks reorder among each other, never among the list's tasks.
+    assert row_drag.can_drop(rows[second["id"]], rows[first["id"]])
+    assert not row_drag.can_drop(rows[first["id"]], rows[other["id"]])
+    assert not row_drag.can_drop(rows[other["id"]], rows[first["id"]])
+
+    rows[first["id"]].check.set_active(True)
+    iterate()
+    assert ds.task(first["id"])["isDone"] and not ds.task(parent["id"]).get("isDone")
+    rows = {r.task_id: r for r in page.rows}
+    assert rows[first["id"]].check.get_active()
+    assert "1 of 2 subtasks" in rows[parent["id"]].get_subtitle()
+    assert validate.problems(ds.data) == []
+
+    # In a section: the count names tasks, not rows.
+    section = sections.add(ds, today, "Evening")
+    sections.place(ds, section["id"], parent["id"], None, None)
+    window.changed()
+    iterate()
+    group = page.section_groups[0]
+    inside = [r.task_id for r in page.rows if r.get_parent() is group.list]
+    assert inside == [parent["id"], first["id"], second["id"]]
+    assert "1" in _labels(group.toggle)
+
+    # Overdue: the subtasks come along.
+    planning.schedule_day(ds, parent["id"], dates.shift_day(ds.today(), -2))
+    window.changed()
+    iterate()
+    late = [r.task_id for r in page.rows if r.get_parent() is page.overdue_list]
+    assert late == [parent["id"], first["id"], second["id"]]
+
+    # A done task keeps its subtasks to itself.
+    planning.schedule_day(ds, parent["id"], ds.today())
+    tasks.set_done(ds, parent["id"], True)
+    window.changed()
+    iterate()
+    assert [r.task_id for r in page.rows if r.get_parent() is page.done_list] == [parent["id"]]
+    assert validate.problems(ds.data) == []
     window.close()
 
 
