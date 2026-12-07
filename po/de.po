@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 21:49+0000\n"
+"POT-Creation-Date: 2026-12-07 06:00+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -89,23 +89,23 @@ msgstr ""
 msgid "Support Development"
 msgstr "Entwicklung unterstützen"
 
-#: pensum/preferences.py:10 pensum/ui/sidebar.py:23
+#: pensum/preferences.py:11 pensum/ui/sidebar.py:23
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: pensum/preferences.py:12
+#: pensum/preferences.py:13
 msgid "General"
 msgstr "Allgemein"
 
-#: pensum/preferences.py:14
+#: pensum/preferences.py:15
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
-#: pensum/preferences.py:19
+#: pensum/preferences.py:20
 msgid "Day"
 msgstr "Tag"
 
-#: pensum/preferences.py:20
+#: pensum/preferences.py:21
 msgid ""
 "Work after midnight still counts for the previous day until this hour. "
 "Shared with Super Productivity."
@@ -113,27 +113,43 @@ msgstr ""
 "Arbeit nach Mitternacht zählt bis zu dieser Stunde noch zum vorigen Tag. "
 "Wird mit Super Productivity geteilt."
 
-#: pensum/preferences.py:23
+#: pensum/preferences.py:24
 msgid "Next Day Starts At"
 msgstr "Neuer Tag beginnt um"
 
-#: pensum/preferences.py:29
+#: pensum/preferences.py:30
 msgid "Reminders"
 msgstr "Erinnerungen"
 
-#: pensum/preferences.py:31
+#: pensum/preferences.py:32
 msgid "Remind When Closed"
 msgstr "Auch bei geschlossener App erinnern"
 
-#: pensum/preferences.py:32
+#: pensum/preferences.py:33
 msgid "Day Planner stays in the background while a reminder is waiting"
 msgstr "Day Planner bleibt im Hintergrund, solange eine Erinnerung wartet"
 
+#: pensum/preferences.py:38
+msgid "Repeating Tasks"
+msgstr "Wiederkehrende Aufgaben"
+
+#: pensum/preferences.py:40
+msgid "Move Open Task"
+msgstr "Offene Aufgabe verschieben"
+
 #: pensum/preferences.py:41
+msgid ""
+"When the next day comes and the task is still open, it moves to that day "
+"instead of being added again"
+msgstr ""
+"Ist die Aufgabe am nächsten Tag noch offen, wandert sie auf diesen Tag, "
+"statt noch einmal angelegt zu werden"
+
+#: pensum/preferences.py:51
 msgid "Data"
 msgstr "Daten"
 
-#: pensum/preferences.py:42
+#: pensum/preferences.py:52
 msgid ""
 "Day Planner keeps everything in a Super Productivity backup file and makes "
 "an automatic backup at most every 15 minutes. Use Export Backup to move the "
@@ -144,44 +160,44 @@ msgstr ""
 "„Sicherung exportieren“ übernimmst du die Daten in Super Productivity, mit "
 "„Sicherung importieren“ den umgekehrten Weg."
 
-#: pensum/preferences.py:46
+#: pensum/preferences.py:56
 msgid "Data File"
 msgstr "Datendatei"
 
-#: pensum/preferences.py:47
+#: pensum/preferences.py:57
 msgid "Automatic Backups"
 msgstr "Automatische Sicherungen"
 
-#: pensum/preferences.py:55 pensum/ui/journey/page.py:23
+#: pensum/preferences.py:65 pensum/ui/journey/page.py:23
 #: pensum/ui/journey/page.py:103 pensum/ui/sidebar.py:136
 msgid "Journeys"
 msgstr "Reisen"
 
-#: pensum/preferences.py:56
+#: pensum/preferences.py:66
 msgid "Show on Today"
 msgstr "Auf „Heute“ zeigen"
 
-#: pensum/preferences.py:57
+#: pensum/preferences.py:67
 msgid "The step that is growing, on top of Today's tasks"
 msgstr "Der Schritt, der gerade wächst, über den Aufgaben von heute"
 
-#: pensum/reminder_watch.py:111 pensum/ui/repeat_page.py:119
+#: pensum/reminder_watch.py:112 pensum/ui/repeat_page.py:119
 #: pensum/ui/task_page.py:98
 msgid "Reminder"
 msgstr "Erinnerung"
 
-#: pensum/reminder_watch.py:114
+#: pensum/reminder_watch.py:115
 #, python-brace-format
 msgid "Planned at {time}"
 msgstr "Geplant um {time}"
 
-#: pensum/reminder_watch.py:119 pensum/ui/notes_box.py:89
+#: pensum/reminder_watch.py:120 pensum/ui/notes_box.py:89
 #: pensum/ui/search_page.py:51 pensum/ui/summary_page.py:72
 #: pensum/ui/task_page.py:185
 msgid "Done"
 msgstr "Erledigt"
 
-#: pensum/reminder_watch.py:120
+#: pensum/reminder_watch.py:121
 #, python-brace-format
 msgid "Snooze {minutes} min"
 msgstr "{minutes} Min. später"
@@ -1041,7 +1057,7 @@ msgstr ""
 "„Repeat“ beenden oder ändern, damit du nicht beide behältst, oder sie für "
 "diese Station wieder nehmen."
 
-#: pensum/ui/journey/setup_page.py:74
+#: pensum/ui/journey/setup_page.py:78
 msgid ""
 "Journeys work with tasks that repeat daily, every few days or on chosen "
 "weekdays. You could give the task the suggested schedule, or use another "
@@ -1051,7 +1067,7 @@ msgstr ""
 "gewählten Wochentagen wiederholen. Du könntest der Aufgabe den "
 "vorgeschlagenen Rhythmus geben oder eine andere Aufgabe nehmen."
 
-#: pensum/ui/journey/setup_page.py:78
+#: pensum/ui/journey/setup_page.py:82
 msgid "Use the Suggested Schedule"
 msgstr "Vorgeschlagenen Rhythmus nehmen"
 
@@ -1432,7 +1448,7 @@ msgstr "Schreibe die Uhrzeit so: 14:30"
 msgid "Stopped repeating"
 msgstr "Wiederholung beendet"
 
-#: pensum/ui/repeat_page.py:277 pensum/window.py:212
+#: pensum/ui/repeat_page.py:277 pensum/window.py:213
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1772,8 +1788,8 @@ msgid ""
 "Opens GitHub's form filled in; under Repository access choose Only select "
 "repositories and the sync repository"
 msgstr ""
-"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository "
-"access“ „Only select repositories“ und das Sync-Repository"
+"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository access“ "
+"„Only select repositories“ und das Sync-Repository"
 
 #
 #: pensum/ui/sync_github_setup.py:37 pensum/ui/sync_github_setup.py:38
@@ -2254,6 +2270,6 @@ msgstr "Keine Zeit erfasst"
 msgid "Time sheet exported"
 msgstr "Stundenzettel exportiert"
 
-#: pensum/window.py:110
+#: pensum/window.py:111
 msgid "Can't save the tasks"
 msgstr "Die Aufgaben können nicht gespeichert werden"

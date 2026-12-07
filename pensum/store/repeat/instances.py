@@ -1,7 +1,9 @@
 """Creating the instances of repeat rules, as Super Productivity does
 when the app starts and when the day changes (task-repeat-cfg.service,
 _getActionsForTaskRepeatCfg): one instance per rule for its newest due
-occurrence, with the deterministic id rpt_<rule>_<day>. Completing an
+occurrence, with the deterministic id rpt_<rule>_<day>. With Day
+Planner's own `move_open` (not in Super Productivity, #125) an instance
+still open takes the new occurrence's day instead. Completing an
 instance moves a repeat-from-completion series on, or lets a
 wait-for-completion series make its next instance. No GTK."""
 from datetime import datetime
@@ -66,8 +68,9 @@ def _valid_time(text):
     return hours.isdigit() and minutes.isdigit() and int(hours) < 24 and int(minutes) < 60
 
 
-def create_for(ds, cfg, today, now):
-    """Process one rule for `today`; returns the new instance or None."""
+def create_for(ds, cfg, today, now, move_open=False):
+    """Process one rule for `today`; returns the new instance, the open
+    instance moved to the occurrence day (`move_open`), or None."""
     if cfg.get("isPaused") or not cfg.get("id"):
         return None
     day = schedule.newest_due_day(cfg, today)
@@ -80,22 +83,50 @@ def create_for(ds, cfg, today, now):
         return None
     if day in (cfg.get("deletedInstanceDates") or ()):
         return None
-    if cfg.get("waitForCompletion") and any(
+    undone = [t for t in existing if not t.get("isDone")] if move_open else []
+    if cfg.get("waitForCompletion") and not undone and any(
             not t.get("isDone") for t in existing + archived_instances(ds, cfg["id"])):
         return None
     if cfg.get("skipOverdue") and day < today:
         _advance(cfg, day)
         return None
+    if undone:
+        _advance(cfg, day)
+        return _move(ds, cfg, max(undone, key=lambda t: t.get("created", 0)), day, now)
     task = _new_instance(ds, cfg, task_id, day, now)
     _advance(cfg, day)
+    _set_time(ds, cfg, task, day)
+    if cfg.get("shouldInheritSubtasks"):
+        _add_subtasks(ds, cfg, task, now)
+    return task
+
+
+def _set_time(ds, cfg, task, day):
+    """The rule's start time and reminder on the occurrence day."""
     if _valid_time(cfg.get("startTime")) and cfg.get("remindAt"):
         task.pop("dueDay", None)
         task["dueWithTime"] = due_with_time(cfg["startTime"], day,
                                             dates.day_offset_ms(ds.config))
         if cfg["remindAt"] in REMIND_MINUTES:
             task["remindAt"] = task["dueWithTime"] - REMIND_MINUTES[cfg["remindAt"]] * 60_000
-    if cfg.get("shouldInheritSubtasks"):
-        _add_subtasks(ds, cfg, task, now)
+
+
+def due_day(ds, task):
+    """The logical day a task is planned for, or None."""
+    if task.get("dueWithTime"):
+        return ds.today(task["dueWithTime"])
+    return task.get("dueDay")
+
+
+def _move(ds, cfg, task, day, now):
+    """The open instance takes the occurrence day, planned as a new
+    instance would be; one planned for that day or later stays. Returns
+    the task when it moved."""
+    if (due_day(ds, task) or "") >= day:
+        return None
+    from pensum.store import planning
+    planning.schedule_day(ds, task["id"], day, now)
+    _set_time(ds, cfg, task, day)
     return task
 
 
@@ -146,9 +177,10 @@ def _add_subtasks(ds, cfg, parent, now):
     recalc_parent(ds, parent["id"])
 
 
-def create_due(ds, now=None):
-    """Make every due instance for the logical today; returns the new
-    tasks. Runs at start and when the day changes."""
+def create_due(ds, now=None, move_open=False):
+    """Make every due instance for the logical today (or move the open
+    one, `move_open`); returns the new and moved tasks. Runs at start and
+    when the day changes."""
     now = now or dates.now_ms()
     today = ds.today(now)
     created = []
@@ -156,7 +188,7 @@ def create_due(ds, now=None):
         if cfg.get("isPaused") or (schedule.last_creation_day(cfg) or "") >= today \
                 or today in (cfg.get("deletedInstanceDates") or ()):
             continue
-        task = create_for(ds, cfg, today, now)
+        task = create_for(ds, cfg, today, now, move_open)
         if task:
             created.append(task)
     return created
