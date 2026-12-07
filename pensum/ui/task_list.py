@@ -1,5 +1,6 @@
 """A list of tasks (Today, a project or a tag): the field that adds a task,
-the open tasks with the list's sections, the done ones and the backlog."""
+the open tasks with the list's sections and their subtasks, the done ones
+and the backlog."""
 from gi.repository import Adw, Gtk
 
 from pensum import duration
@@ -186,11 +187,16 @@ class TaskListPage(Adw.NavigationPage):
         scrolled = adjustment.get_value()
         self.rows = []
         overdue = ds.overdue_tasks(today) if self.context.kind == "today" else []
+        # A subtask the list shows as its own row (planned for today, its
+        # parent not) is not shown under its parent a second time.
+        self._listed = {t["id"] for t in overdue + open_tasks + done_tasks}
         self.overdue_list.remove_all()
         for task in overdue:
             row = TaskRow(self.window, task["id"], self._overdue_label, self.context)
             self.rows.append(row)
             self.overdue_list.append(row)
+            for sub in self._subtask_rows(task):
+                self.overdue_list.append(sub)
         self.overdue_list.set_visible(bool(overdue))
         self.overdue_header.set_visible(bool(overdue))
         self.overdue_title.set_label(_("Overdue ({count})").format(count=len(overdue)))
@@ -200,7 +206,8 @@ class TaskListPage(Adw.NavigationPage):
             self.sections_box.remove(group)
         self.section_groups = []
         for section, items in groups:
-            rows = [self._row(task, main=True) for task in items]
+            rows = [r for task in items
+                    for r in [self._row(task, main=True)] + self._subtask_rows(task)]
             group = SectionGroup(self.window, self.context, section, rows)
             self.section_groups.append(group)
             self.sections_box.append(group)
@@ -232,10 +239,26 @@ class TaskListPage(Adw.NavigationPage):
         self.rows.append(row)
         return row
 
+    def _subtask_rows(self, task):
+        """An open task's subtasks, right under it and indented, to tick off
+        from the list (#126). They move among each other, as on the task page."""
+        rows = []
+        for sub in self.window.ds.subtasks(task):
+            if sub["id"] in self._listed:
+                continue
+            row = TaskRow(self.window, sub["id"])
+            row.show_as_subtask()
+            self.rows.append(row)
+            rows.append(row)
+        return rows
+
     def _fill(self, listbox, items, main=False):
+        """`main`: the open tasks, shown with their subtasks."""
         listbox.remove_all()
         for task in items:
             listbox.append(self._row(task, main))
+            for sub in self._subtask_rows(task) if main else ():
+                listbox.append(sub)
         listbox.set_visible(bool(items))
 
     def focus_row(self, task_id):
