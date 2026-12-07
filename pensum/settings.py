@@ -19,6 +19,9 @@ class Settings:
     # Stay in the background while a reminder is pending, so it also
     # comes when the window is closed (pensum.reminder_watch).
     remind_when_closed: bool = True
+    # A repeating task still open moves to its rule's next day instead of
+    # a second one being created (#125; not in Super Productivity).
+    repeat_move_open: bool = True
     # The Super Productivity sync folder last read (pensum.sync): "webdav",
     # "local" or "github", the server, user and folder (the password is in
     # the keyring), the GitHub repository and folder in it (the token is in

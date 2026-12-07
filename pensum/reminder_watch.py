@@ -88,9 +88,10 @@ class ReminderWatch:
         if today == self._day:
             return ds
         self._day = today
-        created = instances.create_due(ds)
+        created = instances.create_due(
+            ds, move_open=self.app.settings_store.load().repeat_move_open)
         if created:
-            log.info("created %d repeat instances in the background", len(created))
+            log.info("created or moved %d repeat instances in the background", len(created))
             self.app.files.save(ds)
         return ds
 

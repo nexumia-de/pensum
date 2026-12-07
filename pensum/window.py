@@ -46,7 +46,8 @@ class Window(Adw.ApplicationWindow):
         from pensum.timer import Timer
         self.timer = Timer(lambda: self.ds, self.changed, self._on_tick)
         from pensum.day_watch import DayWatch
-        self.day_watch = DayWatch(lambda: self.ds, self.changed)
+        self.day_watch = DayWatch(lambda: self.ds, self.changed,
+                                  lambda: self.settings.repeat_move_open)
         from pensum.ui.journey.model import JourneyModel
         self.journeys = JourneyModel(self)
         from pensum.break_watch import BreakWatch
