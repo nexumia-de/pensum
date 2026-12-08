@@ -311,4 +311,11 @@ class Window(Adw.ApplicationWindow):
         if task_id not in self.ds.tasks:
             return
         from pensum.ui.task_page import TaskPage
-        self.nav.push(TaskPage(self, task_id))
+        page = TaskPage(self, task_id)
+        self.nav.push(page)
+        # The push focuses the page's first field, the title, with its text
+        # selected: on the phone that opens the on-screen keyboard over the
+        # page (#121). Drop the focus and the selection, which would keep
+        # the title highlighted and scrolled to its end.
+        self._unfocus()
+        page.title_row.select_region(0, 0)

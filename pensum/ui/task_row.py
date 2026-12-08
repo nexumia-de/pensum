@@ -253,8 +253,12 @@ class TaskRow(Adw.ActionRow):
 
     def _on_done(self, check):
         from pensum.store import tasks
-        tasks.set_done(self.window.ds, self.task_id, check.get_active())
-        self.window.changed()
+        from pensum.ui import row_focus
+
+        def change():
+            tasks.set_done(self.window.ds, self.task_id, check.get_active())
+            self.window.changed()
+        row_focus.keep(self, change)
 
     def _on_play(self, *_):
         self.window.timer.toggle(self.task_id)
