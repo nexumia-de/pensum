@@ -119,18 +119,13 @@ class JourneyPage(Adw.NavigationPage):
                 return None
         self._home()
         if focused and self.step:
-            self.step.focus_check(focused)
+            self.step.restore_focus(*focused)
         return None
 
     def _focused_step(self):
-        """The task whose check button in today's step has the keyboard
-        focus, so a tick that rebuilds the home keeps it there."""
-        focus = self.window.get_focus() if self.step else None
-        while focus is not None and focus is not self.step:
-            if getattr(focus, "task_id", None) and focus.get_parent() is self.step:
-                return focus.task_id
-            focus = focus.get_parent()
-        return None
+        """Which part of a row in today's step has the keyboard focus, so a
+        tick or a timer that rebuilds the home keeps it there."""
+        return self.step.focused(self.window.get_focus()) if self.step else None
 
     def tick(self):
         """The running timer's time in today's step."""
@@ -180,10 +175,10 @@ class JourneyPage(Adw.NavigationPage):
         current = self.model.current()
         if current:
             run, journey, index, station, stage = current
-            self.card = growing_card(run, stage, index, station, view["todayStr"],
-                                     self.show_run)
-            right.append(self.card)
             self.step = TodayStep(self.window, todays_tasks(self.window.ds, view))
+            self.card = growing_card(run, stage, index, station, view["todayStr"],
+                                     self.show_run, step_shown=bool(self.step.rows))
+            right.append(self.card)
             right.append(self.step)
             for banner in banners(self, run, journey, index):
                 right.append(banner)

@@ -6,6 +6,7 @@ from gi.repository import Gtk
 
 from pensum.game.content import t
 from pensum.game.sentences import condition_text, plan_sentence
+from pensum.i18n import _
 
 STATE = {"met": "ui.card.met", "unbound": "ui.card.unbound",
          "unsupported-repeat": "ui.card.unsupported"}
@@ -25,17 +26,17 @@ def state_line(run, station, today):
     return ""
 
 
-def growing_card(run, stage, index, station, today, on_open):
+def growing_card(run, stage, index, station, today, on_open, step_shown=False):
     lines = [t("ui.anchor.growing") + " · " + t("ui.station.of", n=index + 1,
                                                 total=len(run["stations"]))]
     lines.append(plan_sentence(stage, station.get("pair"), run.get("anchor")))
     if station["state"] in ("current", "met"):
         lines.append(condition_text(stage, station))
     state = state_line(run, station, today)
-    if state == t("ui.anchor.today.open"):
-        # Only "Today: still open.": the step's task row stands right
-        # below the card (#117), not only in the task list.
-        state = state.split(". ")[0].rstrip(".") + "."
+    if step_shown and state == t("ui.anchor.today.open"):
+        # QuestArc's line sends the user to the task list; the step's task
+        # row stands right below the card instead (#117).
+        state = _("Today: still open.")
     if state:
         lines.append(state)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["pensum-journey-card"])

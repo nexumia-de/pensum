@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:38+0100\n"
+"POT-Creation-Date: 2026-12-08 02:06+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -847,6 +847,10 @@ msgstr ""
 msgid "Open the Task"
 msgstr "Aufgabe öffnen"
 
+#: pensum/ui/journey/growing_card.py:39
+msgid "Today: still open."
+msgstr "Heute: noch offen."
+
 #: pensum/ui/journey/moment_page.py:24
 msgid "Save"
 msgstr "Speichern"
@@ -1064,11 +1068,11 @@ msgstr ""
 "ihre Wiederholung auf ihrer Seite „Repeat“ pausieren oder beenden, damit du "
 "nicht beide behältst."
 
-#: pensum/ui/journey/today_step.py:48
+#: pensum/ui/journey/today_step.py:55
 msgid "Done today"
 msgstr "Heute erledigt"
 
-#: pensum/ui/journey/today_step.py:58
+#: pensum/ui/journey/today_step.py:65
 msgid "Today’s Step"
 msgstr "Der Schritt von heute"
 

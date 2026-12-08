@@ -94,8 +94,8 @@ def test_nothing_in_the_valley_marks_what_comes_next(app, tmp_path, monkeypatch)
 @needs_engine
 def test_no_moment_yet_is_plain_land(app, tmp_path):
     """Records without any place: the path, a short scene, the words, and
-    A New Moment (at the end of the page while a journey grows, #117).
-    Nothing marks a free place."""
+    A New Moment (the demo journey grows, so at the end of the page and
+    not in the bottom bar, #117). Nothing marks a free place."""
     ds = demo.create()
     records.write(ds, {"anchor:lonely": {"kind": "time", "time": "21:30"}})
     window = new_window(app, tmp_path, ds)
@@ -104,8 +104,8 @@ def test_no_moment_yet_is_plain_land(app, tmp_path):
     iterate()
     assert "After sitting down at my desk" in " ".join(_scene(window).labels)
     page = window.journey_page
-    new = page.new_button if page.model.current() else page.main_button
-    assert new.get_label() == "A New Moment"
+    assert page.model.current() is not None and not page.bottom.get_visible()
+    assert page.new_button.get_label() == "A New Moment"
     window.close()
 
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:38+0100\n"
+"POT-Creation-Date: 2026-12-08 02:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -795,6 +795,10 @@ msgstr ""
 msgid "Open the Task"
 msgstr ""
 
+#: pensum/ui/journey/growing_card.py:39
+msgid "Today: still open."
+msgstr ""
+
 #: pensum/ui/journey/moment_page.py:24
 msgid "Save"
 msgstr ""
@@ -996,11 +1000,11 @@ msgid ""
 "end its repeat on its Repeat page so you don't keep both."
 msgstr ""
 
-#: pensum/ui/journey/today_step.py:48
+#: pensum/ui/journey/today_step.py:55
 msgid "Done today"
 msgstr ""
 
-#: pensum/ui/journey/today_step.py:58
+#: pensum/ui/journey/today_step.py:65
 msgid "Today’s Step"
 msgstr ""
 

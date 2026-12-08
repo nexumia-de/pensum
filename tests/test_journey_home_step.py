@@ -7,6 +7,7 @@ import copy
 from test_ui import _widgets, iterate, needs_engine, new_window, settle, visible  # noqa: F401
 
 from pensum import demo  # noqa: E402
+from pensum.game import records  # noqa: E402
 from pensum.store import backup, dates, validate  # noqa: E402
 from pensum.ui.journey.today_step import todays_tasks  # noqa: E402
 
@@ -49,8 +50,16 @@ def test_todays_step_is_ticked_on_the_home(app, tmp_path, monkeypatch):
     # The card says it is open, without sending the user to the task list.
     card = " ".join(_texts(page.card))
     assert "Today: still open." in card and "task list" not in card
-    # A rebuild of the home keeps the keyboard focus on the check button.
-    row.check.grab_focus()
+    # A rebuild of the home keeps the keyboard focus where it was: on the
+    # timer button (its press rebuilds the home) and on the check button.
+    row.play.grab_focus()
+    row.play.emit("clicked")
+    settle(window)
+    assert window.timer.task_id == task["id"]
+    assert window.get_focus() is page.step.rows[0].play
+    page.step.rows[0].play.emit("clicked")
+    settle(window)
+    page.step.rows[0].check.grab_focus()
     page.refresh()
     assert window.get_focus() is page.step.rows[0].check
     page.step.rows[0].check.set_active(True)
@@ -116,4 +125,43 @@ def test_only_todays_open_or_done_tasks_count(app, tmp_path, monkeypatch):
     paused = copy.deepcopy(view)
     paused["active"]["paused"] = True
     assert todays_tasks(ds, view) == [task_id] and todays_tasks(ds, paused) == []
+    # Yesterday's instance still open: a tick of it counts for yesterday
+    # (QuestArc's backfill window), so only today's stands on the home.
+    late = dict(copy.deepcopy(task), id="late", dueDay=dates.shift_day(ds.today(), -1),
+                created=(task.get("created") or 0) - 86_400_000)
+    ds.tasks["late"] = late
+    assert todays_tasks(ds, view) == [task_id]
+    # Without today's instance, the newest late one is the step.
+    ds.tasks["older"] = dict(late, id="older", dueDay=dates.shift_day(ds.today(), -2))
+    task["dueDay"] = dates.shift_day(ds.today(), 1)
+    assert todays_tasks(ds, view) == ["late"]
+    window.close()
+
+
+@needs_engine
+def test_the_card_keeps_the_task_list_hint_without_a_step(app, tmp_path, monkeypatch):
+    window = _open_home(app, tmp_path, monkeypatch)
+    page = window.journey_page
+    [task_id] = todays_tasks(window.ds, window.journeys.view)
+    # Today's instance moved to tomorrow: no row on the home, so the card
+    # still says where to tick.
+    window.ds.task(task_id)["dueDay"] = dates.shift_day(window.ds.today(), 1)
+    page.refresh()
+    assert not page.step.rows and not page.step.get_visible()
+    assert "task list" in " ".join(_texts(page.card))
+    window.close()
+
+
+@needs_engine
+def test_a_new_moment_is_the_main_action_while_no_journey_grows(app, tmp_path):
+    ds = demo.create()
+    records.write(ds, {key: "" for key in records.load(ds) if key.startswith("run:")})
+    window = new_window(app, tmp_path, ds)
+    window.journeys.refresh_now()
+    window.show_journey()
+    iterate()
+    page = window.journey_page
+    assert page.model.current() is None and page.step is None and page.new_button is None
+    assert page.bottom.get_visible() and page.main_button.get_label() == "A New Moment"
+    assert "suggested-action" in page.main_button.get_css_classes()
     window.close()

@@ -17,29 +17,36 @@ def _due_day(ds, task):
 
 
 def todays_tasks(ds, view):
-    """Ids of the active journey's tasks for today, oldest first: the live
-    instances of the rule bound to the growing stage that are open and due
-    by today (or have no day), or were ticked off today. Empty while the
-    journey is paused or its stage has no live rule."""
+    """Ids of the active journey's tasks for today: the live instances of
+    the rule bound to the growing stage that are due today (or have no
+    day) or were ticked off today. Only when there is none of those, the
+    newest open instance from an earlier day, so a late tick still takes
+    one tap. A tick of yesterday's instance counts for yesterday (QuestArc
+    game rules, backfill window), so it never stands above today's.
+    Empty while the journey is paused or its stage has no live rule."""
     run = (view or {}).get("active")
     if not run or run.get("paused"):
         return []
     station = run["stations"][run["position"]["stage"]]
     if station.get("state") not in ("current", "met"):
         return []
-    today = ds.today()
+    today = view.get("todayStr") or ds.today()
     cfg = stages.rule_of_stage(ds, run["runId"], station["stageId"], today)
     if not cfg:
         return []
-    found = []
+    found, late = [], []
     for task in instances.live_instances(ds, cfg["id"]):
         if task.get("isDone"):
-            keep = bool(task.get("doneOn")) and ds.today(task["doneOn"]) == today
-        else:
-            due = _due_day(ds, task)
-            keep = due is None or due <= today
-        if keep:
+            if task.get("doneOn") and ds.today(task["doneOn"]) == today:
+                found.append(task)
+            continue
+        due = _due_day(ds, task)
+        if due is None or due == today:
             found.append(task)
+        elif due < today:
+            late.append(task)
+    if not found and late:
+        found = [max(late, key=lambda task: (_due_day(ds, task), task.get("created") or 0))]
     found.sort(key=lambda task: task.get("created") or 0)
     return [task["id"] for task in found]
 
@@ -60,12 +67,24 @@ class TodayStep(Gtk.ListBox):
         for row in self.rows:
             self.append(row)
 
-    def focus_check(self, task_id):
-        """Give the keyboard focus to a row's check button (after the home
-        was rebuilt by its own tick)."""
+    def focused(self, focus):
+        """(task id, "check" or "play" or "row") of the row holding the
+        keyboard focus `focus`, or None."""
+        for row in self.rows:
+            for part, widget in (("check", row.check), ("play", row.play), ("row", row)):
+                if focus is widget or (focus is not None and part == "row" and focus.is_ancestor(row)):
+                    return row.task_id, part
+        return None
+
+    def restore_focus(self, task_id, part):
+        """Give the keyboard focus back to the same part of a task's row
+        after the home was rebuilt (by its own tick or timer)."""
         for row in self.rows:
             if row.task_id == task_id:
-                return row.check.grab_focus()
+                widget = {"check": row.check, "play": row.play}.get(part, row)
+                if not widget.get_visible():
+                    widget = row.check
+                return widget.grab_focus()
         return False
 
     def tick(self):

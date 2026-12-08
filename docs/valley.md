@@ -54,19 +54,24 @@ here; Day Planner asks the engine and draws.
   lit: the routine runs by itself."); the drawing is hidden from them.
 - **Below the scene** the growing step as a card (`growing_card.py`):
   "Growing here · Station 2 of 4", the plan sentence, the condition in
-  words, one line of state; a tap opens the journey's own page. Its
-  "Today: still open." drops QuestArc's "Tick off the task in your task
-  list as usual", because **today's step** stands right under the card
-  (`today_step.py`, #117): the live instances of the rule bound to the
-  growing stage that are open and due by today, or were ticked off
-  today, as the same task rows as in the lists (check button, timer,
-  tap opens the task). It is the same task ticked the same way, so
+  words, one line of state; a tap opens the journey's own page. While
+  **today's step** shows a row, its state line is Day Planner's own
+  "Today: still open." instead of QuestArc's "… Tick off the task in
+  your task list as usual"; without a row (today's instance moved or
+  deleted) QuestArc's line stays. Today's step stands right under the
+  card (`today_step.py`, #117): the live instances of the rule bound to
+  the growing stage that are due today (or have no day) or were ticked
+  off today; only when there is none of those, the newest open instance
+  of an earlier day. An open instance of yesterday never stands above
+  today's: its tick would count for yesterday (QuestArc game rules,
+  backfill window), not for today. They are the same task rows as in
+  the lists (check button, timer, tap opens the task). It is the same task ticked the same way, so
   QuestArc's data does not change; once ticked the row says "Done
   today", and the engine's message shows as a toast on the home (a tick
   that reaches the station or ends a gap brings the journey forward, as
   from Today). Nothing shows while the journey is paused or its stage
-  has no live rule. The keyboard focus stays on the check button when
-  the tick rebuilds the home. Flowers still grow only on the journey's
+  has no live rule. The keyboard focus stays on the check or timer
+  button when its tick or timer rebuilds the home. Flowers still grow only on the journey's
   page, the place and the strip on Today: the Valley draws none
   (QuestArc #152). Then the banners of the journey. **A New Moment** is
   the main action in the bottom bar only while no journey grows; while
