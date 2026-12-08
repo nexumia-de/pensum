@@ -43,12 +43,17 @@ def test_fresh_today_offers_the_journeys(app, tmp_path):
 def test_closed_for_good_with_undo(app, tmp_path):
     window = new_window(app, tmp_path)
     invite = window.list_page.invite
+    toasts = []
+    add_toast = window.toasts.add_toast
+    window.toasts.add_toast = lambda toast: (toasts.append(toast), add_toast(toast))
     invite.close.emit("clicked")
     iterate()
     assert not invite.get_visible()
     assert settings.Store(tmp_path / "settings.json").load().journey_invite is False
-    # Undo brings it back.
-    invite._set(True)
+    # The toast's Undo brings it back.
+    assert toasts[-1].get_button_label() == "Undo"
+    toasts[-1].emit("button-clicked")
+    iterate()
     assert invite.get_visible()
     assert settings.Store(tmp_path / "settings.json").load().journey_invite is True
     invite.close.emit("clicked")
