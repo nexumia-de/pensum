@@ -57,7 +57,7 @@ reach it as records.
 ## A journey file
 
 **Import a Journey File** on the Choose page keeps a story-format-3
-file the same way (`own_file.py`). An own journey's preview has
+file the same way (`own_file.py`). An own journey's start page has (`start_about.py`)
 **Export as a File**, which writes the record as QuestArc reads it, and
 **Remove This Journey** with Undo: `forgetJourney` withdraws the record
 only while no run uses the journey, so what was walked stays readable.

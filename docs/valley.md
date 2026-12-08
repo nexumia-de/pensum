@@ -76,7 +76,11 @@ here; Day Planner asks the engine and draws.
   (QuestArc #152). Then the banners of the journey. **A New Moment** is
   the main action in the bottom bar only while no journey grows; while
   one grows it is a pill button at the end of the page, so the rare
-  action does not take the thumb's spot or the room of the daily step. At 720 sp and wider the scene stands on the
+  action does not take the thumb's spot or the room of the daily step.
+  While the growing station has no task the bottom bar holds **Set up
+  the task** (or **Change how often** for a repeat a journey cannot
+  follow), filled, which opens the set-up page, so a journey left
+  halfway is never a dead end (#118). At 720 sp and wider the scene stands on the
   left and the card on the right (an `AdwBreakpoint` on the page's box).
 - **A moment at the start** (`start_page.py`, `moment_rows.py`): the user's
   moments as options and **A new moment** with the journey's example

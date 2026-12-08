@@ -124,7 +124,16 @@ navigation view so a swipe goes back:
   its menu holds **What you build**, **Stations** (the stations as a list
   with their state in words, `stations_page.py`), pause or resume, end
   (with Undo), the shelf and how QuestArc motivates you.
-- Choose and preview, start (own reason, start day (Today, **Tomorrow**,
+- Choose, then start on one page (#118: a tap on a journey opens its
+  start page, which shows its description and stations first; there is
+  no separate preview with Start This Journey). **Start** starts the
+  journey and sets up the first station's task in one go: a new task in
+  Today with the station's suggested schedule, or, only when the user
+  has recurring tasks a journey can follow, one of them under **Follow a
+  Task I Have…** (`start_task.py`; the binding is written right after
+  `startJourney`, so the run exists first). An own journey's start page
+  ends with Export and Remove (`start_about.py`). The page holds the
+  moment, own reason, start day (Today, **Tomorrow**,
   Next Monday, the 1st of next month; Tomorrow is left out when it is
   next Monday or the 1st, and shown only when the pinned QuestArc has
   `ui.start.tomorrow`, 4.5.1 and older have not) or **Pick a date**,
@@ -132,7 +141,8 @@ navigation view so a swipe goes back:
   to change it in place, written with the start through `chooseBuild`
   only when the user picked another kind; at a moment that already has
   its thing, the sentence that another of the same kind grows,
-  `start_build.py`), set up (with why a station has no task: gone, or
+  `start_build.py`. The other pages: set up (**Use an existing task**
+  only when there is one; with why a station has no task: gone, or
   its repeat ended after starting smaller; the earlier station's task,
   which stays as it is and can be opened; "Your journey starts on
   {date}." while the station's `acceptedDay` is after today, because an

@@ -189,6 +189,18 @@ def test_reminders_are_recorded_only_when_they_change():
         ("f", "h", False)]
 
 
+def test_every_file_with_marked_texts_is_in_potfiles():
+    """A file with `_()` or `N_()` missing from po/POTFILES.in keeps its
+    texts out of the template, so they stay English (#118)."""
+    import re
+    from pensum import i18n
+    root = i18n.SOURCE_PO.parent
+    listed = set((i18n.SOURCE_PO / "POTFILES.in").read_text().split())
+    marked = {str(p.relative_to(root)) for p in (root / "pensum").rglob("*.py")
+              if re.search(r"\bN?_\(\"", p.read_text())}
+    assert marked - listed == set()
+
+
 def test_day_planners_own_texts_follow_the_locale(monkeypatch):
     """Day Planner's own sentences on the journey pages are German with a
     German locale, read from po/de.po in the source tree (#79), and every

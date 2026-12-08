@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 02:06+0100\n"
+"POT-Creation-Date: 2026-12-08 03:04+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -152,8 +152,8 @@ msgstr "Datendatei"
 msgid "Automatic Backups"
 msgstr "Automatische Sicherungen"
 
-#: pensum/preferences.py:55 pensum/ui/journey/page.py:28
-#: pensum/ui/journey/page.py:111 pensum/ui/sidebar.py:136
+#: pensum/preferences.py:55 pensum/ui/journey/page.py:30
+#: pensum/ui/journey/page.py:115 pensum/ui/sidebar.py:136
 msgid "Journeys"
 msgstr "Reisen"
 
@@ -784,38 +784,22 @@ msgstr "Die Aufgabe hakst du wie gewohnt in deiner Aufgabenliste ab."
 msgid "Moment removed"
 msgstr "Moment entfernt"
 
-#: pensum/ui/journey/choose_page.py:32 pensum/ui/journey/choose_page.py:92
+#: pensum/ui/journey/choose_page.py:31 pensum/ui/journey/start_about.py:32
 msgid "Your Own"
 msgstr "Deine eigenen"
 
-#: pensum/ui/journey/choose_page.py:38 pensum/ui/journey/quick_page.py:22
+#: pensum/ui/journey/choose_page.py:37 pensum/ui/journey/quick_page.py:22
 #: pensum/ui/journey/quick_preview.py:32
 msgid "Your Own Habit"
 msgstr "Eigene Gewohnheit"
 
-#: pensum/ui/journey/choose_page.py:38
+#: pensum/ui/journey/choose_page.py:37
 msgid "A few questions make a journey of your habit."
 msgstr "Ein paar Fragen machen aus deiner Gewohnheit eine Reise."
 
-#: pensum/ui/journey/choose_page.py:40 pensum/ui/journey/own_file.py:40
+#: pensum/ui/journey/choose_page.py:39 pensum/ui/journey/own_file.py:40
 msgid "Import a Journey File"
 msgstr "Reise-Datei importieren"
-
-#: pensum/ui/journey/choose_page.py:93
-msgid "Export as a File"
-msgstr "Als Datei exportieren"
-
-#: pensum/ui/journey/choose_page.py:95
-msgid "Remove This Journey"
-msgstr "Diese Reise entfernen"
-
-#: pensum/ui/journey/choose_page.py:112
-msgid "A journey you have walked stays."
-msgstr "Eine Reise, die du gegangen bist, bleibt."
-
-#: pensum/ui/journey/choose_page.py:117
-msgid "Journey removed"
-msgstr "Reise entfernt"
 
 #: pensum/ui/journey/continue_page.py:39
 msgid ""
@@ -880,20 +864,20 @@ msgstr "Reise exportiert"
 msgid "Export Journey"
 msgstr "Reise exportieren"
 
-#: pensum/ui/journey/page.py:34 pensum/ui/journey/page.py:35
+#: pensum/ui/journey/page.py:36 pensum/ui/journey/page.py:37
 #: pensum/ui/journey/run_page.py:32 pensum/ui/journey/run_page.py:33
 msgid "Menu"
 msgstr "Menü"
 
-#: pensum/ui/journey/page.py:106
+#: pensum/ui/journey/page.py:110
 msgid "Journeys Are Not Installed"
 msgstr "Reisen sind nicht installiert"
 
-#: pensum/ui/journey/page.py:107
+#: pensum/ui/journey/page.py:111
 msgid "This build of Day Planner comes without QuestArc's journeys."
 msgstr "Diese Version von Day Planner enthält die Reisen von QuestArc nicht."
 
-#: pensum/ui/journey/page.py:115
+#: pensum/ui/journey/page.py:119
 msgid "Journeys Can't Be Shown"
 msgstr "Reisen können nicht gezeigt werden"
 
@@ -1027,7 +1011,7 @@ msgstr "Diese Reise behalten"
 msgid "Journey"
 msgstr "Reise"
 
-#: pensum/ui/journey/setup_page.py:21
+#: pensum/ui/journey/setup_page.py:22
 msgid ""
 "Day Planner follows one recurring task for this station. You could create it "
 "now, or use a recurring task you already have."
@@ -1036,7 +1020,7 @@ msgstr ""
 "könntest sie jetzt anlegen oder eine wiederkehrende Aufgabe nehmen, die du "
 "schon hast."
 
-#: pensum/ui/journey/setup_page.py:23
+#: pensum/ui/journey/setup_page.py:24
 msgid ""
 "Your earlier task stays as it is. You could end or change it on its Repeat "
 "page so you don't keep both, or use it again for this station."
@@ -1045,7 +1029,7 @@ msgstr ""
 "„Repeat“ beenden oder ändern, damit du nicht beide behältst, oder sie für "
 "diese Station wieder nehmen."
 
-#: pensum/ui/journey/setup_page.py:78
+#: pensum/ui/journey/setup_page.py:79
 msgid ""
 "Journeys work with tasks that repeat daily, every few days or on chosen "
 "weekdays. You could give the task the suggested schedule, or use another "
@@ -1055,7 +1039,7 @@ msgstr ""
 "gewählten Wochentagen wiederholen. Du könntest der Aufgabe den "
 "vorgeschlagenen Rhythmus geben oder eine andere Aufgabe nehmen."
 
-#: pensum/ui/journey/setup_page.py:82
+#: pensum/ui/journey/setup_page.py:83
 msgid "Use the Suggested Schedule"
 msgstr "Vorgeschlagenen Rhythmus nehmen"
 
@@ -1067,6 +1051,34 @@ msgstr ""
 "Die Aufgabe des größeren Schritts bleibt, wie sie ist. Danach könntest du "
 "ihre Wiederholung auf ihrer Seite „Repeat“ pausieren oder beenden, damit du "
 "nicht beide behältst."
+
+#: pensum/ui/journey/start_about.py:33
+msgid "Export as a File"
+msgstr "Als Datei exportieren"
+
+#: pensum/ui/journey/start_about.py:35
+msgid "Remove This Journey"
+msgstr "Diese Reise entfernen"
+
+#: pensum/ui/journey/start_about.py:53
+msgid "A journey you have walked stays."
+msgstr "Eine Reise, die du gegangen bist, bleibt."
+
+#: pensum/ui/journey/start_about.py:58
+msgid "Journey removed"
+msgstr "Reise entfernt"
+
+#: pensum/ui/journey/start_task.py:33
+msgid "Your Task"
+msgstr "Deine Aufgabe"
+
+#: pensum/ui/journey/start_task.py:34
+msgid "A New Task in Today"
+msgstr "Eine neue Aufgabe für Heute"
+
+#: pensum/ui/journey/start_task.py:43
+msgid "Follow a Task I Have…"
+msgstr "Einer vorhandenen Aufgabe folgen…"
 
 #: pensum/ui/journey/today_step.py:55
 msgid "Done today"
@@ -1784,8 +1796,8 @@ msgid ""
 "Opens GitHub's form filled in; under Repository access choose Only select "
 "repositories and the sync repository"
 msgstr ""
-"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository "
-"access“ „Only select repositories“ und das Sync-Repository"
+"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository access“ "
+"„Only select repositories“ und das Sync-Repository"
 
 #
 #: pensum/ui/sync_github_setup.py:37 pensum/ui/sync_github_setup.py:38

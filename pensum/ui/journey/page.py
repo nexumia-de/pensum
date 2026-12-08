@@ -5,8 +5,10 @@ tick (`today_step.py`, #117). The welcome and the error states are here
 too. Tapping the growing place or its card opens the journey's own page
 (`run_page.py`). **A New Moment** is the main action at the bottom while
 no journey grows; while one grows it stands at the end of the page, so
-the bottom bar does not take the room of the daily step. At 720 px and
-wider the scene stands on the left and the card on the right."""
+the bottom bar does not take the room of the daily step. While the
+growing station has no task, the bottom bar's action is **Set up the
+task** (#118). At 720 px and wider the scene stands on the left and the
+card on the right."""
 from gi.repository import Adw, Gtk
 
 from pensum.game import engine, moments
@@ -47,7 +49,8 @@ class JourneyPage(Adw.NavigationPage):
         wide.add_breakpoint(breakpoint_)
         toolbar.set_content(wide)
         self.main_button = Gtk.Button(hexpand=True, css_classes=["pensum-bar-button"])
-        self.main_button.connect("clicked", lambda *_: self.show_choose())
+        self._main = self.show_choose
+        self.main_button.connect("clicked", lambda *_: self._main())
         bar = Gtk.Box(margin_top=6, margin_bottom=6, margin_start=12, margin_end=12)
         bar.append(self.main_button)
         self.bottom = Adw.Clamp(child=bar, maximum_size=480)
@@ -81,7 +84,8 @@ class JourneyPage(Adw.NavigationPage):
 
     # --- showing -------------------------------------------------------
 
-    def _set_main(self, label, suggested=False):
+    def _set_main(self, label, suggested=False, action=None):
+        self._main = action or self.show_choose
         self.main_button.set_label(label or "")
         self.bottom.set_visible(bool(label))
         (self.main_button.add_css_class if suggested
@@ -193,7 +197,14 @@ class JourneyPage(Adw.NavigationPage):
                                          margin_top=12, css_classes=["pill"])
             self.new_button.connect("clicked", lambda *_: self.show_choose())
             right.append(self.new_button)
-            self._set_main(None)
+            # A station without a task is a dead end unless the way on is
+            # the main action (#118).
+            state = current[3]["state"] if not current[0]["paused"] else None
+            if state in ("unbound", "unsupported-repeat"):
+                self._set_main(t("ui.action.setup") if state == "unbound"
+                               else t("ui.action.change-repeat"), True, self.show_setup)
+            else:
+                self._set_main(None)
         else:
             self._set_main(t("ui.anchor.new"), suggested=True)
         self._show(left, right)
@@ -214,6 +225,10 @@ class JourneyPage(Adw.NavigationPage):
     def show_run(self):
         from pensum.ui.journey.run_page import RunPage
         self._push(RunPage(self.window))
+
+    def show_setup(self):
+        from pensum.ui.journey.setup_page import SetupPage
+        self._push(SetupPage(self.window))
 
     def show_choose(self):
         from pensum.ui.journey.choose_page import ChoosePage
