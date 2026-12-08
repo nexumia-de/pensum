@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 21:49+0000\n"
+"POT-Creation-Date: 2026-12-08 02:06+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -152,8 +152,8 @@ msgstr "Datendatei"
 msgid "Automatic Backups"
 msgstr "Automatische Sicherungen"
 
-#: pensum/preferences.py:55 pensum/ui/journey/page.py:23
-#: pensum/ui/journey/page.py:103 pensum/ui/sidebar.py:136
+#: pensum/preferences.py:55 pensum/ui/journey/page.py:28
+#: pensum/ui/journey/page.py:111 pensum/ui/sidebar.py:136
 msgid "Journeys"
 msgstr "Reisen"
 
@@ -236,7 +236,7 @@ msgid "The file can't be read: {reason}"
 msgstr "Die Datei kann nicht gelesen werden: {reason}"
 
 #: pensum/store/dataset.py:80 pensum/ui/planner_page.py:15
-#: pensum/ui/sidebar.py:131 pensum/ui/task_list.py:21 pensum/ui/task_page.py:67
+#: pensum/ui/sidebar.py:131 pensum/ui/task_list.py:22 pensum/ui/task_page.py:67
 #: pensum/ui/task_page.py:288 pensum/ui/time_dialog.py:45
 msgid "Today"
 msgstr "Heute"
@@ -514,11 +514,11 @@ msgid "Archive a project from its list menu."
 msgstr "Archiviere ein Projekt über das Menü seiner Liste."
 
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
-#: pensum/ui/section_group.py:17 pensum/ui/section_group.py:93
+#: pensum/ui/section_group.py:18 pensum/ui/section_group.py:94
 #: pensum/ui/sidebar.py:148 pensum/ui/tags_dialog.py:28
 #: pensum/ui/task_page.py:232 pensum/ui/task_page.py:242
-#: pensum/ui/task_page.py:441 pensum/ui/task_row.py:144
-#: pensum/ui/task_row.py:211 pensum/ui/task_row.py:225
+#: pensum/ui/task_page.py:441 pensum/ui/task_row.py:146
+#: pensum/ui/task_row.py:218 pensum/ui/task_row.py:232
 #: pensum/ui/tracker_bar.py:49
 msgid "Untitled"
 msgstr "Ohne Titel"
@@ -847,6 +847,10 @@ msgstr ""
 msgid "Open the Task"
 msgstr "Aufgabe öffnen"
 
+#: pensum/ui/journey/growing_card.py:39
+msgid "Today: still open."
+msgstr "Heute: noch offen."
+
 #: pensum/ui/journey/moment_page.py:24
 msgid "Save"
 msgstr "Speichern"
@@ -876,20 +880,20 @@ msgstr "Reise exportiert"
 msgid "Export Journey"
 msgstr "Reise exportieren"
 
-#: pensum/ui/journey/page.py:29 pensum/ui/journey/page.py:30
+#: pensum/ui/journey/page.py:34 pensum/ui/journey/page.py:35
 #: pensum/ui/journey/run_page.py:32 pensum/ui/journey/run_page.py:33
 msgid "Menu"
 msgstr "Menü"
 
-#: pensum/ui/journey/page.py:98
+#: pensum/ui/journey/page.py:106
 msgid "Journeys Are Not Installed"
 msgstr "Reisen sind nicht installiert"
 
-#: pensum/ui/journey/page.py:99
+#: pensum/ui/journey/page.py:107
 msgid "This build of Day Planner comes without QuestArc's journeys."
 msgstr "Diese Version von Day Planner enthält die Reisen von QuestArc nicht."
 
-#: pensum/ui/journey/page.py:107
+#: pensum/ui/journey/page.py:115
 msgid "Journeys Can't Be Shown"
 msgstr "Reisen können nicht gezeigt werden"
 
@@ -1041,7 +1045,7 @@ msgstr ""
 "„Repeat“ beenden oder ändern, damit du nicht beide behältst, oder sie für "
 "diese Station wieder nehmen."
 
-#: pensum/ui/journey/setup_page.py:74
+#: pensum/ui/journey/setup_page.py:78
 msgid ""
 "Journeys work with tasks that repeat daily, every few days or on chosen "
 "weekdays. You could give the task the suggested schedule, or use another "
@@ -1051,7 +1055,7 @@ msgstr ""
 "gewählten Wochentagen wiederholen. Du könntest der Aufgabe den "
 "vorgeschlagenen Rhythmus geben oder eine andere Aufgabe nehmen."
 
-#: pensum/ui/journey/setup_page.py:78
+#: pensum/ui/journey/setup_page.py:82
 msgid "Use the Suggested Schedule"
 msgstr "Vorgeschlagenen Rhythmus nehmen"
 
@@ -1063,6 +1067,14 @@ msgstr ""
 "Die Aufgabe des größeren Schritts bleibt, wie sie ist. Danach könntest du "
 "ihre Wiederholung auf ihrer Seite „Repeat“ pausieren oder beenden, damit du "
 "nicht beide behältst."
+
+#: pensum/ui/journey/today_step.py:55
+msgid "Done today"
+msgstr "Heute erledigt"
+
+#: pensum/ui/journey/today_step.py:65
+msgid "Today’s Step"
+msgstr "Der Schritt von heute"
 
 #: pensum/ui/list_menu.py:37
 msgid "Add Section…"
@@ -1087,7 +1099,7 @@ msgstr "Kein Ordner"
 msgid "Move to Folder"
 msgstr "In Ordner verschieben"
 
-#: pensum/ui/list_menu.py:50 pensum/ui/section_group.py:43
+#: pensum/ui/list_menu.py:50 pensum/ui/section_group.py:44
 msgid "Rename…"
 msgstr "Umbenennen…"
 
@@ -1099,7 +1111,7 @@ msgstr "Projekt wiederherstellen"
 msgid "Archive Project"
 msgstr "Projekt archivieren"
 
-#: pensum/ui/list_menu.py:56 pensum/ui/section_group.py:44
+#: pensum/ui/list_menu.py:56 pensum/ui/section_group.py:45
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1119,7 +1131,7 @@ msgstr "Projekt umbenennen"
 msgid "Rename Tag"
 msgstr "Schlagwort umbenennen"
 
-#: pensum/ui/list_menu.py:96 pensum/ui/section_group.py:85
+#: pensum/ui/list_menu.py:96 pensum/ui/section_group.py:86
 #: pensum/ui/sidebar_folders.py:85
 msgid "Rename"
 msgstr "Umbenennen"
@@ -1466,30 +1478,30 @@ msgstr "Keine Aufgaben gefunden"
 msgid "Try other words."
 msgstr "Probiere andere Wörter."
 
-#: pensum/ui/section_group.py:34
+#: pensum/ui/section_group.py:35
 #, python-brace-format
 msgid "Collapse Section “{title}”"
 msgstr "Abschnitt „{title}“ einklappen"
 
-#: pensum/ui/section_group.py:35
+#: pensum/ui/section_group.py:36
 #, python-brace-format
 msgid "Expand Section “{title}”"
 msgstr "Abschnitt „{title}“ ausklappen"
 
-#: pensum/ui/section_group.py:52
+#: pensum/ui/section_group.py:53
 msgid "Section Menu"
 msgstr "Abschnittsmenü"
 
-#: pensum/ui/section_group.py:56
+#: pensum/ui/section_group.py:57
 #, python-brace-format
 msgid "Menu of Section “{title}”"
 msgstr "Menü des Abschnitts „{title}“"
 
-#: pensum/ui/section_group.py:84
+#: pensum/ui/section_group.py:85
 msgid "Rename Section"
 msgstr "Abschnitt umbenennen"
 
-#: pensum/ui/section_group.py:94
+#: pensum/ui/section_group.py:95
 #, python-brace-format
 msgid "Section “{title}” deleted"
 msgstr "Abschnitt „{title}“ gelöscht"
@@ -1916,73 +1928,73 @@ msgstr "Wähle zuerst den Ordner."
 msgid "Enter the server address."
 msgstr "Gib die Serveradresse ein."
 
-#: pensum/ui/task_list.py:30 pensum/ui/task_list.py:31
+#: pensum/ui/task_list.py:31 pensum/ui/task_list.py:32
 msgid "List Menu"
 msgstr "Listenmenü"
 
-#: pensum/ui/task_list.py:42 pensum/ui/task_list.py:43
-#: pensum/ui/task_list.py:46 pensum/ui/task_list.py:48
+#: pensum/ui/task_list.py:43 pensum/ui/task_list.py:44
+#: pensum/ui/task_list.py:47 pensum/ui/task_list.py:49
 msgid "Add Task"
 msgstr "Aufgabe hinzufügen"
 
-#: pensum/ui/task_list.py:63
+#: pensum/ui/task_list.py:64
 msgid "Move All to Today"
 msgstr "Alle auf Heute verschieben"
 
-#: pensum/ui/task_list.py:72
+#: pensum/ui/task_list.py:73
 msgid "No Open Tasks"
 msgstr "Keine offenen Aufgaben"
 
-#: pensum/ui/task_list.py:85 pensum/ui/task_list.py:223
+#: pensum/ui/task_list.py:86 pensum/ui/task_list.py:230
 msgid "Finish Day"
 msgstr "Tag abschließen"
 
-#: pensum/ui/task_list.py:87
+#: pensum/ui/task_list.py:88
 msgid "Move the done tasks into the archive"
 msgstr "Erledigte Aufgaben ins Archiv verschieben"
 
-#: pensum/ui/task_list.py:136
+#: pensum/ui/task_list.py:137
 #, python-brace-format
 msgid "{count} done tasks archived"
 msgstr "{count} erledigte Aufgaben archiviert"
 
-#: pensum/ui/task_list.py:137
+#: pensum/ui/task_list.py:138
 msgid "1 done task archived"
 msgstr "1 erledigte Aufgabe archiviert"
 
-#: pensum/ui/task_list.py:171 pensum/ui/task_list.py:259
+#: pensum/ui/task_list.py:172 pensum/ui/task_list.py:282
 #, python-brace-format
 msgid "{time} worked"
 msgstr "{time} gearbeitet"
 
-#: pensum/ui/task_list.py:179
+#: pensum/ui/task_list.py:180
 msgid "Add Task to Today"
 msgstr "Aufgabe für Heute hinzufügen"
 
-#: pensum/ui/task_list.py:180
+#: pensum/ui/task_list.py:181
 #, python-brace-format
 msgid "Add Task to {list}"
 msgstr "Aufgabe zu {list} hinzufügen"
 
-#: pensum/ui/task_list.py:196
+#: pensum/ui/task_list.py:202
 #, python-brace-format
 msgid "Overdue ({count})"
 msgstr "Überfällig ({count})"
 
-#: pensum/ui/task_list.py:217
+#: pensum/ui/task_list.py:224
 #, python-brace-format
 msgid "Backlog ({count})"
 msgstr "Backlog ({count})"
 
-#: pensum/ui/task_list.py:220
+#: pensum/ui/task_list.py:227
 msgid "Tasks you plan for today show here."
 msgstr "Aufgaben, die du für heute planst, erscheinen hier."
 
-#: pensum/ui/task_list.py:224
+#: pensum/ui/task_list.py:231
 msgid "Archive Done"
 msgstr "Erledigte archivieren"
 
-#: pensum/ui/task_list.py:225
+#: pensum/ui/task_list.py:232
 #, python-brace-format
 msgid "Done ({count})"
 msgstr "Erledigt ({count})"
@@ -2094,12 +2106,12 @@ msgstr "Um {time}"
 msgid "{total} in total, {today} today"
 msgstr "{total} insgesamt, {today} heute"
 
-#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:233
+#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:240
 #: pensum/ui/tracker_bar.py:29 pensum/ui/tracker_bar.py:32
 msgid "Stop Timer"
 msgstr "Timer stoppen"
 
-#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:233
+#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:240
 msgid "Start Timer"
 msgstr "Timer starten"
 
@@ -2156,35 +2168,35 @@ msgstr "Frist {date}"
 msgid "{done} of {total} subtasks"
 msgstr "{done} von {total} Unteraufgaben"
 
-#: pensum/ui/task_row.py:55
+#: pensum/ui/task_row.py:57
 msgid "Move to Top"
 msgstr "Ganz nach oben"
 
-#: pensum/ui/task_row.py:55
+#: pensum/ui/task_row.py:57
 msgid "Move Up"
 msgstr "Nach oben"
 
-#: pensum/ui/task_row.py:56
+#: pensum/ui/task_row.py:58
 msgid "Move Down"
 msgstr "Nach unten"
 
-#: pensum/ui/task_row.py:56
+#: pensum/ui/task_row.py:58
 msgid "Move to Bottom"
 msgstr "Ganz nach unten"
 
-#: pensum/ui/task_row.py:101
+#: pensum/ui/task_row.py:103
 msgid "Move to Backlog / List"
 msgstr "In Backlog / Liste verschieben"
 
-#: pensum/ui/task_row.py:143
+#: pensum/ui/task_row.py:145
 msgid "No Section"
 msgstr "Kein Abschnitt"
 
-#: pensum/ui/task_row.py:148
+#: pensum/ui/task_row.py:150
 msgid "Move to Section"
 msgstr "In Abschnitt verschieben"
 
-#: pensum/ui/task_row.py:227
+#: pensum/ui/task_row.py:234
 #, python-brace-format
 msgid "Mark “{title}” as done"
 msgstr "„{title}“ als erledigt markieren"

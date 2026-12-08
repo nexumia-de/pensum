@@ -40,7 +40,7 @@ def test_home_draws_a_place_for_every_moment(app, tmp_path, monkeypatch, scenari
     # The layout is the engine's, not drawn by hand: the same request gives the same numbers.
     again = engine.valley_layout([p["side"] for p in window.journeys.view["valley"]],
                                  [len(p["things"]) for p in window.journeys.view["valley"]],
-                                 360, window.journey_page._scene_units(False))
+                                 360, window.journey_page._scene_units(places))
     assert again == scene.layout
     # Each place is one button of at least 44 px, its row from edge to edge.
     for piece in scene.layout["places"]:
@@ -94,7 +94,8 @@ def test_nothing_in_the_valley_marks_what_comes_next(app, tmp_path, monkeypatch)
 @needs_engine
 def test_no_moment_yet_is_plain_land(app, tmp_path):
     """Records without any place: the path, a short scene, the words, and
-    A New Moment as the main action. Nothing marks a free place."""
+    A New Moment (the demo journey grows, so at the end of the page and
+    not in the bottom bar, #117). Nothing marks a free place."""
     ds = demo.create()
     records.write(ds, {"anchor:lonely": {"kind": "time", "time": "21:30"}})
     window = new_window(app, tmp_path, ds)
@@ -102,7 +103,9 @@ def test_no_moment_yet_is_plain_land(app, tmp_path):
     window.show_journey()
     iterate()
     assert "After sitting down at my desk" in " ".join(_scene(window).labels)
-    assert window.journey_page.main_button.get_label() == "A New Moment"
+    page = window.journey_page
+    assert page.model.current() is not None and not page.bottom.get_visible()
+    assert page.new_button.get_label() == "A New Moment"
     window.close()
 
 
