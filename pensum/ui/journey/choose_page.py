@@ -1,5 +1,5 @@
 """Choosing a journey (QuestArc docs/behaviour.md, screen 2): the
-journeys with their first step. A tap opens the journey's start page
+journeys, each with one line about it. A tap opens the journey's start page
 directly, which shows its stations too (#118: no separate preview and
 Start This Journey). Below the built-in journeys: the user's own, the
 quick form for a new one and importing a journey file (#80)."""
@@ -8,7 +8,6 @@ from gi.repository import Adw, Gtk
 from pensum.game import content, own
 from pensum.i18n import _
 from pensum.game.content import t
-from pensum.game.sentences import plan_sentence
 from pensum.ui.journey.base import JourneySubpage
 
 
@@ -44,14 +43,12 @@ class ChoosePage(JourneySubpage):
             mine.add(row)
 
     def _row(self, journey):
-        first = journey["stages"][0]
-        lines = [t("ui.choose.stations", n=len(journey["stages"]))]
-        if journey.get("author"):
-            lines.append(t("ui.journey.author", name=journey["author"]))
-        lines.append(plan_sentence(first))
+        """Title and one line of the description, so the journeys are easy
+        to scan at 360 px (#123); its stations, author and first step are
+        on the journey's start page."""
         row = Adw.ActionRow(title=t(journey["title"]), use_markup=False,
-                            subtitle=t(journey["description"]) + "\n" + " · ".join(lines[:-1])
-                            + "\n" + lines[-1], activatable=True, subtitle_lines=0)
+                            subtitle=t(journey["description"]), activatable=True,
+                            subtitle_lines=1)
         row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
         row.connect("activated", lambda _r: self._start(journey["id"]))
         return row

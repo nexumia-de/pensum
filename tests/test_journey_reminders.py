@@ -31,7 +31,9 @@ def test_reminder_sentence_suggestion_and_that_it_goes(app, tmp_path):
     page._main_action()  # Set up the task
     iterate()
     setup = window.visible_page()
-    assert content.t("ui.setup.reminder") in labels(setup)
+    # The setup page leaves the reminder to the journey page, which can
+    # open the task (#123).
+    assert content.t("ui.setup.reminder") not in labels(setup)
     setup._main()  # Create the task
     iterate(40)
     window.journeys.refresh_now()

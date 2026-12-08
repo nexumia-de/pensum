@@ -1,10 +1,10 @@
 """The planner (#26): today and the six days after it with their open
 tasks and the estimate left per day; a task moves to another day from
 its menu (pensum/store/planner.py). Tapping a task opens it."""
-from datetime import date
 
 from gi.repository import Adw, Gio, GLib, Gtk
 
+from pensum.day_text import day_label
 from pensum.duration import format_short
 from pensum.i18n import _
 from pensum.store import planner
@@ -13,10 +13,7 @@ from pensum.store import planner
 def day_title(day, today):
     if day == today:
         return _("Today")
-    weekdays = [_("Monday"), _("Tuesday"), _("Wednesday"), _("Thursday"), _("Friday"),
-                _("Saturday"), _("Sunday")]
-    found = date.fromisoformat(day)
-    return f"{weekdays[found.weekday()]}, {found.day}.{found.month}."
+    return day_label(day, today)
 
 
 class PlannerPage(Adw.NavigationPage):

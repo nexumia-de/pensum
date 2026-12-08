@@ -99,7 +99,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | B the earlier station's task stays (**Open the earlier task**) | covered | `setup_page.py` |
 | B I Already Do This | covered | `setup_page.py` |
 | B Pair it with | covered | `pair_row.py` |
-| B reminder sentence | covered | `setup_page.py` |
+| B reminder sentence | left out on purpose (#123): it sent the user to the task's repeat without a way there; the journey page's reminder banner asks the same with **Open the task** | `reminder_banner.py` |
 | C Continue and Stay Here a While, the suggestion | covered | `continue_page.py` |
 | C after a step back: take up the step left | covered | `continue_page.py` |
 | C finished: "the weekly question goes on" | covered | `continue_page.py` |

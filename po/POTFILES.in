@@ -1,5 +1,6 @@
 pensum/background.py
 pensum/break_watch.py
+pensum/day_text.py
 pensum/game/sentences.py
 pensum/main.py
 pensum/preferences.py
@@ -39,6 +40,7 @@ pensum/ui/journey/continue_page.py
 pensum/ui/journey/graduate_page.py
 pensum/ui/journey/growing_card.py
 pensum/ui/journey/moment_page.py
+pensum/ui/journey/model.py
 pensum/ui/journey/moment_rows.py
 pensum/ui/journey/own_file.py
 pensum/ui/journey/page.py

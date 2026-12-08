@@ -28,7 +28,8 @@ class SummaryPage(Adw.NavigationPage):
         self.page = Adw.PreferencesPage()
         toolbar.set_content(self.page)
         self.set_child(toolbar)
-        self.done = Adw.PreferencesGroup(title=_("Done Today"))
+        # Every task worked on today; the done ones carry a tick (#123).
+        self.done = Adw.PreferencesGroup(title=_("Worked On Today"))
         self.page.add(self.done)
         self._done_rows = []
         evaluation = Adw.PreferencesGroup(title=_("How Was Your Day?"))
@@ -61,8 +62,8 @@ class SummaryPage(Adw.NavigationPage):
         count, pause = breaks.breaks_on(ds, self.day)
         sessions = metric.for_day(ds, self.day)["focusSessions"]
         self.done.set_description(GLib.markup_escape_text(
-            _("{time} worked, {done} tasks done, {breaks} breaks ({pause}), "
-              "{sessions} focus sessions").format(
+            _("Worked: {time} · Done: {done} · Breaks: {breaks} ({pause}) · "
+              "Focus sessions: {sessions}").format(
                 time=format_short(total), done=sum(1 for t in worked if t.get("isDone")),
                 breaks=count, pause=format_short(pause), sessions=len(sessions))))
         for task in sorted(worked, key=lambda t: -tracking.time_on_day(ds, t, self.day)):

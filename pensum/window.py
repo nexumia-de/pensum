@@ -222,8 +222,14 @@ class Window(Adw.ApplicationWindow):
         self.toasts.add_toast(toast)
         return toast
 
-    def toast(self, message):
-        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(message)))
+    def toast(self, message, button=None):
+        """A toast; `button` is (label, on_click) for one action."""
+        toast = Adw.Toast(title=GLib.markup_escape_text(message))
+        if button:
+            toast.set_button_label(button[0])
+            toast.connect("button-clicked", lambda *_a: button[1]())
+        self.toasts.add_toast(toast)
+        return toast
 
     def save_settings(self):
         self.settings_store.save(self.settings)

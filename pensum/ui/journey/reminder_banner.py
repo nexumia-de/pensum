@@ -7,6 +7,7 @@ holds the time and the reminder. Both are put away with **Not Now** on
 this device, the second for the week."""
 from pensum.game import stages
 from pensum.game.content import t
+from pensum.ui.journey.banner_card import banner_box
 
 SUGGEST_DAYS = 14  # days after a stage was accepted in which one is suggested
 
@@ -21,7 +22,6 @@ def question(run, key):
 
 def reminder_banner(page, run_id, stage_id, reminder, week, fade, suggest=None, age=None):
     """At most one banner; [] when nothing is to be said."""
-    from pensum.ui.journey.habits import banner_box
     if not reminder:
         return []
     window = page.window

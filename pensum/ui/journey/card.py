@@ -4,9 +4,9 @@ a hint and the user's own reason. A gap shows
 as a gap, never as a loss."""
 from gi.repository import Gtk
 
+from pensum.day_text import day_label, weekday
 from pensum.game.content import t
 from pensum.game.sentences import condition_text, plan_sentence, short_date
-from pensum.store import dates
 from pensum.ui.journey.drawing import day_mark
 from pensum.i18n import N_, _
 
@@ -25,17 +25,16 @@ def _label(text, *classes, **kwargs):
 def last_days(marks):
     row = Gtk.Box(spacing=4, homogeneous=True)
     for item in marks:
-        day = dates.parse_day(item["day"])
         cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         cell.append(day_mark(item["mark"]))
-        letters = Gtk.Label(label=day.strftime("%a")[:2])
+        letters = Gtk.Label(label=weekday(item["day"])[:2])
         letters.add_css_class("caption")
         letters.add_css_class("dimmed")
         cell.append(letters)
         words = t(f"ui.mark.{item['mark']}")
         cell.set_tooltip_text(f"{short_date(item['day'])}: {words}")
         cell.update_property([Gtk.AccessibleProperty.LABEL],
-                             [f"{day.strftime('%A')} {short_date(item['day'])}: {words}"])
+                             [f"{day_label(item['day'])}: {words}"])
         row.append(cell)
     row.update_property([Gtk.AccessibleProperty.LABEL], [t("ui.days.label")])
     return row

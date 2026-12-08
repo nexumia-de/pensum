@@ -4,8 +4,8 @@ row menu that moves it."""
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import N_, _
-from pensum.store import dates
 from pensum.ui import row_drag
 
 
@@ -26,7 +26,7 @@ def summary(ds, task, today, running_ms=0):
     planned = ds.planned_day(task) if not task.get("isDone") else None
     if planned and planned > today:
         parts.append(_("Planned {date}").format(
-            date=dates.parse_day(planned).strftime("%a, %-d %b")))
+            date=day_label(planned, today)))
     from pensum.store.tasks import deadline_day
     deadline = deadline_day(ds, task) if not task.get("isDone") else None
     if deadline:
@@ -36,13 +36,13 @@ def summary(ds, task, today, running_ms=0):
             parts.append(_("Deadline today"))
         else:
             parts.append(_("Deadline {date}").format(
-                date=dates.parse_day(deadline).strftime("%a, %-d %b")))
+                date=day_label(deadline, today)))
     spent = task.get("timeSpent", 0) + running_ms
     estimate = task.get("timeEstimate", 0)
     if spent and estimate:
-        parts.append(f"{duration.format_short(spent)} / {duration.format_short(estimate)}")
+        parts.append(f"{duration.format_spent(spent)} / {duration.format_short(estimate)}")
     elif spent:
-        parts.append(duration.format_short(spent))
+        parts.append(duration.format_spent(spent))
     elif estimate:
         parts.append(_("{time} estimated").format(time=duration.format_short(estimate)))
     subs = ds.subtasks(task)
@@ -235,7 +235,8 @@ class TaskRow(Adw.ActionRow):
         trackable = not task.get("subTaskIds") and not task.get("isDone")
         self.play.set_visible(trackable or running == self.task_id)
         is_running = running == self.task_id
-        self.play.set_icon_name("media-playback-pause-symbolic" if is_running
+        # The same stop square as the timer bar (#123).
+        self.play.set_icon_name("media-playback-stop-symbolic" if is_running
                                 else "media-playback-start-symbolic")
         tip = _("Stop Timer") if is_running else _("Start Timer")
         self.play.set_tooltip_text(tip)

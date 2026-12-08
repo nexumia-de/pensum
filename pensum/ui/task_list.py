@@ -4,8 +4,9 @@ and the backlog."""
 from gi.repository import Adw, Gtk
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import _
-from pensum.store import dates, planning, sections, tasks, tracking
+from pensum.store import planning, sections, tasks, tracking
 from pensum.ui import list_menu, scroll
 from pensum.ui.section_group import SectionGroup
 from pensum.ui.task_row import TaskRow
@@ -133,7 +134,7 @@ class TaskListPage(Adw.NavigationPage):
     def _overdue_label(self, task):
         day = self.window.ds.planned_day(task)
         project = self._context_label(task)
-        label = dates.parse_day(day).strftime("%a, %-d %b") if day else ""
+        label = day_label(day, self.window.ds.today()) if day else ""
         return " · ".join(p for p in (label, project) if p)
 
     def _context_label(self, task):

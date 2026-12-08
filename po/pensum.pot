@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 05:49+0100\n"
+"POT-Creation-Date: 2026-12-08 08:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,38 +42,125 @@ msgstr ""
 msgid "Enjoy your break"
 msgstr ""
 
-#: pensum/game/sentences.py:13 pensum/ui/planner_page.py:16
-#: pensum/ui/repeat_page.py:12
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Mon"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Tue"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Wed"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Thu"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Fri"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:14
+msgid "Sat"
+msgstr ""
+
+#: pensum/day_text.py:9 pensum/ui/repeat_page.py:15
+msgid "Sun"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Jan"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Feb"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Mar"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Apr"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "May"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Jun"
+msgstr ""
+
+#: pensum/day_text.py:10
+msgid "Jul"
+msgstr ""
+
+#: pensum/day_text.py:11
+msgid "Aug"
+msgstr ""
+
+#: pensum/day_text.py:11
+msgid "Sep"
+msgstr ""
+
+#: pensum/day_text.py:11
+msgid "Oct"
+msgstr ""
+
+#: pensum/day_text.py:11
+msgid "Nov"
+msgstr ""
+
+#: pensum/day_text.py:11
+msgid "Dec"
+msgstr ""
+
+#. Translators: a date, {day} is the number of the day, {month} the
+#. short month name ("6 Dec"; German "6. Dez.").
+#: pensum/day_text.py:24
+#, python-brace-format
+msgid "{day} {month}"
+msgstr ""
+
+#: pensum/day_text.py:26
+#, python-brace-format
+msgid "{date} {year}"
+msgstr ""
+
+#. Translators: a day, {weekday} is the short weekday name ("Sun, 6 Dec").
+#: pensum/day_text.py:33
+#, python-brace-format
+msgid "{weekday}, {date}"
+msgstr ""
+
+#: pensum/game/sentences.py:14 pensum/ui/repeat_page.py:12
 msgid "Monday"
 msgstr ""
 
-#: pensum/game/sentences.py:13 pensum/ui/planner_page.py:16
-#: pensum/ui/repeat_page.py:12
+#: pensum/game/sentences.py:14 pensum/ui/repeat_page.py:12
 msgid "Tuesday"
 msgstr ""
 
-#: pensum/game/sentences.py:13 pensum/ui/planner_page.py:16
-#: pensum/ui/repeat_page.py:12
+#: pensum/game/sentences.py:14 pensum/ui/repeat_page.py:12
 msgid "Wednesday"
 msgstr ""
 
-#: pensum/game/sentences.py:13 pensum/ui/planner_page.py:16
-#: pensum/ui/repeat_page.py:12
+#: pensum/game/sentences.py:14 pensum/ui/repeat_page.py:12
 msgid "Thursday"
 msgstr ""
 
-#: pensum/game/sentences.py:13 pensum/ui/planner_page.py:16
-#: pensum/ui/repeat_page.py:12
+#: pensum/game/sentences.py:14 pensum/ui/repeat_page.py:12
 msgid "Friday"
 msgstr ""
 
-#: pensum/game/sentences.py:14 pensum/ui/planner_page.py:17
-#: pensum/ui/repeat_page.py:13
+#: pensum/game/sentences.py:15 pensum/ui/repeat_page.py:13
 msgid "Saturday"
 msgstr ""
 
-#: pensum/game/sentences.py:14 pensum/ui/planner_page.py:17
-#: pensum/ui/repeat_page.py:13
+#: pensum/game/sentences.py:15 pensum/ui/repeat_page.py:13
 msgid "Sunday"
 msgstr ""
 
@@ -163,7 +250,7 @@ msgid "The step that is growing, on top of Today's tasks"
 msgstr ""
 
 #: pensum/reminder_watch.py:111 pensum/ui/repeat_page.py:119
-#: pensum/ui/task_page.py:98
+#: pensum/ui/task_page.py:100
 msgid "Reminder"
 msgstr ""
 
@@ -173,8 +260,8 @@ msgid "Planned at {time}"
 msgstr ""
 
 #: pensum/reminder_watch.py:119 pensum/ui/notes_box.py:89
-#: pensum/ui/search_page.py:51 pensum/ui/summary_page.py:72
-#: pensum/ui/task_page.py:185
+#: pensum/ui/search_page.py:51 pensum/ui/summary_page.py:73
+#: pensum/ui/task_page.py:187
 msgid "Done"
 msgstr ""
 
@@ -226,8 +313,8 @@ msgid "The file can't be read: {reason}"
 msgstr ""
 
 #: pensum/store/dataset.py:80 pensum/ui/planner_page.py:15
-#: pensum/ui/sidebar.py:131 pensum/ui/task_list.py:22 pensum/ui/task_page.py:67
-#: pensum/ui/task_page.py:288 pensum/ui/time_dialog.py:45
+#: pensum/ui/sidebar.py:131 pensum/ui/task_list.py:23 pensum/ui/task_page.py:69
+#: pensum/ui/task_page.py:290 pensum/ui/time_dialog.py:46
 msgid "Today"
 msgstr ""
 
@@ -486,8 +573,8 @@ msgstr ""
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
 #: pensum/ui/section_group.py:18 pensum/ui/section_group.py:94
 #: pensum/ui/sidebar.py:148 pensum/ui/tags_dialog.py:28
-#: pensum/ui/task_page.py:232 pensum/ui/task_page.py:242
-#: pensum/ui/task_page.py:441 pensum/ui/task_row.py:146
+#: pensum/ui/task_page.py:234 pensum/ui/task_page.py:244
+#: pensum/ui/task_page.py:440 pensum/ui/task_row.py:146
 #: pensum/ui/task_row.py:218 pensum/ui/task_row.py:232
 #: pensum/ui/tracker_bar.py:49
 msgid "Untitled"
@@ -534,104 +621,104 @@ msgstr ""
 msgid "Can't open the attachment"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:19
+#: pensum/ui/backup_actions.py:20
 msgid "Super Productivity Backups"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:27
+#: pensum/ui/backup_actions.py:28
 msgid "Import Backup"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:45
+#: pensum/ui/backup_actions.py:46
 #, python-brace-format
 msgid "{first} and {second}"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:54
+#: pensum/ui/backup_actions.py:55
 msgid "1 more day"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:54
+#: pensum/ui/backup_actions.py:55
 #, python-brace-format
 msgid "{count} more days"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:61
+#: pensum/ui/backup_actions.py:62
 msgid "A copy of the current data is kept in the backups folder."
 msgstr ""
 
-#: pensum/ui/backup_actions.py:63 pensum/ui/sync_page.py:178
+#: pensum/ui/backup_actions.py:64 pensum/ui/sync_page.py:178
 msgid "Replace All Tasks?"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:64
+#: pensum/ui/backup_actions.py:65
 msgid "Your tasks, projects and tracked time are replaced by the backup's."
 msgstr ""
 
-#: pensum/ui/backup_actions.py:66
+#: pensum/ui/backup_actions.py:67
 msgid "1 task"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:66
+#: pensum/ui/backup_actions.py:67
 #, python-brace-format
 msgid "{count} tasks"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:69
+#: pensum/ui/backup_actions.py:70
 msgid "1 journey entry"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:70
+#: pensum/ui/backup_actions.py:71
 #, python-brace-format
 msgid "{count} journey entries"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:73
+#: pensum/ui/backup_actions.py:74
 msgid "Replace Other Data?"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:74
+#: pensum/ui/backup_actions.py:75
 #, python-brace-format
 msgid "This file has none of the tasks on this device: {lost} would be lost."
 msgstr ""
 
-#: pensum/ui/backup_actions.py:77
+#: pensum/ui/backup_actions.py:78
 msgid "Import Older Data?"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:78
+#: pensum/ui/backup_actions.py:79
 #, python-brace-format
 msgid "This file is older than what is on this device: {lost} would be lost."
 msgstr ""
 
-#: pensum/ui/backup_actions.py:81
+#: pensum/ui/backup_actions.py:82
 #, python-brace-format
 msgid "Among them is your journey's task, done on {days}."
 msgstr ""
 
-#: pensum/ui/backup_actions.py:108
+#: pensum/ui/backup_actions.py:109
 msgid "Backup imported"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:112
+#: pensum/ui/backup_actions.py:113
 msgid "Import Anyway"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:112 pensum/ui/sync_page.py:182
+#: pensum/ui/backup_actions.py:113 pensum/ui/sync_page.py:182
 msgid "Replace"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:117
+#: pensum/ui/backup_actions.py:118
 msgid "Export Backup"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:129 pensum/ui/journey/own_file.py:57
-#: pensum/ui/worklog_page.py:119
+#: pensum/ui/backup_actions.py:130 pensum/ui/journey/own_file.py:57
+#: pensum/ui/worklog_page.py:127
 #, python-brace-format
 msgid "Can't export: {reason}"
 msgstr ""
 
-#: pensum/ui/backup_actions.py:131
+#: pensum/ui/backup_actions.py:132
 msgid "Backup exported"
 msgstr ""
 
@@ -656,7 +743,7 @@ msgid "Countdown"
 msgstr ""
 
 #: pensum/ui/focus_page.py:22 pensum/ui/focus_page.py:107
-#: pensum/ui/task_page.py:24 pensum/ui/task_page.py:25
+#: pensum/ui/task_page.py:26 pensum/ui/task_page.py:27
 msgid "Focus"
 msgstr ""
 
@@ -665,8 +752,8 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-#: pensum/ui/focus_page.py:53 pensum/ui/task_page.py:55
-#: pensum/ui/task_page.py:87 pensum/ui/time_picker.py:38
+#: pensum/ui/focus_page.py:53 pensum/ui/task_page.py:57
+#: pensum/ui/task_page.py:89 pensum/ui/time_picker.py:38
 msgid "Time"
 msgstr ""
 
@@ -728,7 +815,7 @@ msgstr ""
 msgid "{title}, the lantern lit"
 msgstr ""
 
-#: pensum/ui/journey/banners.py:55
+#: pensum/ui/journey/banners.py:50
 msgid "Paused: the task's repeat is paused. Paused days don't count."
 msgstr ""
 
@@ -740,20 +827,20 @@ msgstr ""
 msgid "Moment removed"
 msgstr ""
 
-#: pensum/ui/journey/choose_page.py:31 pensum/ui/journey/start_about.py:32
+#: pensum/ui/journey/choose_page.py:30 pensum/ui/journey/start_about.py:32
 msgid "Your Own"
 msgstr ""
 
-#: pensum/ui/journey/choose_page.py:37 pensum/ui/journey/quick_page.py:22
+#: pensum/ui/journey/choose_page.py:36 pensum/ui/journey/quick_page.py:22
 #: pensum/ui/journey/quick_preview.py:32
 msgid "Your Own Habit"
 msgstr ""
 
-#: pensum/ui/journey/choose_page.py:37
+#: pensum/ui/journey/choose_page.py:36
 msgid "A few questions make a journey of your habit."
 msgstr ""
 
-#: pensum/ui/journey/choose_page.py:39 pensum/ui/journey/own_file.py:40
+#: pensum/ui/journey/choose_page.py:38 pensum/ui/journey/own_file.py:40
 msgid "Import a Journey File"
 msgstr ""
 
@@ -785,6 +872,10 @@ msgstr ""
 
 #: pensum/ui/journey/moment_page.py:24
 msgid "Save"
+msgstr ""
+
+#: pensum/ui/journey/model.py:155 pensum/ui/quick_add.py:109
+msgid "Show"
 msgstr ""
 
 #: pensum/ui/journey/moment_rows.py:34
@@ -955,26 +1046,26 @@ msgstr ""
 msgid "Journey"
 msgstr ""
 
-#: pensum/ui/journey/setup_page.py:22
+#: pensum/ui/journey/setup_page.py:21
 msgid ""
 "Day Planner follows one recurring task for this station. You could create it "
 "now, or use a recurring task you already have."
 msgstr ""
 
-#: pensum/ui/journey/setup_page.py:24
+#: pensum/ui/journey/setup_page.py:23
 msgid ""
 "Your earlier task stays as it is. You could end or change it on its Repeat "
 "page so you don't keep both, or use it again for this station."
 msgstr ""
 
-#: pensum/ui/journey/setup_page.py:79
+#: pensum/ui/journey/setup_page.py:78
 msgid ""
 "Journeys work with tasks that repeat daily, every few days or on chosen "
 "weekdays. You could give the task the suggested schedule, or use another "
 "task."
 msgstr ""
 
-#: pensum/ui/journey/setup_page.py:83
+#: pensum/ui/journey/setup_page.py:82
 msgid "Use the Suggested Schedule"
 msgstr ""
 
@@ -1041,7 +1132,7 @@ msgstr ""
 msgid "Add Section…"
 msgstr ""
 
-#: pensum/ui/list_menu.py:38 pensum/ui/worklog_page.py:35
+#: pensum/ui/list_menu.py:38 pensum/ui/worklog_page.py:36
 msgid "Worklog"
 msgstr ""
 
@@ -1099,7 +1190,7 @@ msgstr ""
 msgid "Project archived"
 msgstr ""
 
-#: pensum/ui/list_menu.py:125 pensum/ui/task_page.py:443
+#: pensum/ui/list_menu.py:125 pensum/ui/task_page.py:442
 #, python-brace-format
 msgid "“{title}” deleted"
 msgstr ""
@@ -1164,20 +1255,20 @@ msgstr ""
 msgid "Pinned Notes"
 msgstr ""
 
-#: pensum/ui/planner_page.py:24 pensum/ui/sidebar.py:18
+#: pensum/ui/planner_page.py:21 pensum/ui/sidebar.py:18
 msgid "Planner"
 msgstr ""
 
-#: pensum/ui/planner_page.py:49 pensum/ui/task_row.py:47
+#: pensum/ui/planner_page.py:46 pensum/ui/task_row.py:47
 #, python-brace-format
 msgid "{time} estimated"
 msgstr ""
 
-#: pensum/ui/planner_page.py:54
+#: pensum/ui/planner_page.py:51
 msgid "Nothing planned"
 msgstr ""
 
-#: pensum/ui/planner_page.py:72 pensum/ui/planner_page.py:73
+#: pensum/ui/planner_page.py:69 pensum/ui/planner_page.py:70
 msgid "Move to Another Day"
 msgstr ""
 
@@ -1189,7 +1280,7 @@ msgstr ""
 msgid "#tag"
 msgstr ""
 
-#: pensum/ui/quick_add.py:36 pensum/ui/task_page.py:290
+#: pensum/ui/quick_add.py:36 pensum/ui/task_page.py:292
 msgid "Tomorrow"
 msgstr ""
 
@@ -1207,41 +1298,9 @@ msgstr ""
 msgid "Add Task to {list}"
 msgstr ""
 
-#: pensum/ui/quick_add.py:104
+#: pensum/ui/quick_add.py:108
 #, python-brace-format
 msgid "Added to {place}"
-msgstr ""
-
-#: pensum/ui/quick_add.py:105
-msgid "Show"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Mon"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Tue"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Wed"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Thu"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Fri"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:14
-msgid "Sat"
-msgstr ""
-
-#: pensum/ui/repeat_page.py:15
-msgid "Sun"
 msgstr ""
 
 #: pensum/ui/repeat_page.py:16
@@ -1374,7 +1433,7 @@ msgid "{rule} (paused)"
 msgstr ""
 
 #: pensum/ui/repeat_page.py:67 pensum/ui/repeat_page.py:80
-#: pensum/ui/task_page.py:136
+#: pensum/ui/task_page.py:138
 msgid "Repeat"
 msgstr ""
 
@@ -1408,11 +1467,11 @@ msgstr ""
 msgid "Stop Repeating"
 msgstr ""
 
-#: pensum/ui/repeat_page.py:156 pensum/ui/task_page.py:382
+#: pensum/ui/repeat_page.py:156 pensum/ui/task_page.py:381
 msgid "Never"
 msgstr ""
 
-#: pensum/ui/repeat_page.py:182 pensum/ui/task_page.py:218
+#: pensum/ui/repeat_page.py:182 pensum/ui/task_page.py:220
 msgid "Set a time first"
 msgstr ""
 
@@ -1553,7 +1612,7 @@ msgid "Projects"
 msgstr ""
 
 #: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:47
-#: pensum/ui/tags_dialog.py:10 pensum/ui/task_page.py:132
+#: pensum/ui/tags_dialog.py:10 pensum/ui/task_page.py:134
 msgid "Tags"
 msgstr ""
 
@@ -1619,31 +1678,31 @@ msgstr ""
 msgid "Good"
 msgstr ""
 
-#: pensum/ui/summary_page.py:31
-msgid "Done Today"
-msgstr ""
-
-#: pensum/ui/summary_page.py:34
-msgid "How Was Your Day?"
+#: pensum/ui/summary_page.py:32
+msgid "Worked On Today"
 msgstr ""
 
 #: pensum/ui/summary_page.py:35
+msgid "How Was Your Day?"
+msgstr ""
+
+#: pensum/ui/summary_page.py:36
 msgid "Impact of your work"
 msgstr ""
 
-#: pensum/ui/summary_page.py:37
+#: pensum/ui/summary_page.py:38
 msgid "Your energy"
 msgstr ""
 
-#: pensum/ui/summary_page.py:38
+#: pensum/ui/summary_page.py:39
 msgid "A thought about today"
 msgstr ""
 
-#: pensum/ui/summary_page.py:64
+#: pensum/ui/summary_page.py:65
 #, python-brace-format
 msgid ""
-"{time} worked, {done} tasks done, {breaks} breaks ({pause}), {sessions} "
-"focus sessions"
+"Worked: {time} · Done: {done} · Breaks: {breaks} ({pause}) · Focus sessions: "
+"{sessions}"
 msgstr ""
 
 #: pensum/ui/sync_page.py:19
@@ -1865,189 +1924,189 @@ msgstr ""
 msgid "Enter the server address."
 msgstr ""
 
-#: pensum/ui/task_list.py:31 pensum/ui/task_list.py:32
+#: pensum/ui/task_list.py:32 pensum/ui/task_list.py:33
 msgid "List Menu"
 msgstr ""
 
-#: pensum/ui/task_list.py:60
+#: pensum/ui/task_list.py:61
 msgid "Move All to Today"
 msgstr ""
 
-#: pensum/ui/task_list.py:69
+#: pensum/ui/task_list.py:70
 msgid "No Open Tasks"
 msgstr ""
 
-#: pensum/ui/task_list.py:82 pensum/ui/task_list.py:212
+#: pensum/ui/task_list.py:83 pensum/ui/task_list.py:213
 msgid "Finish Day"
 msgstr ""
 
-#: pensum/ui/task_list.py:84
+#: pensum/ui/task_list.py:85
 msgid "Move the done tasks into the archive"
 msgstr ""
 
-#: pensum/ui/task_list.py:120
+#: pensum/ui/task_list.py:121
 #, python-brace-format
 msgid "{count} done tasks archived"
 msgstr ""
 
-#: pensum/ui/task_list.py:121
+#: pensum/ui/task_list.py:122
 msgid "1 done task archived"
 msgstr ""
 
-#: pensum/ui/task_list.py:155 pensum/ui/task_list.py:266
+#: pensum/ui/task_list.py:156 pensum/ui/task_list.py:267
 #, python-brace-format
 msgid "{time} worked"
 msgstr ""
 
-#: pensum/ui/task_list.py:184
+#: pensum/ui/task_list.py:185
 #, python-brace-format
 msgid "Overdue ({count})"
 msgstr ""
 
-#: pensum/ui/task_list.py:206
+#: pensum/ui/task_list.py:207
 #, python-brace-format
 msgid "Backlog ({count})"
 msgstr ""
 
-#: pensum/ui/task_list.py:209
+#: pensum/ui/task_list.py:210
 msgid "Tasks you plan for today show here."
 msgstr ""
 
-#: pensum/ui/task_list.py:213
+#: pensum/ui/task_list.py:214
 msgid "Archive Done"
 msgstr ""
 
-#: pensum/ui/task_list.py:214
+#: pensum/ui/task_list.py:215
 #, python-brace-format
 msgid "Done ({count})"
 msgstr ""
 
-#: pensum/ui/task_page.py:17 pensum/ui/task_page.py:181
+#: pensum/ui/task_page.py:18 pensum/ui/task_page.py:183
 msgid "Task"
 msgstr ""
 
-#: pensum/ui/task_page.py:50
+#: pensum/ui/task_page.py:52
 msgid "Title"
 msgstr ""
 
-#: pensum/ui/task_page.py:56 pensum/ui/time_dialog.py:14
+#: pensum/ui/task_page.py:58 pensum/ui/time_dialog.py:15
 msgid "Time Spent"
 msgstr ""
 
-#: pensum/ui/task_page.py:60
+#: pensum/ui/task_page.py:62
 msgid "Estimate (like 1h 30m)"
 msgstr ""
 
-#: pensum/ui/task_page.py:66
+#: pensum/ui/task_page.py:68
 msgid "Planning"
 msgstr ""
 
-#: pensum/ui/task_page.py:70
+#: pensum/ui/task_page.py:72
 msgid "Planned For"
 msgstr ""
 
-#: pensum/ui/task_page.py:76 pensum/ui/task_page.py:78
+#: pensum/ui/task_page.py:78 pensum/ui/task_page.py:80
 msgid "Choose Day"
 msgstr ""
 
-#: pensum/ui/task_page.py:80 pensum/ui/task_page.py:82
+#: pensum/ui/task_page.py:82 pensum/ui/task_page.py:84
 msgid "Unplan"
 msgstr ""
 
-#: pensum/ui/task_page.py:90 pensum/ui/task_page.py:92
+#: pensum/ui/task_page.py:92 pensum/ui/task_page.py:94
 msgid "Remove Time"
 msgstr ""
 
-#: pensum/ui/task_page.py:102
+#: pensum/ui/task_page.py:104
 msgid "Deadline"
 msgstr ""
 
-#: pensum/ui/task_page.py:108 pensum/ui/task_page.py:110
+#: pensum/ui/task_page.py:110 pensum/ui/task_page.py:112
 msgid "Choose Deadline"
 msgstr ""
 
-#: pensum/ui/task_page.py:113 pensum/ui/task_page.py:116
+#: pensum/ui/task_page.py:115 pensum/ui/task_page.py:118
 msgid "Remove Deadline"
 msgstr ""
 
-#: pensum/ui/task_page.py:121
+#: pensum/ui/task_page.py:123
 msgid "Priority"
 msgstr ""
 
-#: pensum/ui/task_page.py:122 pensum/ui/task_page.py:225
-#: pensum/ui/task_page.py:244
+#: pensum/ui/task_page.py:124 pensum/ui/task_page.py:227
+#: pensum/ui/task_page.py:246
 msgid "None"
 msgstr ""
 
-#: pensum/ui/task_page.py:122
+#: pensum/ui/task_page.py:124
 msgid "Low"
 msgstr ""
 
-#: pensum/ui/task_page.py:122
+#: pensum/ui/task_page.py:124
 msgid "Medium"
 msgstr ""
 
-#: pensum/ui/task_page.py:122
+#: pensum/ui/task_page.py:124
 msgid "High"
 msgstr ""
 
-#: pensum/ui/task_page.py:126
+#: pensum/ui/task_page.py:128
 msgid "Project"
 msgstr ""
 
-#: pensum/ui/task_page.py:148
+#: pensum/ui/task_page.py:150
 msgid "Subtasks"
 msgstr ""
 
-#: pensum/ui/task_page.py:152
+#: pensum/ui/task_page.py:154
 msgid "Add Subtask"
 msgstr ""
 
-#: pensum/ui/task_page.py:158
+#: pensum/ui/task_page.py:160
 msgid "Delete Task"
 msgstr ""
 
-#: pensum/ui/task_page.py:185
+#: pensum/ui/task_page.py:187
 msgid "Mark as Done"
 msgstr ""
 
-#: pensum/ui/task_page.py:205
+#: pensum/ui/task_page.py:207
 msgid "Not planned"
 msgstr ""
 
-#: pensum/ui/task_page.py:209
+#: pensum/ui/task_page.py:211
 msgid "No time"
 msgstr ""
 
-#: pensum/ui/task_page.py:219 pensum/ui/task_row.py:25
+#: pensum/ui/task_page.py:221 pensum/ui/task_row.py:25
 #, python-brace-format
 msgid "At {time}"
 msgstr ""
 
-#: pensum/ui/task_page.py:272
+#: pensum/ui/task_page.py:274
 #, python-brace-format
 msgid "{total} in total, {today} today"
 msgstr ""
 
-#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:240
+#: pensum/ui/task_page.py:278 pensum/ui/task_row.py:241
 #: pensum/ui/tracker_bar.py:29 pensum/ui/tracker_bar.py:32
 msgid "Stop Timer"
 msgstr ""
 
-#: pensum/ui/task_page.py:276 pensum/ui/task_row.py:240
+#: pensum/ui/task_page.py:278 pensum/ui/task_row.py:241
 msgid "Start Timer"
 msgstr ""
 
-#: pensum/ui/task_page.py:295
+#: pensum/ui/task_page.py:294
 #, python-brace-format
 msgid "{day} (overdue)"
 msgstr ""
 
-#: pensum/ui/task_page.py:325
+#: pensum/ui/task_page.py:324
 msgid "A parent's time is the sum of its subtasks'"
 msgstr ""
 
-#: pensum/ui/task_page.py:333
+#: pensum/ui/task_page.py:332
 msgid "Write the estimate like 1h 30m or 45m"
 msgstr ""
 
@@ -2119,15 +2178,15 @@ msgstr ""
 msgid "Mark “{title}” as done"
 msgstr ""
 
-#: pensum/ui/time_dialog.py:21 pensum/ui/time_dialog.py:23
+#: pensum/ui/time_dialog.py:22 pensum/ui/time_dialog.py:24
 msgid "Add Day"
 msgstr ""
 
-#: pensum/ui/time_dialog.py:41
+#: pensum/ui/time_dialog.py:42
 msgid "Write the time like 1h 30m; empty or 0 removes the day."
 msgstr ""
 
-#: pensum/ui/time_dialog.py:56
+#: pensum/ui/time_dialog.py:57
 msgid "Write the time like 1h 30m or 45m"
 msgstr ""
 
@@ -2148,37 +2207,37 @@ msgstr ""
 msgid "{time} today"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:42 pensum/ui/worklog_page.py:43
-#: pensum/ui/worklog_page.py:107
+#: pensum/ui/worklog_page.py:43 pensum/ui/worklog_page.py:44
+#: pensum/ui/worklog_page.py:115
 msgid "Export Time Sheet"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:51
+#: pensum/ui/worklog_page.py:52
 msgid "Week"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:52
+#: pensum/ui/worklog_page.py:53
 msgid "Month"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:58
+#: pensum/ui/worklog_page.py:59
 msgid "Earlier"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:59
+#: pensum/ui/worklog_page.py:60
 msgid "Later"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:91
+#: pensum/ui/worklog_page.py:93
 #, python-brace-format
-msgid "{list}: {time} on {days} days"
+msgid "{list}: {time} · Days: {days}"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:102
+#: pensum/ui/worklog_page.py:105
 msgid "No time tracked"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:121
+#: pensum/ui/worklog_page.py:129
 msgid "Time sheet exported"
 msgstr ""
 
