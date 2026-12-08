@@ -14,6 +14,7 @@ from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.habits import habit_of
 from pensum.ui.journey.pair_row import pair_group
 from pensum.ui.journey.reminder_banner import question
+from pensum.ui.journey.start_task import bind_task
 from pensum.ui.repeat_page import describe
 from pensum.i18n import N_, _
 
@@ -88,10 +89,9 @@ class SetupPage(JourneySubpage):
                                              self.model.view["todayStr"])
             self.text(t(f"ui.setup.{problem}") if problem else _(CHOOSE))
         self.set_main(t("ui.setup.create"), lambda: self._create(run, stage, station))
+        # Only when there is one to use (#118): an empty section is noise.
         existing = stages.supported_rules(self.window.ds)
-        group = self.group(t("ui.setup.existing"), t("ui.pick.supported"))
-        if not existing:
-            group.add(Adw.ActionRow(title=t("ui.pick.none"), title_lines=0))
+        group = self.group(t("ui.setup.existing"), t("ui.pick.supported")) if existing else None
         for cfg in existing:
             row = Adw.ActionRow(title=cfg.get("title") or t("ui.pick.untitled"),
                                 subtitle=describe(cfg), activatable=True)
@@ -152,12 +152,7 @@ class SetupPage(JourneySubpage):
                                                 cfg["id"], view=self.model.view))
 
     def _bind(self, bind):
-        def done():
-            bind()
-            return {}
-        self.model.apply(done, "bindStage")
-        self.window.changed()
-        self.model.refresh_now()
+        bind_task(self.window, bind)
 
     def _reschedule(self, cfg, stage):
         rules.update(self.window.ds, cfg["id"], **stages.rule_fields(

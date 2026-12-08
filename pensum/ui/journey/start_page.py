@@ -1,7 +1,10 @@
-"""Starting a journey (QuestArc docs/behaviour.md, screen 3): the moment
-it starts from (one of the user's, or a new one in their words), the
-user's own reason, optional and never focused when the page opens, a
-self-chosen start day (or a picked date) and what the journey builds. Starting while another journey runs pauses it."""
+"""Starting a journey (QuestArc docs/behaviour.md, screens 2 and 3 on one
+page, #118): what the journey is and its stations, the moment it starts
+from (one of the user's, or a new one in their words), the user's own
+reason, optional and never focused when the page opens, a self-chosen
+start day (or a picked date), the first station's task and what the
+journey builds. Start starts the journey and sets up the task in one go;
+starting while another journey runs pauses it."""
 import secrets
 
 from gi.repository import Adw, Gtk
@@ -10,15 +13,18 @@ from pensum.game import content, engine, moments
 from pensum.game.content import t
 from pensum.game.sentences import (capitalise, find_stage, first_of_next_month, next_monday,
                                    short_date, tomorrow)
-from pensum.ui.journey import plan_check, start_build
+from pensum.ui.journey import plan_check, start_about, start_build
 from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.moment_rows import MomentRows
+from pensum.ui.journey.start_task import TaskPart
 
 
 class StartPage(JourneySubpage):
     def __init__(self, window, journey_id, anchor_id=None):
-        super().__init__(window, t("ui.start.start"), f"journey-start-{journey_id}")
-        self.journey = content.journey(journey_id)
+        journey = content.journey(journey_id)
+        super().__init__(window, t(journey["title"]), f"journey-start-{journey_id}")
+        self.journey = journey
+        start_about.about(self, journey)
         self.anchor_id = anchor_id  # None: a new moment; "Extend This Moment" names one
         today = window.ds.today()
         self.after = None
@@ -31,6 +37,7 @@ class StartPage(JourneySubpage):
         why.add(self.why_row)
         self.plan_rows = plan_check.start_expander(self.group())
         self._when_group(today)
+        self.task = TaskPart(self, journey["stages"][0])
         self.build = start_build.BuildPart(self, self.journey, lambda: self.anchor_id)
         active = self.model.current()
         label = t("ui.start.start")
@@ -38,6 +45,7 @@ class StartPage(JourneySubpage):
             self.text(t("ui.start.pauses", title=t(active[1]["title"])), "dimmed")
             label = t("ui.start.pause-and-start")
         self.set_main(label, self._start)
+        start_about.own_group(self, journey)
 
     def _when_group(self, today):
         """Today, tomorrow, next Monday, the first of next month, or **Pick
@@ -175,6 +183,7 @@ class StartPage(JourneySubpage):
             found.update(self.build.changes(start["runId"]))
             return found
         if self.model.apply(changes, "startJourney"):
+            self.task.bind(start["runId"], self.day)
             self.back_to_journey()
 
     def _plan_check(self, run_id):

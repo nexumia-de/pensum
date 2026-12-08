@@ -804,15 +804,14 @@ def test_walk_into_a_journey(app, tmp_path):
     iterate()
     choose = visible(window)
     assert choose.get_tag() == "journey-choose"
-    from pensum.ui.journey.choose_page import PreviewPage
-    window.nav.push(PreviewPage(window, "gentle-morning"))
-    iterate()
-    visible(window)._main()  # Start this journey
+    # A tap on a journey opens its start page, with its stations (#118).
+    choose._start("gentle-morning")
     iterate()
     start = visible(window)
+    assert start.get_tag() == "journey-start-gentle-morning"
     start.why_row.set_text("Calmer mornings")
-    start._main()
-    iterate()
+    start._main()  # Start: the journey and its task in one go
+    iterate(40)
     # The journey stands at a new moment in the user's words (QuestArc 4.0).
     run_page = visible(window)
     assert type(run_page).__name__ == "RunPage"
@@ -820,14 +819,6 @@ def test_walk_into_a_journey(app, tmp_path):
     assert len(anchors) == 1
     assert window.journeys.records()[anchors[0]] == {"kind": "routine", "words": "getting up"}
     assert window.journeys.view["valley"][0]["name"] == "getting up"
-    page = run_page
-    assert page.main_button.get_label() == "Set up the task"
-    page._main_action()
-    iterate()
-    setup = visible(window)
-    setup._main()  # Create the task
-    iterate(40)
-    assert type(visible(window)).__name__ == "RunPage"
     run = window.journeys.active()
     assert run["why"] == "Calmer mornings"
     assert run["stations"][0]["state"] == "current"

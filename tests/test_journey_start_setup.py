@@ -304,3 +304,80 @@ def test_a_habit_whose_task_is_gone_gets_a_task_again_from_the_shelf(app, tmp_pa
     assert window.visible_page() is shelf
     valid(window)
     window.close()
+
+
+# --- #118: Start sets up the task, and the home never ends in a dead end ---
+
+def stage_tasks(window):
+    return [t for t in window.ds.tasks.values() if t.get("repeatCfgId")]
+
+
+def test_start_starts_the_journey_and_creates_its_task_in_one_go(app, tmp_path):
+    window = window_with(app, tmp_path, fresh())
+    start = start_page(window)
+    # The preview is part of the start page: the stations and no second Start.
+    assert content.t("ui.preview.stations") in labels(start)
+    assert start.get_title() == content.t(content.journey("gentle-morning")["title"])
+    assert not hasattr(start.task, "expander")  # no recurring task to follow
+    start._main()
+    iterate(40)
+    assert type(window.visible_page()).__name__ == "RunPage"
+    assert window.journeys.active()["stations"][0]["state"] == "current"
+    made = stage_tasks(window)
+    assert len(made) == 1 and made[0]["dueDay"] == window.ds.today()
+    assert made[0]["id"] in window.ds.tag_entities["TODAY"]["taskIds"]
+    valid(window)
+    window.close()
+
+
+def test_start_can_follow_a_recurring_task_the_user_has(app, tmp_path):
+    ds = fresh()
+    task = tasks.add_task(ds, "Water", Context.today())
+    rule = rules.make_recurring(ds, task["id"], rules.schedule_fields("DAILY", ds.today()))
+    window = window_with(app, tmp_path, ds)
+    start = start_page(window)
+    assert start.task.expander.get_title() == "Follow a Task I Have…"
+    assert "Water" in labels(start.task.expander)
+    assert start.task.cfg is None  # a new task is the default
+    check = next(w for w in _checks(start.task.expander))
+    check.set_active(True)
+    assert start.task.cfg["id"] == rule["id"]
+    start._main()
+    iterate(40)
+    assert window.journeys.active()["stations"][0]["state"] == "current"
+    assert [t["id"] for t in stage_tasks(window)] == [task["id"]]
+    valid(window)
+    window.close()
+
+
+def _checks(widget):
+    found = [widget] if isinstance(widget, Gtk.CheckButton) else []
+    child = widget.get_first_child()
+    while child:
+        found += _checks(child)
+        child = child.get_next_sibling()
+    return found
+
+
+def test_a_station_without_a_task_offers_set_up_on_the_home(app, tmp_path):
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    window.show_journey()
+    iterate()
+    home = window.visible_page()
+    assert home.main_button.get_label() == content.t("ui.action.setup")
+    assert "suggested-action" in home.main_button.get_css_classes()
+    home.main_button.emit("clicked")
+    iterate()
+    setup = window.visible_page()
+    assert setup.get_tag() == "journey-setup"
+    # No recurring task to use: no empty "Use an existing task" section.
+    assert content.t("ui.setup.existing") not in labels(setup)
+    setup._main()  # Create the task
+    iterate(40)
+    window.show_journey()
+    iterate()
+    assert window.visible_page().main_button.get_label() == content.t("ui.anchor.new")
+    valid(window)
+    window.close()

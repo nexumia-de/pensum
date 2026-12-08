@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-08
+* **Update** (#118): starting a journey takes one page: a tap on a journey opens its start page, which shows its description and stations first (no separate preview with Start This Journey), and **Start** also sets up the first station's task, a new one in Today with the suggested schedule or a recurring task the user has under **Follow a Task I Have…** (`start_task.py`, `start_about.py`). From Choose a journey to a task in Today: journey → Start. While the growing station has no task, the Journeys home's main action is **Set up the task** instead of **A New Moment**, and the set-up page shows **Use an existing task** only when there is one.
+
 ## 2026-12-07
 * **Update** (#131): the `phosh-toolkit` module in the manifest moves from v0.8.1 to v0.10.0 (`3cf8d3f`), the version the workflows already use. For Pensum only `feedback` changed: Report a Problem… gets a save icon in the GitHub token row that keeps the token once GitHub accepts it (`GET /user`), without sending a report ([dependencies](dependencies.md#report-a-problem)). `settings` and `style` are unchanged; the new download modules are installed but unused.
 * **Update** (#126): an open task's subtasks show right under its row in the list (open, sections, overdue), indented, with their own check button and timer, so they are ticked off from the list; they open, reorder and drag among each other as on the task page. A section's count still counts tasks. Done and backlog tasks keep one row each, and a subtask the list already shows as its own row (planned for today, its parent overdue) is not repeated under its parent ([design](design.md)).

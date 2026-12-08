@@ -306,11 +306,11 @@ def test_remove_a_moment_only_where_nothing_stands(app, tmp_path):
 
 @needs_engine
 def test_extend_this_moment_starts_from_the_moment(app, tmp_path, monkeypatch):
-    from pensum.ui.journey.choose_page import PreviewPage
+    from pensum.ui.journey.choose_page import ChoosePage
     window = _open_home(app, tmp_path, monkeypatch, "3")
-    window.nav.push(PreviewPage(window, "tidy-a-little", "evening"))
+    window.nav.push(ChoosePage(window, "evening"))
     iterate()
-    visible(window)._main()
+    visible(window)._start("tidy-a-little")
     iterate()
     start = visible(window)
     assert start.anchor_id == "evening"

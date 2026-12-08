@@ -48,7 +48,10 @@ here; Day Planner asks the engine and draws.
   "Growing here · Station 2 of 4", the plan sentence, the condition in
   words, one line of state; a tap opens the journey's own page. Then the
   banners of the journey. **A New Moment** is the main action (outlined
-  while a journey is active). At 720 sp and wider the scene stands on the
+  while a journey is active); while the growing station has no task it
+  is **Set up the task** (or **Change how often** for a repeat a journey
+  cannot follow), filled, and opens the set-up page, so a journey left
+  halfway is never a dead end (#118). At 720 sp and wider the scene stands on the
   left and the card on the right (an `AdwBreakpoint` on the page's box).
 - **A moment at the start** (`start_page.py`, `moment_rows.py`): the user's
   moments as options and **A new moment** with the journey's example

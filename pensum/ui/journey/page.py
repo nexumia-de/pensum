@@ -2,7 +2,8 @@
 Valley, one path through the day with a place for every moment, and the
 growing step as a card below it. The welcome and the error states are
 here too. Tapping the growing place or its card opens the journey's own
-page (`run_page.py`); the main action at the bottom is **A New Moment**.
+page (`run_page.py`); the main action at the bottom is **A New Moment**,
+or **Set up the task** while the growing station has none (#118).
 At 720 px and wider the scene stands on the left and the card on the
 right."""
 from gi.repository import Adw, Gtk
@@ -42,7 +43,8 @@ class JourneyPage(Adw.NavigationPage):
         wide.add_breakpoint(breakpoint_)
         toolbar.set_content(wide)
         self.main_button = Gtk.Button(hexpand=True, css_classes=["pensum-bar-button"])
-        self.main_button.connect("clicked", lambda *_: self.show_choose())
+        self._main = self.show_choose
+        self.main_button.connect("clicked", lambda *_: self._main())
         bar = Gtk.Box(margin_top=6, margin_bottom=6, margin_start=12, margin_end=12)
         bar.append(self.main_button)
         self.bottom = Adw.Clamp(child=bar, maximum_size=480)
@@ -74,7 +76,8 @@ class JourneyPage(Adw.NavigationPage):
 
     # --- showing -------------------------------------------------------
 
-    def _set_main(self, label, suggested=False):
+    def _set_main(self, label, suggested=False, action=None):
+        self._main = action or self.show_choose
         self.main_button.set_label(label or "")
         self.bottom.set_visible(bool(label))
         (self.main_button.add_css_class if suggested
@@ -161,7 +164,14 @@ class JourneyPage(Adw.NavigationPage):
             right.append(Adw.StatusPage(title=t("ui.home.empty.title"),
                                         description=t("ui.home.empty.text")))
         self._show(left, right)
-        self._set_main(t("ui.anchor.new"), suggested=not current)
+        # A station without a task is a dead end unless the way on is the
+        # main action (#118); A New Moment would start a second journey.
+        state = current[3]["state"] if current and not current[0]["paused"] else None
+        if state in ("unbound", "unsupported-repeat"):
+            self._set_main(t("ui.action.setup") if state == "unbound"
+                           else t("ui.action.change-repeat"), True, self.show_setup)
+        else:
+            self._set_main(t("ui.anchor.new"), suggested=not current)
 
     def _open_place(self, index):
         place = self.model.view["valley"][index]
@@ -179,6 +189,10 @@ class JourneyPage(Adw.NavigationPage):
     def show_run(self):
         from pensum.ui.journey.run_page import RunPage
         self._push(RunPage(self.window))
+
+    def show_setup(self):
+        from pensum.ui.journey.setup_page import SetupPage
+        self._push(SetupPage(self.window))
 
     def show_choose(self):
         from pensum.ui.journey.choose_page import ChoosePage
