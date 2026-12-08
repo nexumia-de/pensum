@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 03:04+0100\n"
+"POT-Creation-Date: 2026-12-08 03:18+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1080,6 +1080,23 @@ msgstr "Eine neue Aufgabe für Heute"
 msgid "Follow a Task I Have…"
 msgstr "Einer vorhandenen Aufgabe folgen…"
 
+#: pensum/ui/journey/today_invite.py:22
+msgid "Build a habit, one small step at a time."
+msgstr "Bau dir eine Gewohnheit auf, einen kleinen Schritt nach dem anderen."
+
+#: pensum/ui/journey/today_invite.py:31 pensum/ui/journey/today_invite.py:34
+msgid "Hide Journeys on Today"
+msgstr "Reisen auf „Heute“ ausblenden"
+
+#: pensum/ui/journey/today_invite.py:54
+msgid "Journeys stay in the lists"
+msgstr "Reisen bleiben in den Listen"
+
+#: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
+#: pensum/window.py:212
+msgid "Undo"
+msgstr "Rückgängig"
+
 #: pensum/ui/journey/today_step.py:55
 msgid "Done today"
 msgstr "Heute erledigt"
@@ -1455,10 +1472,6 @@ msgstr "Schreibe die Uhrzeit so: 14:30"
 #: pensum/ui/repeat_page.py:277
 msgid "Stopped repeating"
 msgstr "Wiederholung beendet"
-
-#: pensum/ui/repeat_page.py:277 pensum/window.py:212
-msgid "Undo"
-msgstr "Rückgängig"
 
 #: pensum/ui/search_page.py:12 pensum/ui/sidebar.py:55 pensum/ui/sidebar.py:57
 msgid "Search"
@@ -1949,64 +1962,64 @@ msgstr "Listenmenü"
 msgid "Add Task"
 msgstr "Aufgabe hinzufügen"
 
-#: pensum/ui/task_list.py:64
+#: pensum/ui/task_list.py:68
 msgid "Move All to Today"
 msgstr "Alle auf Heute verschieben"
 
-#: pensum/ui/task_list.py:73
+#: pensum/ui/task_list.py:77
 msgid "No Open Tasks"
 msgstr "Keine offenen Aufgaben"
 
-#: pensum/ui/task_list.py:86 pensum/ui/task_list.py:230
+#: pensum/ui/task_list.py:90 pensum/ui/task_list.py:235
 msgid "Finish Day"
 msgstr "Tag abschließen"
 
-#: pensum/ui/task_list.py:88
+#: pensum/ui/task_list.py:92
 msgid "Move the done tasks into the archive"
 msgstr "Erledigte Aufgaben ins Archiv verschieben"
 
-#: pensum/ui/task_list.py:137
+#: pensum/ui/task_list.py:141
 #, python-brace-format
 msgid "{count} done tasks archived"
 msgstr "{count} erledigte Aufgaben archiviert"
 
-#: pensum/ui/task_list.py:138
+#: pensum/ui/task_list.py:142
 msgid "1 done task archived"
 msgstr "1 erledigte Aufgabe archiviert"
 
-#: pensum/ui/task_list.py:172 pensum/ui/task_list.py:282
+#: pensum/ui/task_list.py:176 pensum/ui/task_list.py:287
 #, python-brace-format
 msgid "{time} worked"
 msgstr "{time} gearbeitet"
 
-#: pensum/ui/task_list.py:180
+#: pensum/ui/task_list.py:184
 msgid "Add Task to Today"
 msgstr "Aufgabe für Heute hinzufügen"
 
-#: pensum/ui/task_list.py:181
+#: pensum/ui/task_list.py:185
 #, python-brace-format
 msgid "Add Task to {list}"
 msgstr "Aufgabe zu {list} hinzufügen"
 
-#: pensum/ui/task_list.py:202
+#: pensum/ui/task_list.py:207
 #, python-brace-format
 msgid "Overdue ({count})"
 msgstr "Überfällig ({count})"
 
-#: pensum/ui/task_list.py:224
+#: pensum/ui/task_list.py:229
 #, python-brace-format
 msgid "Backlog ({count})"
 msgstr "Backlog ({count})"
 
-#: pensum/ui/task_list.py:227
+#: pensum/ui/task_list.py:232
 msgid "Tasks you plan for today show here."
 msgstr "Aufgaben, die du für heute planst, erscheinen hier."
 
-#: pensum/ui/task_list.py:231
+#: pensum/ui/task_list.py:236
 msgid "Archive Done"
 msgstr "Erledigte archivieren"
 
-#: pensum/ui/task_list.py:232
+#: pensum/ui/task_list.py:237
 #, python-brace-format
 msgid "Done ({count})"
 msgstr "Erledigt ({count})"

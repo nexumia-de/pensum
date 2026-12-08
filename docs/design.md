@@ -118,6 +118,10 @@ Day Planner opens on Journeys once the dataset holds a QuestArc record,
 and Journeys is then the first row of the sidebar; without one it opens
 on the list shown last, with Today first (#78,
 [decision](decisions/habits-first.md)). An import opens the same way.
+Until then Today starts with a card that offers the journeys (**Choose a
+journey**, closed for good with its ✕), so a new user finds them without
+guessing that the back arrow of the first screen leads to them (#119,
+[journeys](journeys.md)).
 
 While a journey grows a step, Today starts with one strip of fixed
 height (72 × 48 px picture, two lines that never wrap) that opens the
