@@ -7,8 +7,8 @@ too. Tapping the growing place or its card opens the journey's own page
 no journey grows; while one grows it stands at the end of the page, so
 the bottom bar does not take the room of the daily step. While the
 growing station has no task, the bottom bar's action is **Set up the
-task** (#118). At 720 px and wider the scene stands on the left and the
-card on the right."""
+task** (#118). At 720 sp and wider the scene stands on the left and the
+card on the right, in two equal columns (#120)."""
 from gi.repository import Adw, Gtk
 
 from pensum.game import engine, moments
@@ -46,6 +46,9 @@ class JourneyPage(Adw.NavigationPage):
         breakpoint_ = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 720sp"))
         breakpoint_.add_setter(self.box, "orientation", Gtk.Orientation.HORIZONTAL)
         breakpoint_.add_setter(self.box, "spacing", 24)
+        # Two equal columns: the drawing has no natural width, so the
+        # card's wrapping text would take the whole row otherwise (#120).
+        breakpoint_.add_setter(self.box, "homogeneous", True)
         wide.add_breakpoint(breakpoint_)
         toolbar.set_content(wide)
         self.main_button = Gtk.Button(hexpand=True, css_classes=["pensum-bar-button"])

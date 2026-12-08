@@ -6,6 +6,8 @@ import copy
 
 from test_ui import _widgets, iterate, needs_engine, new_window, settle, visible  # noqa: F401
 
+from gi.repository import Gtk  # noqa: E402
+
 from pensum import demo  # noqa: E402
 from pensum.game import records  # noqa: E402
 from pensum.store import backup, dates, validate  # noqa: E402
@@ -164,4 +166,26 @@ def test_a_new_moment_is_the_main_action_while_no_journey_grows(app, tmp_path):
     assert page.model.current() is None and page.step is None and page.new_button is None
     assert page.bottom.get_visible() and page.main_button.get_label() == "A New Moment"
     assert "suggested-action" in page.main_button.get_css_classes()
+    window.close()
+
+
+
+@needs_engine
+def test_the_scene_keeps_its_width_beside_the_card(app, tmp_path, monkeypatch):
+    """At 720 sp and wider the Valley stands left of the card in an equal
+    column (#120): the drawing has no natural width and got 0 px before."""
+    from pensum.ui.journey.valley import MAX_WIDTH
+    window = _open_home(app, tmp_path, monkeypatch)
+    window.set_default_size(1280, 800)
+    iterate(30)
+    page = window.journey_page
+    assert page.box.get_orientation() == Gtk.Orientation.HORIZONTAL
+    left, right = page.box.get_first_child(), page.box.get_last_child()
+    width = page.scene.picture.get_width()
+    assert min(left.get_width(), MAX_WIDTH) == width >= 300
+    assert abs(left.get_width() - right.get_width()) <= 1
+    assert page.scene.picture.get_height() > 0
+    # The places can be tapped: their buttons span the picture.
+    assert page.scene.buttons and all(b.get_mapped() and b.get_width() > width / 2
+                                      for b in page.scene.buttons)
     window.close()
