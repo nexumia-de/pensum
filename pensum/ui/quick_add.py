@@ -45,7 +45,7 @@ class QuickAdd(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6,
                          margin_top=6, margin_bottom=6, margin_start=12, margin_end=12)
         self.page = page
-        self.toast = None  # the last "Added to …" toast, for the tests
+        self.toast = None  # the last "Added to …" toast
         row = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry(hexpand=True, placeholder_text=_("Add Task"))
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Add Task")])
@@ -86,7 +86,11 @@ class QuickAdd(Gtk.Box):
         title = entry.get_text().strip()
         if not title:
             return
-        self.toast = None
+        # Several quick adds in a row would queue one toast each, shown long
+        # after; only the newest place is worth saying.
+        if self.toast is not None:
+            self.toast.dismiss()
+            self.toast = None
         page, window = self.page, self.page.window
         ds = window.ds
         parsed = short_syntax.parse(ds, title)

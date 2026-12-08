@@ -70,6 +70,19 @@ def test_a_task_for_tomorrow_says_where_it_went(window):
     assert validate.problems(backup.read(window.files.path)) == []
 
 
+def test_a_new_add_replaces_the_last_toast(window):
+    """Quick adds in a row must not queue a toast each, shown long after."""
+    window.show_list(Context.today())
+    first = add(window, "Call mum @tomorrow")
+    dismissed = []
+    first.connect("dismissed", lambda *_: dismissed.append(True))
+    second = add(window, "Call dad @tomorrow")
+    assert dismissed == [True]
+    assert second is not first
+    add(window, "Water the plants")
+    assert window.list_page.add_bar.toast is None
+
+
 def test_a_task_for_a_later_day_names_the_day(window):
     from pensum.ui.planner_page import day_title
     window.show_list(Context.today())

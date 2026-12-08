@@ -52,7 +52,9 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   "Added to Tomorrow" / "Added to Friday, 12.12." / "Added to Garden"
   whose **Show** opens the task: its page names the day and the list and
   lets a mistyped token be fixed. The planner was not the target because
-  it shows only seven days and `@mon` can be further away.
+  it shows only seven days and `@mon` can be further away. A new add
+  dismisses the last such toast, so quick adds in a row do not queue one
+  toast each.
 - **Task** (pushed, swipe back): title, time spent (opens the time
   editor), estimate, Today, planned day and time, deadline, priority,
   project, tags, notes, subtasks, and Delete at the end (out of easy
