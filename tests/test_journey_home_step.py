@@ -1,0 +1,119 @@
+"""Today's step on the Journeys home (#117): the growing stage's task as a
+row to tick under the growing card, A New Moment out of the bottom bar
+while a journey grows, and a scene whose height follows the number of
+places. Needs a display and QuestArc's engine."""
+import copy
+
+from test_ui import _widgets, iterate, needs_engine, new_window, settle, visible  # noqa: F401
+
+from pensum import demo  # noqa: E402
+from pensum.store import backup, dates, validate  # noqa: E402
+from pensum.ui.journey.today_step import todays_tasks  # noqa: E402
+
+
+def _open_home(app, tmp_path, monkeypatch, scenario="3"):
+    monkeypatch.setenv("PENSUM_DEMO_VALLEY", scenario)
+    window = new_window(app, tmp_path, demo.create())
+    window.journeys.refresh_now()
+    window.show_journey()
+    iterate()
+    return window
+
+
+def _texts(widget):
+    found = []
+    for w in _widgets(widget):
+        for name in ("get_label", "get_title", "get_subtitle"):
+            value = getattr(w, name, None)
+            if callable(value):
+                try:
+                    text = value()
+                except TypeError:
+                    continue
+                if isinstance(text, str) and text:
+                    found.append(text)
+    return found
+
+
+@needs_engine
+def test_todays_step_is_ticked_on_the_home(app, tmp_path, monkeypatch):
+    window = _open_home(app, tmp_path, monkeypatch)
+    page = window.journey_page
+    ds = window.ds
+    # The growing stage's task for today, open, as the same row as in the lists.
+    assert page.step is not None and page.step.get_visible()
+    [row] = page.step.rows
+    task = ds.task(row.task_id)
+    assert task["repeatCfgId"] and not task["isDone"] and task["dueDay"] == ds.today()
+    assert not row.check.get_active()
+    # The card says it is open, without sending the user to the task list.
+    card = " ".join(_texts(page.card))
+    assert "Today: still open." in card and "task list" not in card
+    # A rebuild of the home keeps the keyboard focus on the check button.
+    row.check.grab_focus()
+    page.refresh()
+    assert window.get_focus() is page.step.rows[0].check
+    page.step.rows[0].check.set_active(True)
+    settle(window)
+    task = ds.task(task["id"])
+    assert task["isDone"]
+    window.flush()
+    assert validate.problems(backup.read(window.files.path)) == []
+    # This tick reaches the station: the journey comes forward (#57). Back
+    # on the home the row stays, ticked, and says so; the card is no longer open.
+    from pensum.ui.journey.run_page import RunPage
+    assert isinstance(visible(window), RunPage)
+    window.nav.pop()
+    iterate()
+    assert visible(window) is page
+    [row] = page.step.rows
+    assert row.check.get_active() and "Done today" in row.get_subtitle()
+    assert "still open" not in " ".join(_texts(page.card))
+    window.close()
+
+
+@needs_engine
+def test_a_new_moment_leaves_the_bottom_bar_while_a_journey_grows(app, tmp_path, monkeypatch):
+    window = _open_home(app, tmp_path, monkeypatch)
+    page = window.journey_page
+    assert page.model.current() is not None
+    assert not page.bottom.get_visible()
+    assert page.new_button is not None and page.new_button.get_label() == "A New Moment"
+    page.new_button.emit("clicked")
+    iterate()
+    from pensum.ui.journey.choose_page import ChoosePage
+    assert isinstance(visible(window), ChoosePage)
+    window.close()
+
+
+@needs_engine
+def test_the_scene_follows_the_number_of_places(app, tmp_path, monkeypatch):
+    window = _open_home(app, tmp_path, monkeypatch, "1")
+    page = window.journey_page
+    assert page.scene.layout["height"] == page._scene_units(1) == 230
+    assert page._scene_units(2) == 240 and page._scene_units(3) == 360
+    tallest = max(480, round(window.get_height() * 2 / 3))
+    assert page._scene_units(6) == min(720, tallest) >= 480
+    assert page._scene_units(12) == tallest
+    window.close()
+
+
+@needs_engine
+def test_only_todays_open_or_done_tasks_count(app, tmp_path, monkeypatch):
+    window = _open_home(app, tmp_path, monkeypatch)
+    ds, view = window.ds, window.journeys.view
+    [task_id] = todays_tasks(ds, view)
+    task = ds.task(task_id)
+    # Ticked off yesterday: not today's step.
+    task.update(isDone=True, doneOn=dates.now_ms() - 86_400_000)
+    assert todays_tasks(ds, view) == []
+    # Due tomorrow: not yet.
+    task.update(isDone=False, dueDay=dates.shift_day(ds.today(), 1))
+    task.pop("doneOn")
+    assert todays_tasks(ds, view) == []
+    # A paused journey shows no step.
+    task["dueDay"] = ds.today()
+    paused = copy.deepcopy(view)
+    paused["active"]["paused"] = True
+    assert todays_tasks(ds, view) == [task_id] and todays_tasks(ds, paused) == []
+    window.close()

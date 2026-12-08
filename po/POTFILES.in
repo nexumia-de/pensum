@@ -46,6 +46,7 @@ pensum/ui/journey/quick_preview.py
 pensum/ui/journey/run_page.py
 pensum/ui/journey/setup_page.py
 pensum/ui/journey/smaller_page.py
+pensum/ui/journey/today_step.py
 pensum/ui/list_menu.py
 pensum/ui/notes_box.py
 pensum/ui/notes_page.py

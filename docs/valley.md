@@ -23,10 +23,18 @@ here; Day Planner asks the engine and draws.
   things, 360, height)` runs `engine-cli.mjs` with `{"valley": …}` and
   returns the path, and per place its band, slot, boxes for every thing,
   bay, ground patches, doorstep and name box, in units of a scene 360
-  wide. The height is two thirds of the window, never less than 480 (the
-  layout's checks hold from there); with more than six places, or with
-  things behind the first, the engine returns a longer scene and the
-  page scrolls. Layouts are cached per request.
+  wide. The height follows the number of places (#117): 120 units per
+  place (six fill a phone's 720, QuestArc's density), at least 230 (one
+  place, as on its own page), at most two thirds of the window and never
+  less than 480 from four places on (the layout's checks hold there for any
+  number of places; QuestArc's `valleyProblems` reports nothing for one
+  to three places at 230, 240 and 360 units, both sides, one to three
+  things, checked against quest-arc `main` e1f0b86). So with few places
+  the card and today's step fit on a phone's first screen. With more
+  than six places, or with things behind the first, the engine returns a
+  longer scene and the page scrolls. Layouts are cached per request.
+  QuestArc's own home keeps two thirds of the window; this is Day
+  Planner's choice for the phone.
 - **Drawing** (`pensum/ui/journey/valley.py`, `ValleyScene`): a
   `Gtk.DrawingArea` as wide as the page up to 440 px, its height
   following the width. Back to front: the ground (each place's `tint`,
@@ -46,9 +54,24 @@ here; Day Planner asks the engine and draws.
   lit: the routine runs by itself."); the drawing is hidden from them.
 - **Below the scene** the growing step as a card (`growing_card.py`):
   "Growing here · Station 2 of 4", the plan sentence, the condition in
-  words, one line of state; a tap opens the journey's own page. Then the
-  banners of the journey. **A New Moment** is the main action (outlined
-  while a journey is active). At 720 sp and wider the scene stands on the
+  words, one line of state; a tap opens the journey's own page. Its
+  "Today: still open." drops QuestArc's "Tick off the task in your task
+  list as usual", because **today's step** stands right under the card
+  (`today_step.py`, #117): the live instances of the rule bound to the
+  growing stage that are open and due by today, or were ticked off
+  today, as the same task rows as in the lists (check button, timer,
+  tap opens the task). It is the same task ticked the same way, so
+  QuestArc's data does not change; once ticked the row says "Done
+  today", and the engine's message shows as a toast on the home (a tick
+  that reaches the station or ends a gap brings the journey forward, as
+  from Today). Nothing shows while the journey is paused or its stage
+  has no live rule. The keyboard focus stays on the check button when
+  the tick rebuilds the home. Flowers still grow only on the journey's
+  page, the place and the strip on Today: the Valley draws none
+  (QuestArc #152). Then the banners of the journey. **A New Moment** is
+  the main action in the bottom bar only while no journey grows; while
+  one grows it is a pill button at the end of the page, so the rare
+  action does not take the thumb's spot or the room of the daily step. At 720 sp and wider the scene stands on the
   left and the card on the right (an `AdwBreakpoint` on the page's box).
 - **A moment at the start** (`start_page.py`, `moment_rows.py`): the user's
   moments as options and **A new moment** with the journey's example
