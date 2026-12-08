@@ -7,8 +7,9 @@ too. Tapping the growing place or its card opens the journey's own page
 no journey grows; while one grows it stands at the end of the page, so
 the bottom bar does not take the room of the daily step. While the
 growing station has no task, the bottom bar's action is **Set up the
-task** (#118). At 720 px and wider the scene stands on the left and the
-card on the right."""
+task** (#118). At 720 sp and wider the scene stands on the left and the
+card on the right, in two equal columns of at most the scene's width
+(#120)."""
 from gi.repository import Adw, Gtk
 
 from pensum.game import engine, moments
@@ -23,6 +24,10 @@ from pensum.ui.journey.valley import MAX_WIDTH, ValleyScene
 from pensum.i18n import _
 
 PLACE_UNITS = 120  # layout units per place: six fill a phone's 720
+# The row at most as wide as two scene-wide columns, their spacing and
+# the box's margins, so in very wide windows the scene and the card stay
+# together instead of drifting apart (#120).
+ROW_WIDTH = 2 * MAX_WIDTH + 24 + 24
 
 
 class JourneyPage(Adw.NavigationPage):
@@ -39,13 +44,17 @@ class JourneyPage(Adw.NavigationPage):
         toolbar.add_top_bar(header)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12,
                            margin_bottom=24, margin_start=12, margin_end=12)
+        clamp = Adw.Clamp(child=self.box, maximum_size=ROW_WIDTH, tightening_threshold=ROW_WIDTH)
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
-                                    child=self.box)
+                                    child=clamp)
         # At 720 px and wider the scene stands on the left, the card on the right.
         wide = Adw.BreakpointBin(child=scroll, width_request=360, height_request=294)
         breakpoint_ = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 720sp"))
         breakpoint_.add_setter(self.box, "orientation", Gtk.Orientation.HORIZONTAL)
         breakpoint_.add_setter(self.box, "spacing", 24)
+        # Two equal columns: the drawing has no natural width, so the
+        # card's wrapping text would take the whole row otherwise (#120).
+        breakpoint_.add_setter(self.box, "homogeneous", True)
         wide.add_breakpoint(breakpoint_)
         toolbar.set_content(wide)
         self.main_button = Gtk.Button(hexpand=True, css_classes=["pensum-bar-button"])
@@ -171,7 +180,8 @@ class JourneyPage(Adw.NavigationPage):
         layout = self._layout([p["side"] for p in places],
                               [max(1, len(p["things"])) for p in places], units)
         self.scene = ValleyScene(places, titles, layout, on_open=self._open_place)
-        left = Adw.Clamp(child=self.scene, maximum_size=MAX_WIDTH, valign=Gtk.Align.START)
+        left = Adw.Clamp(child=self.scene, maximum_size=MAX_WIDTH, tightening_threshold=MAX_WIDTH,
+                         valign=Gtk.Align.START)
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True,
                         valign=Gtk.Align.START)
         for card in confirm_cards(self):

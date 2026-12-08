@@ -81,7 +81,13 @@ here; Day Planner asks the engine and draws.
   the task** (or **Change how often** for a repeat a journey cannot
   follow), filled, which opens the set-up page, so a journey left
   halfway is never a dead end (#118). At 720 sp and wider the scene stands on the
-  left and the card on the right (an `AdwBreakpoint` on the page's box).
+  left and the card on the right (an `AdwBreakpoint` on the page's box),
+  in two equal columns (`homogeneous`): the drawing has no natural width,
+  so without them the card's wrapping text took the whole row and the
+  scene got 0 px (#120). An `AdwClamp` keeps the row at most two
+  scene widths wide (`ROW_WIDTH`), so in very wide windows the scene and
+  the card stay together, and the scene fills its column up to 440 px
+  (the scene's clamp tightens only from there).
 - **A moment at the start** (`start_page.py`, `moment_rows.py`): the user's
   moments as options and **A new moment** with the journey's example
   words ("After …") or a fixed time; **Start** writes the moment
