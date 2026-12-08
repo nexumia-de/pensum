@@ -1168,3 +1168,75 @@ def test_report_a_problem_is_in_the_menu_and_about_links_the_form(app, monkeypat
     assert query["template"] == ["bug.yml"]
     assert query["version"] == [VERSION_LABEL]
     assert query["device"]
+
+
+def _typing(window):
+    """Whether a text field holds the keyboard focus (the on-screen
+    keyboard would open on the phone)."""
+    return isinstance(window.get_focus(), (Gtk.Text, Gtk.TextView))
+
+
+def test_opening_a_task_focuses_no_text_field(app, tmp_path):
+    """#121: the task page opens without a focused field."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    task = tasks.add_task(window.ds, "Water the plants", Context.today())
+    window.changed()
+    iterate()
+    # A tap focuses the row, then opens the task.
+    window.list_page.rows[0].grab_focus()
+    window.list_page.rows[0].activate()
+    iterate(60)
+    page = window.nav.get_visible_page()
+    assert page.task_id == task["id"]
+    assert not _typing(window)
+    window.close()
+
+
+def test_ticking_a_task_keeps_the_focus_in_the_list(app, tmp_path):
+    """#121: after a tick the focus goes to the row that took the ticked
+    row's place (the previous one at the end, the task's own row in Done
+    when none is left), never to the add field; a subtask ticked on the
+    task page keeps its own row."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    last, middle, first = (tasks.add_task(ds, t, today)["id"] for t in ("C", "B", "A"))
+    window.changed()
+    iterate()
+    page = window.list_page
+
+    def row(task_id):
+        return next(r for r in page.rows if r.task_id == task_id and r.get_parent())
+
+    for ticked, then in ((middle, last), (last, first), (first, first)):
+        row(ticked).check.grab_focus()
+        row(ticked).check.set_active(True)
+        iterate()
+        assert ds.task(ticked)["isDone"]
+        assert not _typing(window)
+        assert window.get_focus() is row(then)
+    # Unticking a done task moves the focus within the done list too.
+    row(middle).check.grab_focus()
+    row(middle).check.set_active(False)
+    iterate()
+    assert not _typing(window)
+    assert window.get_focus().task_id in (first, last)
+    assert validate.problems(ds.data) == []
+
+    parent = tasks.add_task(ds, "Clean the kitchen", today)
+    sub = tasks.add_subtask(ds, parent["id"], "Dishes")
+    tasks.add_subtask(ds, parent["id"], "Floor")
+    window.changed()
+    window.show_task(parent["id"])
+    iterate(60)
+    task_page = window.nav.get_visible_page()
+    sub_row = task_page.sub_rows[0]
+    sub_row.check.grab_focus()
+    sub_row.check.set_active(True)
+    iterate()
+    assert ds.task(sub["id"])["isDone"]
+    assert window.get_focus() is task_page.sub_rows[0]
+    assert task_page.sub_rows[0].task_id == sub["id"]
+    window.close()

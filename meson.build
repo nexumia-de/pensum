@@ -175,6 +175,7 @@ python.install_sources(
   'pensum/ui/planner_page.py',
   'pensum/ui/repeat_page.py',
   'pensum/ui/row_drag.py',
+  'pensum/ui/row_focus.py',
   'pensum/ui/scroll.py',
   'pensum/ui/search_page.py',
   'pensum/ui/section_group.py',

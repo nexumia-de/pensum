@@ -312,3 +312,6 @@ class Window(Adw.ApplicationWindow):
             return
         from pensum.ui.task_page import TaskPage
         self.nav.push(TaskPage(self, task_id))
+        # The push focuses the page's first field, the title: on the phone
+        # that opens the on-screen keyboard over the page (#121).
+        self._unfocus()
