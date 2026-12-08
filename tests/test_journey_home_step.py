@@ -169,6 +169,18 @@ def test_a_new_moment_is_the_main_action_while_no_journey_grows(app, tmp_path):
     window.close()
 
 
+def _resize(window, width, height):
+    """Make the window at least this big and wait until the X server and
+    the layout have caught up (a default size set after present is
+    ignored). The window's own frame takes a few of the pixels."""
+    import time
+    window.set_size_request(width, height)
+    end = time.monotonic() + 5
+    while window.get_width() < width - 50 and time.monotonic() < end:
+        iterate()
+        time.sleep(0.01)
+    iterate(30)
+
 
 @needs_engine
 def test_the_scene_keeps_its_width_beside_the_card(app, tmp_path, monkeypatch):
@@ -176,8 +188,7 @@ def test_the_scene_keeps_its_width_beside_the_card(app, tmp_path, monkeypatch):
     column (#120): the drawing has no natural width and got 0 px before."""
     from pensum.ui.journey.valley import MAX_WIDTH
     window = _open_home(app, tmp_path, monkeypatch)
-    window.set_default_size(1280, 800)
-    iterate(30)
+    _resize(window, 1280, 800)
     page = window.journey_page
     assert page.box.get_orientation() == Gtk.Orientation.HORIZONTAL
     left, right = page.box.get_first_child(), page.box.get_last_child()
@@ -188,4 +199,9 @@ def test_the_scene_keeps_its_width_beside_the_card(app, tmp_path, monkeypatch):
     # The places can be tapped: their buttons span the picture.
     assert page.scene.buttons and all(b.get_mapped() and b.get_width() > width / 2
                                       for b in page.scene.buttons)
+    # In a very wide window the columns stay as wide as the scene, so the
+    # scene and the card stand together.
+    _resize(window, 2400, 900)
+    assert page.scene.picture.get_width() == MAX_WIDTH
+    assert left.get_width() <= MAX_WIDTH + 1 and right.get_width() <= MAX_WIDTH + 1
     window.close()
