@@ -93,11 +93,16 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   The list stays where it is scrolled and the moved row keeps the focus
   (`pensum/ui/scroll.py`).
 - **No keyboard after a tap** (#121): opening a task leaves nothing
-  focused (the push focused the Title field, and the on-screen keyboard
-  covered Mark as Done). Ticking a task gives the focus to the row that
-  took its place, the next one or the previous one at the end, or the
-  task's own row when it stays in place (a subtask) or nothing is left
-  in its list; never to the add field (`pensum/ui/row_focus.py`).
+  focused and the Title not selected (the push focused the Title field
+  with its text selected, and the on-screen keyboard covered Mark as
+  Done). Ticking a task gives the focus to the row that took its place,
+  the next one or the previous one at the end, or the task's own row
+  when it stays in place (a subtask). When its list is left empty (the
+  only overdue task), the focus goes to the nearest row on the page
+  (next first, then previous, without collapsed sections), then to the
+  task's own row in its new list; with no row left nothing keeps it,
+  dropped after the next frame, because GTK moves the focus off a
+  destroyed widget only then, to the add field (`pensum/ui/row_focus.py`).
 - **Timer bar** at the very bottom while a task runs: title, time today,
   stop button; tapping it opens the task. Hidden on that task's own page, without the reveal animation (animating it while the page slid in crashed gtk4-broadwayd).
 - **Undo**: deleting a task or a list and Finish Day act at once and

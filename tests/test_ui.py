@@ -4,6 +4,7 @@ a display (CI runs pytest under xvfb-run)."""
 import json
 import os
 import re
+import time
 
 import pytest
 
@@ -1190,14 +1191,76 @@ def test_opening_a_task_focuses_no_text_field(app, tmp_path):
     page = window.nav.get_visible_page()
     assert page.task_id == task["id"]
     assert not _typing(window)
+    # Nor is the title left selected (highlighted, scrolled to its end).
+    assert not page.title_row.get_selection_bounds()
+    assert page.title_row.get_position() == 0
+    window.close()
+
+
+def _frames(seconds=0.5):
+    """Run the main loop with its frame clock for a while: GTK moves the
+    focus off a destroyed widget only at the next frame."""
+    end = time.monotonic() + seconds
+    ctx = GLib.MainContext.default()
+    while time.monotonic() < end:
+        ctx.iteration(False)
+
+
+def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
+    """#121: ticking the only overdue task empties its list and its row
+    does not show in Today's Done: the focus goes to the next row on the
+    page without scrolling, or, with no row left, nowhere (GTK would pass
+    it to the add field)."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    for title in reversed([f"Task {n}" for n in range(15)]):
+        tasks.add_task(ds, title, today)
+    overdue = []
+    for title in ("Return the books", "Pay the bill"):
+        task = tasks.add_task(ds, title, today)
+        task["dueDay"] = "2020-01-01"
+        overdue.append(task["id"])
+    window.changed()
+    _frames()
+    page = window.list_page
+    first_open = page.open_list.get_first_child().task_id
+    adjustment = page.scroller.get_vadjustment()
+    assert adjustment.get_upper() > adjustment.get_page_size()
+
+    def tick(task_id):
+        row = next(r for r in page.rows if r.task_id == task_id and r.get_parent())
+        row.check.grab_focus()
+        row.check.set_active(True)
+        _frames()
+        assert ds.task(task_id)["isDone"]
+        assert not _typing(window)
+
+    tick(overdue[0])
+    tick(overdue[1])
+    assert window.get_focus().task_id == first_open
+    assert adjustment.get_value() == 0
+    assert validate.problems(ds.data) == []
+    window.close()
+
+    window = new_window(app, tmp_path / "alone")
+    ds = window.ds
+    task = tasks.add_task(ds, "Return the books", today)
+    task["dueDay"] = "2020-01-01"
+    window.changed()
+    _frames()
+    page = window.list_page
+    tick(task["id"])
+    assert window.get_focus() is None
     window.close()
 
 
 def test_ticking_a_task_keeps_the_focus_in_the_list(app, tmp_path):
     """#121: after a tick the focus goes to the row that took the ticked
-    row's place (the previous one at the end, the task's own row in Done
-    when none is left), never to the add field; a subtask ticked on the
-    task page keeps its own row."""
+    row's place (the previous one at the end, the next row on the page
+    when its list is left empty), never to the add field; a subtask
+    ticked on the task page keeps its own row."""
     from pensum.store import tasks
     window = new_window(app, tmp_path)
     ds = window.ds
@@ -1210,7 +1273,9 @@ def test_ticking_a_task_keeps_the_focus_in_the_list(app, tmp_path):
     def row(task_id):
         return next(r for r in page.rows if r.task_id == task_id and r.get_parent())
 
-    for ticked, then in ((middle, last), (last, first), (first, first)):
+    for ticked, then in ((middle, last), (last, first), (first, None)):
+        if then is None:  # the open list is left empty: the first done row
+            then = page.done_list.get_first_child().task_id
         row(ticked).check.grab_focus()
         row(ticked).check.set_active(True)
         iterate()
