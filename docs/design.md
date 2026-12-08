@@ -117,17 +117,20 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   dropped after the next frame, because GTK moves the focus off a
   destroyed widget only then, to the add field (`pensum/ui/row_focus.py`).
 - **Timer bar** at the very bottom while a task runs: title, time today,
-  stop button; tapping it opens the task. Bar, row and task page show
+  stop button; tapping it opens the task. Hidden on that task's own
+  page, without the reveal animation (animating it while the page slid
+  in crashed gtk4-broadwayd). Bar, row and task page show
   time worked the same way (`duration.format_spent`: "1h 30m", "45m",
   seconds in the first minute) and the running timer's button is the
   same stop square everywhere (#123).
 - **Dates** (`pensum/day_text.py`, #123): one format everywhere,
-  "Sun, 6 Dec" (rows, planner headings, time editor) and "6 Dec" (journey
-  sentences), with the year only when it is not this year's. Names and
-  order come from the app's language (`{day} {month}`, German "6. Dez.").
+  "Sun, 6 Dec" (rows, planner headings, time editor, worklog days) and
+  "6 Dec" (journey sentences, the worklog's range), with the year only
+  when it is not this year's. Names and order come from the app's
+  language (`{day} {month}`, German "6. Dez.").
 - **Focus** in the task page's header is an hourglass
   (`pensum-focus-symbolic`, Day Planner's own icon); the alarm clock read
-  as a reminder next to the Reminder row (#123). Hidden on that task's own page, without the reveal animation (animating it while the page slid in crashed gtk4-broadwayd).
+  as a reminder next to the Reminder row (#123).
 - **Undo**: deleting a task or a list and Finish Day act at once and
   show a toast with Undo (GNOME HIG: undo instead of confirmation).
   Import still asks first; it replaces everything. When the current data

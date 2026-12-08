@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from gi.repository import Adw, GLib, Gtk
 
+from pensum.day_text import day_label, short_date
 from pensum.duration import format_short
 from pensum.i18n import _
 from pensum.store import worklog
@@ -86,21 +87,28 @@ class WorklogPage(Adw.NavigationPage):
         days = worklog.per_day(tasks)
         total = sum(days.values())
         self.group = Adw.PreferencesGroup(
-            title=GLib.markup_escape_text(f"{self.first} – {self.last}"),
+            title=GLib.markup_escape_text(self._range_title()),
             description=GLib.markup_escape_text(
-                _("{list}: {time} on {days} days").format(
+                # A label, not "on 1 days": no plural forms needed (#123).
+                _("{list}: {time} · Days: {days}").format(
                     list=ds.context_title(self.context), time=format_short(total),
                     days=len(days))))
         for day in sorted(days, reverse=True):
             names = sorted({t.get("title") or "" for t in tasks
                             if day in t["timeSpentOnDay"] and not t.get("subTaskIds")})
-            row = Adw.ActionRow(title=day, subtitle=GLib.markup_escape_text(", ".join(names)),
+            row = Adw.ActionRow(title=day_label(day, ds.today()),
+                                subtitle=GLib.markup_escape_text(", ".join(names)),
                                 subtitle_lines=2)
             row.add_suffix(Gtk.Label(label=format_short(days[day]), css_classes=["numeric"]))
             self.group.add(row)
         if not days:
             self.group.add(Adw.ActionRow(title=_("No time tracked"), sensitive=False))
         self.page.add(self.group)
+
+    def _range_title(self):
+        """"7 Dec – 13 Dec", in the format of every date in Day Planner (#123)."""
+        today = self.window.ds.today()
+        return f"{short_date(self.first, today)} – {short_date(self.last, today)}"
 
     def _on_export(self, _button):
         text = worklog.csv_text(self.window.ds, self.context, self.first, self.last)

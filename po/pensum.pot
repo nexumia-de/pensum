@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:12+0100\n"
+"POT-Creation-Date: 2026-12-08 08:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -713,7 +713,7 @@ msgid "Export Backup"
 msgstr ""
 
 #: pensum/ui/backup_actions.py:130 pensum/ui/journey/own_file.py:57
-#: pensum/ui/worklog_page.py:119
+#: pensum/ui/worklog_page.py:127
 #, python-brace-format
 msgid "Can't export: {reason}"
 msgstr ""
@@ -1132,7 +1132,7 @@ msgstr ""
 msgid "Add Section…"
 msgstr ""
 
-#: pensum/ui/list_menu.py:38 pensum/ui/worklog_page.py:35
+#: pensum/ui/list_menu.py:38 pensum/ui/worklog_page.py:36
 msgid "Worklog"
 msgstr ""
 
@@ -2207,37 +2207,37 @@ msgstr ""
 msgid "{time} today"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:42 pensum/ui/worklog_page.py:43
-#: pensum/ui/worklog_page.py:107
+#: pensum/ui/worklog_page.py:43 pensum/ui/worklog_page.py:44
+#: pensum/ui/worklog_page.py:115
 msgid "Export Time Sheet"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:51
+#: pensum/ui/worklog_page.py:52
 msgid "Week"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:52
+#: pensum/ui/worklog_page.py:53
 msgid "Month"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:58
+#: pensum/ui/worklog_page.py:59
 msgid "Earlier"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:59
+#: pensum/ui/worklog_page.py:60
 msgid "Later"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:91
+#: pensum/ui/worklog_page.py:93
 #, python-brace-format
-msgid "{list}: {time} on {days} days"
+msgid "{list}: {time} · Days: {days}"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:102
+#: pensum/ui/worklog_page.py:105
 msgid "No time tracked"
 msgstr ""
 
-#: pensum/ui/worklog_page.py:121
+#: pensum/ui/worklog_page.py:129
 msgid "Time sheet exported"
 msgstr ""
 
