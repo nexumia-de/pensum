@@ -173,6 +173,7 @@ python.install_sources(
   'pensum/ui/notes_view.py',
   'pensum/ui/pinned_notes.py',
   'pensum/ui/planner_page.py',
+  'pensum/ui/quick_add.py',
   'pensum/ui/repeat_page.py',
   'pensum/ui/row_drag.py',
   'pensum/ui/row_focus.py',

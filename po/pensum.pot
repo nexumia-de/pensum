@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 03:18+0100\n"
+"POT-Creation-Date: 2026-12-08 05:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -149,8 +149,8 @@ msgstr ""
 msgid "Automatic Backups"
 msgstr ""
 
-#: pensum/preferences.py:55 pensum/ui/journey/page.py:30
-#: pensum/ui/journey/page.py:115 pensum/ui/sidebar.py:136
+#: pensum/preferences.py:55 pensum/ui/journey/page.py:35
+#: pensum/ui/journey/page.py:124 pensum/ui/sidebar.py:136
 msgid "Journeys"
 msgstr ""
 
@@ -812,20 +812,20 @@ msgstr ""
 msgid "Export Journey"
 msgstr ""
 
-#: pensum/ui/journey/page.py:36 pensum/ui/journey/page.py:37
+#: pensum/ui/journey/page.py:41 pensum/ui/journey/page.py:42
 #: pensum/ui/journey/run_page.py:32 pensum/ui/journey/run_page.py:33
 msgid "Menu"
 msgstr ""
 
-#: pensum/ui/journey/page.py:110
+#: pensum/ui/journey/page.py:119
 msgid "Journeys Are Not Installed"
 msgstr ""
 
-#: pensum/ui/journey/page.py:111
+#: pensum/ui/journey/page.py:120
 msgid "This build of Day Planner comes without QuestArc's journeys."
 msgstr ""
 
-#: pensum/ui/journey/page.py:119
+#: pensum/ui/journey/page.py:128
 msgid "Journeys Can't Be Shown"
 msgstr ""
 
@@ -1179,6 +1179,41 @@ msgstr ""
 
 #: pensum/ui/planner_page.py:72 pensum/ui/planner_page.py:73
 msgid "Move to Another Day"
+msgstr ""
+
+#: pensum/ui/quick_add.py:16
+msgid "+project"
+msgstr ""
+
+#: pensum/ui/quick_add.py:18
+msgid "#tag"
+msgstr ""
+
+#: pensum/ui/quick_add.py:36 pensum/ui/task_page.py:290
+msgid "Tomorrow"
+msgstr ""
+
+#: pensum/ui/quick_add.py:50 pensum/ui/quick_add.py:51
+#: pensum/ui/quick_add.py:59 pensum/ui/quick_add.py:61
+msgid "Add Task"
+msgstr ""
+
+#: pensum/ui/quick_add.py:75
+msgid "Add Task to Today"
+msgstr ""
+
+#: pensum/ui/quick_add.py:76
+#, python-brace-format
+msgid "Add Task to {list}"
+msgstr ""
+
+#: pensum/ui/quick_add.py:104
+#, python-brace-format
+msgid "Added to {place}"
+msgstr ""
+
+#: pensum/ui/quick_add.py:105
+msgid "Show"
 msgstr ""
 
 #: pensum/ui/repeat_page.py:14
@@ -1834,69 +1869,55 @@ msgstr ""
 msgid "List Menu"
 msgstr ""
 
-#: pensum/ui/task_list.py:43 pensum/ui/task_list.py:44
-#: pensum/ui/task_list.py:47 pensum/ui/task_list.py:49
-msgid "Add Task"
-msgstr ""
-
-#: pensum/ui/task_list.py:68
+#: pensum/ui/task_list.py:60
 msgid "Move All to Today"
 msgstr ""
 
-#: pensum/ui/task_list.py:77
+#: pensum/ui/task_list.py:69
 msgid "No Open Tasks"
 msgstr ""
 
-#: pensum/ui/task_list.py:90 pensum/ui/task_list.py:235
+#: pensum/ui/task_list.py:82 pensum/ui/task_list.py:212
 msgid "Finish Day"
 msgstr ""
 
-#: pensum/ui/task_list.py:92
+#: pensum/ui/task_list.py:84
 msgid "Move the done tasks into the archive"
 msgstr ""
 
-#: pensum/ui/task_list.py:141
+#: pensum/ui/task_list.py:120
 #, python-brace-format
 msgid "{count} done tasks archived"
 msgstr ""
 
-#: pensum/ui/task_list.py:142
+#: pensum/ui/task_list.py:121
 msgid "1 done task archived"
 msgstr ""
 
-#: pensum/ui/task_list.py:176 pensum/ui/task_list.py:287
+#: pensum/ui/task_list.py:155 pensum/ui/task_list.py:266
 #, python-brace-format
 msgid "{time} worked"
 msgstr ""
 
 #: pensum/ui/task_list.py:184
-msgid "Add Task to Today"
-msgstr ""
-
-#: pensum/ui/task_list.py:185
-#, python-brace-format
-msgid "Add Task to {list}"
-msgstr ""
-
-#: pensum/ui/task_list.py:207
 #, python-brace-format
 msgid "Overdue ({count})"
 msgstr ""
 
-#: pensum/ui/task_list.py:229
+#: pensum/ui/task_list.py:206
 #, python-brace-format
 msgid "Backlog ({count})"
 msgstr ""
 
-#: pensum/ui/task_list.py:232
+#: pensum/ui/task_list.py:209
 msgid "Tasks you plan for today show here."
 msgstr ""
 
-#: pensum/ui/task_list.py:236
+#: pensum/ui/task_list.py:213
 msgid "Archive Done"
 msgstr ""
 
-#: pensum/ui/task_list.py:237
+#: pensum/ui/task_list.py:214
 #, python-brace-format
 msgid "Done ({count})"
 msgstr ""
@@ -2015,10 +2036,6 @@ msgstr ""
 
 #: pensum/ui/task_page.py:276 pensum/ui/task_row.py:240
 msgid "Start Timer"
-msgstr ""
-
-#: pensum/ui/task_page.py:290
-msgid "Tomorrow"
 msgstr ""
 
 #: pensum/ui/task_page.py:295

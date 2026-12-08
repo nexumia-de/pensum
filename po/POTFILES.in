@@ -57,6 +57,7 @@ pensum/ui/notes_page.py
 pensum/ui/notes_view.py
 pensum/ui/pinned_notes.py
 pensum/ui/planner_page.py
+pensum/ui/quick_add.py
 pensum/ui/repeat_page.py
 pensum/ui/search_page.py
 pensum/ui/section_group.py
