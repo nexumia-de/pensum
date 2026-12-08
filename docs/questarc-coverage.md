@@ -64,7 +64,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 
 | QuestArc screen / flow | Status | Where / what is missing |
 | --- | --- | --- |
-| 0 Home: the Valley, growing card, A New Moment | covered | `page.py`, `valley.py`, `growing_card.py` |
+| 0 Home: the Valley, growing card, A New Moment | covered | `page.py`, `valley.py`, `growing_card.py`; Day Planner adds today's step as a task row to tick (`today_step.py`), puts A New Moment at the end of the page while a journey grows and lets the scene's height follow the number of places (#117, [Valley](valley.md)) |
 | 0 Home: habit banners (still, graduate, habit look back) | covered | `habits.py` |
 | 0 Home: habit fade (reminder no longer needed) | covered | `habits.py`, `reminder_banner.py` |
 | 0a Change this moment | covered | `change_moment_page.py` |
