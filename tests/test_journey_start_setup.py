@@ -368,6 +368,7 @@ def test_a_station_without_a_task_offers_set_up_on_the_home(app, tmp_path):
     home = window.visible_page()
     assert home.main_button.get_label() == content.t("ui.action.setup")
     assert "suggested-action" in home.main_button.get_css_classes()
+    assert home.bottom.get_visible()
     home.main_button.emit("clicked")
     iterate()
     setup = window.visible_page()
@@ -378,6 +379,10 @@ def test_a_station_without_a_task_offers_set_up_on_the_home(app, tmp_path):
     iterate(40)
     window.show_journey()
     iterate()
-    assert window.visible_page().main_button.get_label() == content.t("ui.anchor.new")
+    # With its task the journey grows: the bottom bar goes (#117) and
+    # A New Moment stays the pill at the end of the page.
+    home = window.visible_page()
+    assert not home.bottom.get_visible()
+    assert home.new_button.get_label() == content.t("ui.anchor.new")
     valid(window)
     window.close()
