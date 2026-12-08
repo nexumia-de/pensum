@@ -83,6 +83,16 @@ Day Planner adds no second implementation.
   wrapping, on Today only. Preferences → Journeys → **Show on Today**
   switches it off (`settings.journey_strip`). Screen readers get the
   build in words with the flowers counted (`ui.build.label.*`).
+- **The way in from Today** (`today_invite.py`, #119): while journeys
+  are installed and the dataset has no QuestArc record (a fresh start,
+  an import without journeys, or after Remove QuestArc's data), Today
+  starts with a card in the strip's place: "Build a habit, one small
+  step at a time." and **Choose a journey** (`ui.home.choose`), which
+  pushes the same Choose a journey page as the Journeys home; back
+  returns to Today. Its ✕ hides it for good (`settings.journey_invite`,
+  with Undo in the toast); Journeys stays in the lists. It also goes as
+  soon as a journey is started, when Day Planner opens on Journeys
+  anyway ([decision](decisions/habits-first.md)).
 - **The moment of the tick** (`tick.py`; QuestArc journey design): the
   strip and the journey's page remember which run, version and number
   of flowers they drew last. When a redraw shows more, the new flowers

@@ -154,6 +154,7 @@ python.install_sources(
   'pensum/ui/journey/stations_page.py',
   'pensum/ui/journey/still_page.py',
   'pensum/ui/journey/tick.py',
+  'pensum/ui/journey/today_invite.py',
   'pensum/ui/journey/today_step.py',
   'pensum/ui/journey/today_strip.py',
   'pensum/ui/journey/valley.py',

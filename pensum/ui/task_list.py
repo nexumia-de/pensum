@@ -54,6 +54,10 @@ class TaskListPage(Adw.NavigationPage):
         from pensum.ui.journey.today_strip import TodayStrip
         self.strip = TodayStrip(window)
         box.append(self.strip)
+        # The way into the journeys while there are none (#119).
+        from pensum.ui.journey.today_invite import TodayInvite
+        self.invite = TodayInvite(window)
+        box.append(self.invite)
         from pensum.ui.pinned_notes import PinnedNotes
         self.pinned = PinnedNotes(window)
         box.append(self.pinned)
@@ -180,6 +184,7 @@ class TaskListPage(Adw.NavigationPage):
             _("Add Task to Today") if self.context.kind == "today"
             else _("Add Task to {list}").format(list=title))
         self.strip.refresh()
+        self.invite.refresh()
         self.pinned.refresh(self.context.kind == "today")
         open_tasks, done_tasks = ds.list_tasks(self.context, today)
         # Rebuilding the rows must not move the list under the finger.

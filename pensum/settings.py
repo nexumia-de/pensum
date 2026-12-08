@@ -16,6 +16,9 @@ class Settings:
     seen: list = field(default_factory=list)
     # The growing step as a strip on top of Today (Preferences → Journeys).
     journey_strip: bool = True
+    # The way into the journeys on Today while there are none, until its
+    # ✕ is tapped (#119).
+    journey_invite: bool = True
     # Stay in the background while a reminder is pending, so it also
     # comes when the window is closed (pensum.reminder_watch).
     remind_when_closed: bool = True
