@@ -42,6 +42,19 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   ticked off without opening the task (#126); done and backlog tasks stay
   one row each. A subtask the list shows as its own row (on Today, planned
   for today while its parent is not) is not repeated under its parent.
+- **Add field** (#122, `pensum/ui/quick_add.py`): the placeholder stays
+  short ("Add Task to Today"); while the empty field has the focus, a
+  caption line under it shows the short syntax that is switched on
+  (`+project  #tag  30m  p1  @tomorrow  @14:30`, also the field's
+  accessible description). A new task the list shows is scrolled into
+  view, the focus staying in the field. One the list does not show (a
+  later day from Today, another project from a project) gives a toast
+  "Added to Tomorrow" / "Added to Friday, 12.12." / "Added to Garden"
+  whose **Show** opens the task: its page names the day and the list and
+  lets a mistyped token be fixed. The planner was not the target because
+  it shows only seven days and `@mon` can be further away. A new add
+  dismisses the last such toast, so quick adds in a row do not queue one
+  toast each.
 - **Task** (pushed, swipe back): title, time spent (opens the time
   editor), estimate, Today, planned day and time, deadline, priority,
   project, tags, notes, subtasks, and Delete at the end (out of easy

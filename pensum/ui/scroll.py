@@ -14,9 +14,18 @@ def focus_in_place(row):
     value = adjustment.get_value()
     row.grab_focus()
     adjustment.set_value(value)
+    reveal(row)
+
+
+def reveal(row):
+    """Scroll just far enough to show a freshly built row, once the next
+    frame has given it a place."""
+    scroller = row.get_ancestor(Gtk.ScrolledWindow)
+    if scroller is None:
+        return
     frames = [0]
 
-    def reveal(*_):
+    def show(*_):
         frames[0] += 1
         if frames[0] < 2:  # the first frame lays the rows out
             return True
@@ -25,4 +34,4 @@ def focus_in_place(row):
             viewport.scroll_to(row, None)
         return False
 
-    scroller.add_tick_callback(reveal)
+    scroller.add_tick_callback(show)

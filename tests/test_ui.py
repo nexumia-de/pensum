@@ -56,7 +56,7 @@ def test_add_finish_and_open_task(app, tmp_path):
     page = window.list_page
     assert page.context == Context.today()
     page.entry.set_text("Water the plants")
-    page._on_add(page.entry)
+    page.add_bar._on_add(page.entry)
     iterate()
     assert [r.task.get("title") for r in page.rows] == ["Water the plants"]
     row = page.rows[0]
@@ -756,7 +756,7 @@ def test_make_a_task_repeat_and_stop_with_undo(app, tmp_path):
     window = new_window(app, tmp_path)
     page = window.list_page
     page.entry.set_text("Walk")
-    page._on_add(page.entry)
+    page.add_bar._on_add(page.entry)
     iterate()
     task_id = page.rows[0].task_id
     window.show_task(task_id)
