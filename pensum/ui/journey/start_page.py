@@ -32,8 +32,11 @@ class StartPage(JourneySubpage):
         self.chain = self.group(t("ui.moment.tie"), t("ui.moment.tie.hint"))
         self._chain_rows = []
         self._show_chain()
-        why = self.group(t("ui.start.why"), t("ui.start.why.private"))
-        self.why_row = Adw.EntryRow(title=t(self.journey.get("why") or "ui.start.why"))
+        # The journey's question wraps in the description; as the field's
+        # title it was cut and ran under the pencil at 360 px (#123).
+        question = self.journey.get("why")
+        why = self.group(t("ui.start.why"), t(question) if question else None)
+        self.why_row = Adw.EntryRow(title=t("ui.start.why.private"))
         why.add(self.why_row)
         self.plan_rows = plan_check.start_expander(self.group())
         self._when_group(today)

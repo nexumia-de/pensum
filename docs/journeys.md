@@ -70,7 +70,10 @@ Day Planner adds no second implementation.
   (`event.station-reached`), or is the first after a gap
   (`event.welcome-back`); then, after the toast, the journey page is
   shown. A plain completion grows its flowers in the strip on Today and
-  gets the toast (#57): the picture works where the task is ticked off,
+  gets the toast (#57). The toast says only the progress ("1 of 5
+  days."), not QuestArc's whole "Drink a glass of water: done. 1 of 5
+  days.", which was cut off at 360 px; its **Show** opens the journey
+  (#123): the picture works where the task is ticked off,
   and the owner asked on 2026-11-12 for the page not to come forward for
   every completion (the rule of 2026-11-06 before that). Every other
   change (other tasks, lists, an import or sync with several completions
@@ -169,13 +172,25 @@ navigation view so a swipe goes back:
   colour (the place's). Each change is written at once through the
   engine's `chooseBuild`, only what the user picked; **Use the journey's
   suggestion** withdraws the record.
-- **Reminders** (QuestArc flow H, `reminder_banner.py`): the sentence
-  at set-up, the suggestion in a station's first two weeks and that the
+- **Banners** (`banners.py`, `habits.py`, `reminder_banner.py`) are
+  cards with left-aligned text and flat buttons (`banner_card.py`), the
+  look of the growing card, not full-width `AdwBanner`s with centred
+  bold text, which pushed the content down on the phone (#123).
+- **Choose a journey** shows each journey's title and one line of its
+  description; its stations, author and first step are on its start
+  page (#123). The start page asks the journey's reason question in the
+  group's description, the field's title is "Optional. Only you see
+  this.": as the field's title the question was cut and ran under the
+  pencil at 360 px.
+- **Reminders** (QuestArc flow H, `reminder_banner.py`): the
+  suggestion in a station's first two weeks and that the
   reminder may not be needed any more, for the growing step and for a
   habit, each with **Open the task** and **Not Now**. The reminder is
   set on the task's Repeat page (time and reminder of the rule,
   [reminders](reminders.md)); what Day Planner sees is recorded for
-  graduation (`pensum/game/reminders.py`).
+  graduation (`pensum/game/reminders.py`). The set-up page has no
+  reminder sentence (QuestArc flow B step 7): it pointed to the task's
+  repeat without a way there, before the task existed (#123).
 - Preferences → Journeys: **Show on Today** (the strip) and removing the journey data (asks first: it
   cannot be undone).
 

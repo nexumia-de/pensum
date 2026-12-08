@@ -10,6 +10,7 @@ import threading
 from gi.repository import GLib
 
 from pensum.game import content, engine, records, reminders, sentences, stages
+from pensum.i18n import _
 
 log = logging.getLogger(__name__)
 DELAY_MS = 300
@@ -145,14 +146,17 @@ class JourneyModel:
         self.error = None
         view, events = result
         self.view = view
+        forward = any(e["key"] in COMES_FORWARD for e in events or ())
         if events:
-            message = sentences.message_for(events, view, content.journeys())
+            message = sentences.message_for(events, view, content.journeys(), short=True)
             if message:
-                self.window.toast(message)
+                # Show opens the journey, where the card says the rest
+                # (#123); not needed when the journey comes forward itself.
+                self.window.toast(message, None if forward else (_("Show"), self.window.show_run))
         if self._record_repeat_pause(view) or self._record_reminders(view):
             return
         self._notify()
-        if any(e["key"] in COMES_FORWARD for e in events or ()):
+        if forward:
             self.window.show_run()
 
     def _record_repeat_pause(self, view):

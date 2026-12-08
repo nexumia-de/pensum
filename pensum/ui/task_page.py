@@ -5,6 +5,7 @@ from datetime import datetime
 from gi.repository import Adw, GLib, Gtk, Pango
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import _
 from pensum.store import dates, planning, reminders, tasks
 from pensum.ui import scroll
@@ -20,8 +21,9 @@ class TaskPage(Adw.NavigationPage):
         self.sub_rows = []
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        # Focus mode for this task (#19).
-        focus = Gtk.Button(icon_name="alarm-symbolic", tooltip_text=_("Focus"))
+        # Focus mode for this task (#19); an hourglass, not the alarm
+        # clock that read as a reminder (#123).
+        focus = Gtk.Button(icon_name="pensum-focus-symbolic", tooltip_text=_("Focus"))
         focus.update_property([Gtk.AccessibleProperty.LABEL], [_("Focus")])
         focus.connect("clicked", lambda *_: window.show_focus(self.task_id))
         header.pack_end(focus)
@@ -270,7 +272,7 @@ class TaskPage(Adw.NavigationPage):
         spent = task.get("timeSpent", 0) + extra
         today = (task.get("timeSpentOnDay") or {}).get(self.window.ds.today(), 0) + extra
         self.timer_row.set_subtitle(_("{total} in total, {today} today").format(
-            total=duration.format_short(spent), today=duration.format_short(today)))
+            total=duration.format_spent(spent), today=duration.format_spent(today)))
         trackable = not task.get("subTaskIds") and not task.get("isDone")
         self.play.set_visible(trackable or running)
         self.play_label.set_label(_("Stop Timer") if running else _("Start Timer"))
@@ -288,10 +290,7 @@ class TaskPage(Adw.NavigationPage):
             return _("Today")
         if day == dates.shift_day(today, 1):
             return _("Tomorrow")
-        value = dates.parse_day(day)
-        label = value.strftime("%a, %-d %b")
-        if value.year != dates.parse_day(today).year:
-            label += value.strftime(" %Y")
+        label = day_label(day, today)
         return _("{day} (overdue)").format(day=label) if day < today else label
 
     class _blocked:

@@ -6,6 +6,7 @@ from datetime import date
 
 from pensum.game import content
 from pensum.game.content import t
+from pensum import day_text
 from pensum.store import dates
 from pensum.i18n import N_, _
 
@@ -19,9 +20,8 @@ def capitalise(text):
 
 
 def short_date(day):
-    """'9 Nov'"""
-    value = dates.parse_day(day)
-    return f"{value.day} {value.strftime('%b')}"
+    """'9 Nov', as every date in Day Planner (pensum/day_text.py)."""
+    return day_text.short_date(day)
 
 
 def find_stage(journey, stage_id):
@@ -117,10 +117,12 @@ def schedule_text(schedule):
     return t("ui.schedule.weekdays", days=", ".join(_(name) for name in names))
 
 
-def message_for(events, view, journeys):
+def message_for(events, view, journeys, short=False):
     """One short message for the events of an evaluation: the real
     progress in words, never what was added to the build; events without
-    a text (the build events) add nothing."""
+    a text (the build events) add nothing. `short` (the toast, #123): a
+    completion says only the progress ("1 of 5 days"), so the reward
+    still fits 360 px next to a button; the user just ticked the task."""
     run = view.get("active")
     station = run["stations"][run["position"]["stage"]] if run else None
     journey = next((j for j in journeys if run and j["id"] == run["journeyId"]), None)
@@ -133,6 +135,9 @@ def message_for(events, view, journeys):
     for event in events:
         key = event["key"]
         if t(key) == key:
+            continue
+        if short and key == "event.completion" and shared["progress"]:
+            parts.append(capitalise(shared["progress"]) + ".")
             continue
         parts.append(t(key, **{**shared, **(event.get("params") or {})}))
     return " ".join(parts) or None
