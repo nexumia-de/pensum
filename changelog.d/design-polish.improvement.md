@@ -1,1 +1,0 @@
-Dates, time worked and the timer button look the same everywhere, a journey tick's toast fits the phone with a Show button, journey banners are lighter cards, the journey list is easier to scan, and Focus has an hourglass instead of an alarm clock.
