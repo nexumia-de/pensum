@@ -16,7 +16,7 @@ class ArchivedPage(Adw.NavigationPage):
         self.page = Adw.PreferencesPage()
         self.status = Adw.StatusPage(icon_name="folder-symbolic",
                                      title=_("No Archived Projects"),
-                                     description=_("Archive a project from its list menu."))
+                                     description=_("Archive a project from its list menu"))
         self.stack = Gtk.Stack()
         self.stack.add_named(self.page, "list")
         self.stack.add_named(self.status, "empty")

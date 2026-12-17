@@ -4,7 +4,7 @@ title: Visual design
 description: Stock libadwaita with Pensum's indigo accent, the screens at 360 px and on the desktop.
 tags: [design, accent, adaptive, libadwaita]
 resource: ../pensum/style.css
-generated: { by: claude-code/2.1.318, at: 2026-11-12T00:00:00Z }
+generated: { by: claude-code/2.1.318, at: 2026-12-17T12:00:00Z }
 ---
 
 Pensum follows the toolkit's [visual design](../../phosh-toolkit/docs/design.md)
@@ -185,6 +185,17 @@ tinted ground in the text colour (QuestArc checks 4.5 : 1 for every hue,
 light and dark, on libadwaita's cards). The growing place's name is bold:
 shape, not colour, says which one grows. Every place is a 44 px button;
 nothing scrolls sideways at 360 px.
+
+# Page composition
+
+After the toolkit's [page composition](../../phosh-toolkit/docs/design.md#page-composition)
+rules: every bottom bar uses normal buttons at least 44 px high
+(`.pensum-bar-button`), the Sync Folder page's **Read Folder** and
+**Import…** too, never `pill` ([adaptive rule 10](../../phosh-toolkit/docs/adaptive-libadwaita.md)).
+Single-sentence descriptions, subtitles and toasts have no trailing
+period (P8). Secondary text uses `.dimmed`, not the deprecated
+`.dim-label`; on libadwaita 1.5 (the Ubuntu host) `.dimmed` has no
+effect, the Flatpak's runtime shows it.
 
 # Not yet done
 

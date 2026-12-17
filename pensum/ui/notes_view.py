@@ -55,7 +55,7 @@ class NotesView(Gtk.Box):
         for block in blocks:
             self.append(self._widget(block))
         if not blocks:
-            self.append(_label(_("No notes"), "dim-label"))
+            self.append(_label(_("No notes"), "dimmed"))
 
     def _widget(self, block):
         if block.kind == "rule":
@@ -75,7 +75,7 @@ class NotesView(Gtk.Box):
         elif block.kind == "task":
             check = Gtk.CheckButton(active=block.checked)
             check.add_css_class("pensum-touch")
-            label = _label(block.markup, *(["dim-label"] if block.checked else []))
+            label = _label(block.markup, *(["dimmed"] if block.checked else []))
             label.set_valign(Gtk.Align.CENTER)
             check.update_property([Gtk.AccessibleProperty.LABEL], [label.get_text()])
             check.connect("toggled", lambda *_: self.on_toggle(block.line))

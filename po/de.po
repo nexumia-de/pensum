@@ -613,8 +613,8 @@ msgid "No Archived Projects"
 msgstr "Keine archivierten Projekte"
 
 #: pensum/ui/archived_page.py:19
-msgid "Archive a project from its list menu."
-msgstr "Archiviere ein Projekt über das Menü seiner Liste."
+msgid "Archive a project from its list menu"
+msgstr "Archiviere ein Projekt über das Menü seiner Liste"
 
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
 #: pensum/ui/section_group.py:18 pensum/ui/section_group.py:94
@@ -653,8 +653,8 @@ msgid "Add Link"
 msgstr "Link hinzufügen"
 
 #: pensum/ui/attachments_group.py:38
-msgid "A command; Day Planner does not run commands."
-msgstr "Ein Befehl; Day Planner führt keine Befehle aus."
+msgid "A command; Day Planner does not run commands"
+msgstr "Ein Befehl; Day Planner führt keine Befehle aus"
 
 #
 #: pensum/ui/attachments_group.py:42 pensum/ui/attachments_group.py:43
@@ -897,8 +897,8 @@ msgid "Your Own Habit"
 msgstr "Eigene Gewohnheit"
 
 #: pensum/ui/journey/choose_page.py:36
-msgid "A few questions make a journey of your habit."
-msgstr "Ein paar Fragen machen aus deiner Gewohnheit eine Reise."
+msgid "A few questions make a journey of your habit"
+msgstr "Ein paar Fragen machen aus deiner Gewohnheit eine Reise"
 
 #: pensum/ui/journey/choose_page.py:38 pensum/ui/journey/own_file.py:40
 msgid "Import a Journey File"
@@ -956,8 +956,8 @@ msgid "Journey Files"
 msgstr "Reise-Dateien"
 
 #: pensum/ui/journey/own_file.py:29
-msgid "This file is not a journey."
-msgstr "Diese Datei ist keine Reise."
+msgid "This file is not a journey"
+msgstr "Diese Datei ist keine Reise"
 
 #: pensum/ui/journey/own_file.py:33
 msgid "Journey imported"
@@ -1041,8 +1041,8 @@ msgid "How should it grow?"
 msgstr "Wie soll es wachsen?"
 
 #: pensum/ui/journey/quick_page.py:48
-msgid "Start with a step that is too small to skip."
-msgstr "Beginne mit einem Schritt, der so klein ist, dass er immer geht."
+msgid "Start with a step that is too small to skip"
+msgstr "Beginne mit einem Schritt, der so klein ist, dass er immer geht"
 
 #: pensum/ui/journey/quick_page.py:49
 msgid "Counted in"

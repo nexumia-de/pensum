@@ -79,7 +79,7 @@ def things(place, run_id=None):
                                skipped=thing.get("skipped") or ()))
         words = art.build_words(ladder, standing)
         box.append(Gtk.Label(label=words, xalign=0, wrap=True,
-                             css_classes=["dimmed", "dim-label"]))
+                             css_classes=["dimmed"]))
     return box
 
 
