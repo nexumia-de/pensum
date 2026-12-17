@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Update** (#140, quest-arc#199): the journey page shows the station card first and at most one notice under it, by QuestArc's order (paused, long break, hard week, weekly look back, nugget, reminder, habits); the hard week is put aside with **Got It**. New `ui/journey/notice.py`; the home does the same for the notice under its card. [Journeys](journeys.md).
 * **Update** (#146): [page composition](design.md#page-composition) after the toolkit's rules. The Sync Folder page's bottom bar has normal 44 px buttons (`.pensum-bar-button`) instead of `pill`; single-sentence texts drop their trailing period (Archived description, the command attachment subtitle, the "This file is not a journey" toast, Choose a journey's Your Own Habit line, the quick journey's growth description; German texts too); `.dim-label` became `.dimmed` (notes, quick add hint, section counts, sync result counts, journey captions). Verified with the tests (the 10 Argon2 failures are the host's missing `_argon2_cffi_bindings`, the same on `main`) and screenshots of Sync Folder, Archived and Your Own Habit at 360×720 (`PENSUM_DEMO=1`).
 
 ## 2026-12-08
