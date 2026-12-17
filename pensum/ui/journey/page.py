@@ -14,7 +14,7 @@ from gi.repository import Adw, Gtk
 
 from pensum.game import engine, moments
 from pensum.game.content import t
-from pensum.ui.journey.banners import banners
+from pensum.ui.journey.notice import notice
 from pensum.ui.journey.confirm_card import confirm_cards
 from pensum.ui.journey import read_only as read_only_page
 from pensum.ui.journey.growing_card import growing_card
@@ -194,10 +194,11 @@ class JourneyPage(Adw.NavigationPage):
                                      self.show_run, step_shown=bool(self.step.rows))
             right.append(self.card)
             right.append(self.step)
-            for banner in banners(self, run, journey, index):
+            for banner in notice(self, run, journey, index):
                 right.append(banner)
-        for banner in habit_banners(self):
-            right.append(banner)
+        else:
+            for banner in habit_banners(self):
+                right.append(banner)
         if not current and not places:
             right.append(Adw.StatusPage(title=t("ui.home.empty.title"),
                                         description=t("ui.home.empty.text")))
