@@ -5,8 +5,9 @@ from datetime import datetime
 from gi.repository import Adw, Gtk
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import _
-from pensum.store import dates, tracking
+from pensum.store import tracking
 
 
 class TimeDialog(Adw.Dialog):
@@ -40,7 +41,7 @@ class TimeDialog(Adw.Dialog):
         self.group = Adw.PreferencesGroup(
             description=_("Write the time like 1h 30m; empty or 0 removes the day."))
         for day in days:
-            label = dates.parse_day(day).strftime("%a, %-d %b %Y")
+            label = day_label(day, ds.today())
             if day == ds.today():
                 label = _("Today")
             row = Adw.EntryRow(title=label, show_apply_button=True)

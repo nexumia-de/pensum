@@ -4,8 +4,8 @@ row menu that moves it."""
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import N_, _
-from pensum.store import dates
 from pensum.ui import row_drag
 
 
@@ -26,7 +26,7 @@ def summary(ds, task, today, running_ms=0):
     planned = ds.planned_day(task) if not task.get("isDone") else None
     if planned and planned > today:
         parts.append(_("Planned {date}").format(
-            date=dates.parse_day(planned).strftime("%a, %-d %b")))
+            date=day_label(planned, today)))
     from pensum.store.tasks import deadline_day
     deadline = deadline_day(ds, task) if not task.get("isDone") else None
     if deadline:
@@ -36,13 +36,13 @@ def summary(ds, task, today, running_ms=0):
             parts.append(_("Deadline today"))
         else:
             parts.append(_("Deadline {date}").format(
-                date=dates.parse_day(deadline).strftime("%a, %-d %b")))
+                date=day_label(deadline, today)))
     spent = task.get("timeSpent", 0) + running_ms
     estimate = task.get("timeEstimate", 0)
     if spent and estimate:
-        parts.append(f"{duration.format_short(spent)} / {duration.format_short(estimate)}")
+        parts.append(f"{duration.format_spent(spent)} / {duration.format_short(estimate)}")
     elif spent:
-        parts.append(duration.format_short(spent))
+        parts.append(duration.format_spent(spent))
     elif estimate:
         parts.append(_("{time} estimated").format(time=duration.format_short(estimate)))
     subs = ds.subtasks(task)
@@ -51,6 +51,8 @@ def summary(ds, task, today, running_ms=0):
         parts.append(_("{done} of {total} subtasks").format(done=done, total=len(subs)))
     return " · ".join(parts)
 
+
+SUBTASK_INDENT = 24  # px a subtask's row is indented under its parent's
 
 MOVES = ((N_("Move to Top"), "top", -10_000), (N_("Move Up"), "up", -1),
          (N_("Move Down"), "down", 1), (N_("Move to Bottom"), "bottom", 10_000))
@@ -199,6 +201,11 @@ class TaskRow(Adw.ActionRow):
             self.window.changed()
             self.window.focus_task_row(self.task_id)
 
+    def show_as_subtask(self):
+        """Indented under its parent's row in a list, so it reads as part
+        of that task."""
+        self.check.set_margin_start(SUBTASK_INDENT)
+
     @property
     def task(self):
         return self.window.ds.task(self.task_id)
@@ -228,7 +235,8 @@ class TaskRow(Adw.ActionRow):
         trackable = not task.get("subTaskIds") and not task.get("isDone")
         self.play.set_visible(trackable or running == self.task_id)
         is_running = running == self.task_id
-        self.play.set_icon_name("media-playback-pause-symbolic" if is_running
+        # The same stop square as the timer bar (#123).
+        self.play.set_icon_name("media-playback-stop-symbolic" if is_running
                                 else "media-playback-start-symbolic")
         tip = _("Stop Timer") if is_running else _("Start Timer")
         self.play.set_tooltip_text(tip)
@@ -246,8 +254,12 @@ class TaskRow(Adw.ActionRow):
 
     def _on_done(self, check):
         from pensum.store import tasks
-        tasks.set_done(self.window.ds, self.task_id, check.get_active())
-        self.window.changed()
+        from pensum.ui import row_focus
+
+        def change():
+            tasks.set_done(self.window.ds, self.task_id, check.get_active())
+            self.window.changed()
+        row_focus.keep(self, change)
 
     def _on_play(self, *_):
         self.window.timer.toggle(self.task_id)

@@ -9,7 +9,8 @@ from pensum.ui import row_drag
 
 class SectionGroup(Gtk.Box):
     def __init__(self, window, context, section, rows):
-        """`rows` are the task rows of the section's open tasks."""
+        """`rows` are the task rows of the section's open tasks, each
+        followed by its subtasks' rows."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.window = window
         self.context = context
@@ -23,7 +24,7 @@ class SectionGroup(Gtk.Box):
         label = Gtk.Label(label=title, xalign=0, hexpand=True,
                           ellipsize=Pango.EllipsizeMode.END)
         label.add_css_class("heading")
-        count = Gtk.Label(label=str(len(rows)))
+        count = Gtk.Label(label=str(sum(1 for r in rows if r.in_main_list)))
         count.add_css_class("dim-label")
         inner = Gtk.Box(spacing=6)
         for widget in (arrow, label, count):

@@ -70,6 +70,13 @@ async function importFile(file, out) {
     viewport: { width: 1200, height: 800 },
     acceptDownloads: true,
   });
+  // A fresh profile gets Super Productivity's new-user hints; their chip
+  // can cover the Sync & Backup tab. Mark them done the way the app does
+  // when they end (OnboardingHintService._markDone).
+  await context.addInitScript(() => {
+    localStorage.setItem('SUP_ONBOARDING_PRESET_DONE', 'true');
+    localStorage.setItem('SUP_ONBOARDING_HINTS_DONE', 'true');
+  });
   const page = await context.newPage();
   const seen = { repairs: [], dialogs: [], version: null };
   page.on('dialog', async (dialog) => {

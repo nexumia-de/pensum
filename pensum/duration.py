@@ -31,6 +31,16 @@ def format_short(ms):
     return f"{minutes}m"
 
 
+def format_spent(ms):
+    """Time worked as every timer display shows it (#123): "1h 30m",
+    "45m", and "12s" in the first minute, so a timer just started visibly
+    runs; "0m" for none."""
+    ms = int(ms or 0)
+    if 0 < ms < 60_000:
+        return f"{ms // 1000}s"
+    return format_short(ms)
+
+
 def format_clock(ms):
     """"1:05:09" or "5:09" for a running timer."""
     seconds = int(ms or 0) // 1000

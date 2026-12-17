@@ -124,7 +124,14 @@ PENSUM_SP_URL=http://localhost:8080/ tests/real_app/run.sh
 
 Hosts: `app.super-productivity.com` (the live app; it sometimes answers
 a script with 502, so the test loads the page up to three times),
-`hub.docker.com` (image digests). `registry-1.docker.io` answered 429
+`hub.docker.com` (image digests).
+
+Each import runs in a fresh browser profile, where Super Productivity
+(20.2.0 and later) shows its new-user hints; their chip can cover the
+Sync & Backup tab, and the second visit to the settings (for the export)
+then timed out. `sp_import.mjs` sets the two `localStorage` keys the
+app sets when the hints end (`SUP_ONBOARDING_PRESET_DONE`,
+`SUP_ONBOARDING_HINTS_DONE`) before the page loads (2026-12-08). `registry-1.docker.io` answered 429
 without login on 2026-11-12.
 
 # Sync test

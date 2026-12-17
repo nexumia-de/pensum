@@ -37,7 +37,24 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   its button in a bottom bar (new tasks go to the top, as in Super
   Productivity). Each row: check button, title, a subtitle with time,
   estimate, deadline, planned day and project, and a play button on the
-  right.
+  right. An open task's subtasks follow its row in the same boxed list,
+  their check button indented by 24 px (`SUBTASK_INDENT`), so they can be
+  ticked off without opening the task (#126); done and backlog tasks stay
+  one row each. A subtask the list shows as its own row (on Today, planned
+  for today while its parent is not) is not repeated under its parent.
+- **Add field** (#122, `pensum/ui/quick_add.py`): the placeholder stays
+  short ("Add Task to Today"); while the empty field has the focus, a
+  caption line under it shows the short syntax that is switched on
+  (`+project  #tag  30m  p1  @tomorrow  @14:30`, also the field's
+  accessible description). A new task the list shows is scrolled into
+  view, the focus staying in the field. One the list does not show (a
+  later day from Today, another project from a project) gives a toast
+  "Added to Tomorrow" / "Added to Friday, 12.12." / "Added to Garden"
+  whose **Show** opens the task: its page names the day and the list and
+  lets a mistyped token be fixed. The planner was not the target because
+  it shows only seven days and `@mon` can be further away. A new add
+  dismisses the last such toast, so quick adds in a row do not queue one
+  toast each.
 - **Task** (pushed, swipe back): title, time spent (opens the time
   editor), estimate, Today, planned day and time, deadline, priority,
   project, tags, notes, subtasks, and Delete at the end (out of easy
@@ -88,8 +105,32 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   Bottom, the accessible way to reorder; Alt+↑/↓ moves the focused row.
   The list stays where it is scrolled and the moved row keeps the focus
   (`pensum/ui/scroll.py`).
+- **No keyboard after a tap** (#121): opening a task leaves nothing
+  focused and the Title not selected (the push focused the Title field
+  with its text selected, and the on-screen keyboard covered Mark as
+  Done). Ticking a task gives the focus to the row that took its place,
+  the next one or the previous one at the end, or the task's own row
+  when it stays in place (a subtask). When its list is left empty (the
+  only overdue task), the focus goes to the nearest row on the page
+  (next first, then previous, without collapsed sections), then to the
+  task's own row in its new list; with no row left nothing keeps it,
+  dropped after the next frame, because GTK moves the focus off a
+  destroyed widget only then, to the add field (`pensum/ui/row_focus.py`).
 - **Timer bar** at the very bottom while a task runs: title, time today,
-  stop button; tapping it opens the task. Hidden on that task's own page, without the reveal animation (animating it while the page slid in crashed gtk4-broadwayd).
+  stop button; tapping it opens the task. Hidden on that task's own
+  page, without the reveal animation (animating it while the page slid
+  in crashed gtk4-broadwayd). Bar, row and task page show
+  time worked the same way (`duration.format_spent`: "1h 30m", "45m",
+  seconds in the first minute) and the running timer's button is the
+  same stop square everywhere (#123).
+- **Dates** (`pensum/day_text.py`, #123): one format everywhere,
+  "Sun, 6 Dec" (rows, planner headings, time editor, worklog days) and
+  "6 Dec" (journey sentences, the worklog's range), with the year only
+  when it is not this year's. Names and order come from the app's
+  language (`{day} {month}`, German "6. Dez.").
+- **Focus** in the task page's header is an hourglass
+  (`pensum-focus-symbolic`, Day Planner's own icon); the alarm clock read
+  as a reminder next to the Reminder row (#123).
 - **Undo**: deleting a task or a list and Finish Day act at once and
   show a toast with Undo (GNOME HIG: undo instead of confirmation).
   Import still asks first; it replaces everything. When the current data
@@ -114,6 +155,10 @@ Day Planner opens on Journeys once the dataset holds a QuestArc record,
 and Journeys is then the first row of the sidebar; without one it opens
 on the list shown last, with Today first (#78,
 [decision](decisions/habits-first.md)). An import opens the same way.
+Until then Today starts with a card that offers the journeys (**Choose a
+journey**, closed for good with its ✕), so a new user finds them without
+guessing that the back arrow of the first screen leads to them (#119,
+[journeys](journeys.md)).
 
 While a journey grows a step, Today starts with one strip of fixed
 height (72 × 48 px picture, two lines that never wrap) that opens the

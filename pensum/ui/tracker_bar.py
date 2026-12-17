@@ -49,4 +49,4 @@ class TrackerBar(Gtk.ActionBar):
         self.title.set_label(task.get("title") or _("Untitled"))
         today = (task.get("timeSpentOnDay") or {}).get(ds.today(), 0)
         self.time.set_label(_("{time} today").format(
-            time=duration.format_clock(today + self.window.timer.unbooked_ms())))
+            time=duration.format_spent(today + self.window.timer.unbooked_ms())))

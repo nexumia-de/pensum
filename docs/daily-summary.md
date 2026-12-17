@@ -19,6 +19,11 @@ breaks and focus sessions, and the evaluation. Rules from
 `metric.model.ts`, `metric.reducer.ts`, the evaluation sheet and
 the reflection note[^sp20]:
 
+- The list is **Worked On Today**; a done task carries a tick, so a
+  task only worked on is not taken for done. The line above it names
+  its numbers after a label ("Worked: 1h · Done: 1 · Breaks: 0 (0m) ·
+  Focus sessions: 0"), which needs no plural forms (#123).
+
 - One `metric` entity per day, id = the day string. Writing a field
   creates it with `focusSessions: [], remindTomorrow: false,
   reflections: []` first (upsert).

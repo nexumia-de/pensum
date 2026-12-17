@@ -5,9 +5,10 @@ from datetime import datetime
 
 from gi.repository import Gio, GLib, Gtk
 
+from pensum.day_text import day_label
 from pensum.game import records
 from pensum.i18n import N_, _
-from pensum.store import dates, incoming
+from pensum.store import incoming
 from pensum.store.backup import BackupError
 from pensum.ui.dialogs import confirm_dialog
 
@@ -46,7 +47,7 @@ def _and(first, second):
 
 
 def _days(ds, completions, shown=3):
-    days = [dates.parse_day(ds.today(done_on)).strftime("%a %-d %b")
+    days = [day_label(ds.today(done_on), ds.today())
             for _task_id, done_on in completions]
     if len(days) > shown:
         rest = len(days) - shown

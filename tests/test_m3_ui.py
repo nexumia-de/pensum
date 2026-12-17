@@ -121,6 +121,11 @@ def test_worklog_and_summary(window):
     window.nav.push(page)
     iterate()
     assert any("1h 30m" in text for text in labels(page))
+    # Dates as everywhere else (#123), not "2026-12-08".
+    from pensum.day_text import day_label, short_date
+    assert day_label(today, today) in labels(page)
+    assert page.group.get_title() == f"{short_date(page.first)} – {short_date(page.last)}"
+    assert today not in labels(page)
     summary = SummaryPage(window)
     window.nav.push(summary)
     iterate()

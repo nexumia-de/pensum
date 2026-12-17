@@ -5,10 +5,9 @@ written through `graduateLater`), its weekly look back, or, when
 nothing else is asked, that its task's reminder may not be needed any
 more (`reminder_banner.py`). Each is put aside on this device when
 closed; the shelf keeps the quiet way to all."""
-from gi.repository import Gtk
-
 from pensum.game.content import t
 from pensum.game.sentences import habit_name
+from pensum.ui.journey.banner_card import banner_box
 from pensum.ui.journey.banners import iso_week
 from pensum.ui.journey.reminder_banner import reminder_banner
 
@@ -28,24 +27,6 @@ def habits_of(model):
 
 def habit_of(model, run_id):
     return next((h for h in habits_of(model) if h[0]["runId"] == run_id), None)
-
-
-def banner_box(text, *choices):
-    """A banner with one or two text buttons, each (label, on_click)."""
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                  css_classes=["card", "pensum-journey-banner"])
-    label = Gtk.Label(label=text, xalign=0, wrap=True, margin_top=12, margin_start=12,
-                      margin_end=12)
-    box.append(label)
-    row = Gtk.Box(spacing=6, halign=Gtk.Align.END, margin_bottom=6, margin_end=6)
-    for name, on_click in choices:
-        button = Gtk.Button(label=name, css_classes=["flat"])
-        button.set_size_request(-1, 44)
-        button.connect("clicked", lambda *_a, c=on_click: c())
-        row.append(button)
-    box.append(row)
-    box.update_property([Gtk.AccessibleProperty.LABEL], [text])
-    return box
 
 
 def habit_banners(page, anchor_id=None):

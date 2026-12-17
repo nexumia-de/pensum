@@ -1,10 +1,12 @@
 """A list of tasks (Today, a project or a tag): the field that adds a task,
-the open tasks with the list's sections, the done ones and the backlog."""
+the open tasks with the list's sections and their subtasks, the done ones
+and the backlog."""
 from gi.repository import Adw, Gtk
 
 from pensum import duration
+from pensum.day_text import day_label
 from pensum.i18n import _
-from pensum.store import dates, planning, sections, tasks, tracking
+from pensum.store import planning, sections, tasks, tracking
 from pensum.ui import list_menu, scroll
 from pensum.ui.section_group import SectionGroup
 from pensum.ui.task_row import TaskRow
@@ -37,22 +39,18 @@ class TaskListPage(Adw.NavigationPage):
                       margin_top=12, margin_bottom=24, margin_start=12, margin_end=12)
         # The add field sits at the bottom, within thumb reach and right
         # above the on-screen keyboard (phosh-toolkit adaptive rule 10).
-        add_bar = Gtk.Box(spacing=6, margin_top=6, margin_bottom=6,
-                          margin_start=12, margin_end=12)
-        self.entry = Gtk.Entry(hexpand=True, placeholder_text=_("Add Task"))
-        self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Add Task")])
-        self.entry.connect("activate", self._on_add)
-        add_bar.append(self.entry)
-        add_button = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("Add Task"))
-        add_button.add_css_class("suggested-action")
-        add_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Add Task")])
-        add_button.connect("clicked", lambda *_: self._on_add(self.entry))
-        add_bar.append(add_button)
-        toolbar.add_bottom_bar(Adw.Clamp(child=add_bar, maximum_size=720))
+        from pensum.ui.quick_add import QuickAdd
+        self.add_bar = QuickAdd(self)
+        self.entry = self.add_bar.entry
+        toolbar.add_bottom_bar(Adw.Clamp(child=self.add_bar, maximum_size=720))
         # The growing step of the journey, on Today only (#57).
         from pensum.ui.journey.today_strip import TodayStrip
         self.strip = TodayStrip(window)
         box.append(self.strip)
+        # The way into the journeys while there are none (#119).
+        from pensum.ui.journey.today_invite import TodayInvite
+        self.invite = TodayInvite(window)
+        box.append(self.invite)
         from pensum.ui.pinned_notes import PinnedNotes
         self.pinned = PinnedNotes(window)
         box.append(self.pinned)
@@ -115,19 +113,6 @@ class TaskListPage(Adw.NavigationPage):
         self.refresh()
         self.scroller.get_vadjustment().set_value(0)
 
-    def _on_add(self, entry):
-        title = entry.get_text().strip()
-        if not title:
-            return
-        from pensum.store import short_syntax
-        ds = self.window.ds
-        parsed = short_syntax.parse(ds, title)
-        task = tasks.add_task(ds, parsed.title, self.context)
-        short_syntax.apply(ds, task, parsed)
-        entry.set_text("")
-        self.window.changed()
-        entry.grab_focus()
-
     def _on_finish(self, *args):
         from pensum.store import archive
         ds = self.window.ds
@@ -149,7 +134,7 @@ class TaskListPage(Adw.NavigationPage):
     def _overdue_label(self, task):
         day = self.window.ds.planned_day(task)
         project = self._context_label(task)
-        label = dates.parse_day(day).strftime("%a, %-d %b") if day else ""
+        label = day_label(day, self.window.ds.today()) if day else ""
         return " · ".join(p for p in (label, project) if p)
 
     def _context_label(self, task):
@@ -175,10 +160,9 @@ class TaskListPage(Adw.NavigationPage):
         model = list_menu.model(self)
         self.menu.set_menu_model(model)
         self.menu.set_visible(model is not None)
-        self.entry.set_placeholder_text(
-            _("Add Task to Today") if self.context.kind == "today"
-            else _("Add Task to {list}").format(list=title))
+        self.add_bar.refresh(title)
         self.strip.refresh()
+        self.invite.refresh()
         self.pinned.refresh(self.context.kind == "today")
         open_tasks, done_tasks = ds.list_tasks(self.context, today)
         # Rebuilding the rows must not move the list under the finger.
@@ -186,11 +170,16 @@ class TaskListPage(Adw.NavigationPage):
         scrolled = adjustment.get_value()
         self.rows = []
         overdue = ds.overdue_tasks(today) if self.context.kind == "today" else []
+        # A subtask the list shows as its own row (planned for today, its
+        # parent not) is not shown under its parent a second time.
+        self._listed = {t["id"] for t in overdue + open_tasks + done_tasks}
         self.overdue_list.remove_all()
         for task in overdue:
             row = TaskRow(self.window, task["id"], self._overdue_label, self.context)
             self.rows.append(row)
             self.overdue_list.append(row)
+            for sub in self._subtask_rows(task):
+                self.overdue_list.append(sub)
         self.overdue_list.set_visible(bool(overdue))
         self.overdue_header.set_visible(bool(overdue))
         self.overdue_title.set_label(_("Overdue ({count})").format(count=len(overdue)))
@@ -200,7 +189,8 @@ class TaskListPage(Adw.NavigationPage):
             self.sections_box.remove(group)
         self.section_groups = []
         for section, items in groups:
-            rows = [self._row(task, main=True) for task in items]
+            rows = [r for task in items
+                    for r in [self._row(task, main=True)] + self._subtask_rows(task)]
             group = SectionGroup(self.window, self.context, section, rows)
             self.section_groups.append(group)
             self.sections_box.append(group)
@@ -232,18 +222,36 @@ class TaskListPage(Adw.NavigationPage):
         self.rows.append(row)
         return row
 
+    def _subtask_rows(self, task):
+        """An open task's subtasks, right under it and indented, to tick off
+        from the list (#126). They move among each other, as on the task page."""
+        rows = []
+        for sub in self.window.ds.subtasks(task):
+            if sub["id"] in self._listed:
+                continue
+            row = TaskRow(self.window, sub["id"])
+            row.show_as_subtask()
+            self.rows.append(row)
+            rows.append(row)
+        return rows
+
     def _fill(self, listbox, items, main=False):
+        """`main`: the open tasks, shown with their subtasks."""
         listbox.remove_all()
         for task in items:
             listbox.append(self._row(task, main))
+            for sub in self._subtask_rows(task) if main else ():
+                listbox.append(sub)
         listbox.set_visible(bool(items))
 
+    def row_of(self, task_id):
+        return next((row for row in self.rows if row.task_id == task_id), None)
+
     def focus_row(self, task_id):
-        for row in self.rows:
-            if row.task_id == task_id:
-                scroll.focus_in_place(row)
-                return True
-        return False
+        row = self.row_of(task_id)
+        if row is not None:
+            scroll.focus_in_place(row)
+        return row is not None
 
     def tick(self):
         running = self.window.timer.task_id

@@ -6,11 +6,10 @@ them stands, QuestArc's words about the task's reminder
 settings."""
 from datetime import date
 
-from gi.repository import Adw
-
 from pensum.game.content import t
 from pensum.game.sentences import short_date
 from pensum.store import dates
+from pensum.ui.journey.banner_card import banner_box
 from pensum.ui.journey.come_back import come_back_card
 from pensum.ui.journey.reminder_banner import question, reminder_banner
 from pensum.i18n import _
@@ -22,11 +21,7 @@ def iso_week(day):
 
 
 def _banner(title, button, on_click):
-    banner = Adw.Banner(title=title, revealed=True, use_markup=False)
-    if button:
-        banner.set_button_label(button)
-        banner.connect("button-clicked", lambda *_: on_click())
-    return banner
+    return banner_box(title, *([(button, on_click)] if button else []))
 
 
 def banners(page, run, journey, index):

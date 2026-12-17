@@ -119,7 +119,7 @@ def test_german_answers_give_german_plan_sentences(app, tmp_path, monkeypatch):
 @needs_quick
 def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_path):
     from pensum.ui.journey import own_file
-    from pensum.ui.journey.choose_page import PreviewPage
+    from pensum.ui.journey.start_about import remove
     from pensum.ui.journey.start_page import StartPage
     window = window_with(app, tmp_path, fresh())
     made = own.quick({"name": "Water first", "action": "drink a glass of water",
@@ -138,10 +138,10 @@ def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_
     valid(window)
 
     window.show_journey()
-    window.nav.push(PreviewPage(window, made["id"]))
+    window.nav.push(StartPage(window, made["id"]))
     iterate()
-    preview = window.visible_page()
-    preview._remove(made)  # not walked: removed
+    assert "Remove This Journey" in labels(window.visible_page())
+    remove(window.visible_page(), made)  # not walked: removed
     iterate()
     assert not kept(window)
     assert own_file.read(window, str(path))
@@ -150,9 +150,9 @@ def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_
     window.visible_page()._main()
     iterate()
     assert window.journeys.active()["journeyId"] == made["id"]
-    window.nav.push(PreviewPage(window, made["id"]))
+    window.nav.push(StartPage(window, made["id"]))
     iterate()
-    window.visible_page()._remove(made)  # walked: it stays
+    remove(window.visible_page(), made)  # walked: it stays
     iterate()
     assert kept(window)
     valid(window)

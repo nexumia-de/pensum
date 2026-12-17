@@ -42,7 +42,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | `choosePlaceKind`, `withdrawPlaceKind`, `withdrawPlace` | what grows at a place; the suggestion | covered | `change_moment_page.py`, `build_page.py` |
 | `choosePlaceMarker` | what hangs (hidden while only flowers exist) | covered | `change_moment_page.py` |
 | `startJourney` | start a journey at a moment, reason, start day or a picked date | covered | `start_page.py` |
-| `bindStage` | Create the task, use an existing one; also for a habit whose task is gone | covered | `setup_page.py`, `pensum/game/stages.py` |
+| `bindStage` | Create the task, use an existing one; also for a habit whose task is gone | covered | `start_task.py` (with Start, #118), `setup_page.py`, `pensum/game/stages.py` |
 | `continueJourney` | Continue at a met station; finish the journey | covered | `continue_page.py` |
 | `stayHere` | Stay Here a While | covered | `continue_page.py` |
 | `skipStage`, `undoSkip` | I Already Do This; Do This Station After All | covered | `setup_page.py`, `station_page.py` |
@@ -58,19 +58,19 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | `pairStage` | Pair it with | covered | `pair_row.py` (set-up, station details) |
 | `withdraw` | Undo (end, change of moment), suggestion | covered | `run_page.py`, `change_moment_page.py` |
 | `quick`, `quickSteps` | the quick form: a habit of the user's own as a journey | covered | `quick_page.py`, `quick_preview.py`, `pensum/game/own.py` ([own journeys](own-journeys.md)) |
-| `keepJourney`, `forgetJourney` | keep a journey of the user's own (form or file), remove it while no run uses it | covered | `quick_preview.py`, `own_file.py`, `choose_page.py` |
+| `keepJourney`, `forgetJourney` | keep a journey of the user's own (form or file), remove it while no run uses it | covered | `quick_preview.py`, `own_file.py`, `start_about.py` |
 
 ## Screens
 
 | QuestArc screen / flow | Status | Where / what is missing |
 | --- | --- | --- |
-| 0 Home: the Valley, growing card, A New Moment | covered | `page.py`, `valley.py`, `growing_card.py` |
+| 0 Home: the Valley, growing card, A New Moment | covered | `page.py`, `valley.py`, `growing_card.py`; Day Planner adds today's step as a task row to tick (`today_step.py`), puts A New Moment at the end of the page while a journey grows and lets the scene's height follow the number of places (#117, [Valley](valley.md)) |
 | 0 Home: habit banners (still, graduate, habit look back) | covered | `habits.py` |
 | 0 Home: habit fade (reminder no longer needed) | covered | `habits.py`, `reminder_banner.py` |
 | 0a Change this moment | covered | `change_moment_page.py` |
 | 0b The place, Extend This Moment | covered | `place_page.py`, `place_piece.py` |
 | 1 Welcome | covered | `page.py` |
-| 2 Choose a journey, preview | covered | `choose_page.py` |
+| 2 Choose a journey, preview | covered: the preview is the top of the start page (#118) | `choose_page.py`, `start_about.py` |
 | 3 Start: moment, reason, start day | covered | `start_page.py` |
 | 3 Start: **Pick a date** (today or later) | covered | `start_page.py` |
 | 3 Start: **Tomorrow, {date}** between Today and Next Monday, left out when it is next Monday or the 1st (QuestArc#183) | covered; the row appears with the first QuestArc release that has `ui.start.tomorrow` | `start_page.py`, `pensum/game/sentences.py` (`tomorrow`) |
@@ -99,7 +99,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | B the earlier station's task stays (**Open the earlier task**) | covered | `setup_page.py` |
 | B I Already Do This | covered | `setup_page.py` |
 | B Pair it with | covered | `pair_row.py` |
-| B reminder sentence | covered | `setup_page.py` |
+| B reminder sentence | left out on purpose (#123): it sent the user to the task's repeat without a way there; the journey page's reminder banner asks the same with **Open the task** | `reminder_banner.py` |
 | C Continue and Stay Here a While, the suggestion | covered | `continue_page.py` |
 | C after a step back: take up the step left | covered | `continue_page.py` |
 | C finished: "the weekly question goes on" | covered | `continue_page.py` |

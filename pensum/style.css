@@ -45,6 +45,11 @@
   min-height: 48px;
 }
 
+/* The way into the journeys on Today while there are none (#119). */
+.pensum-today-invite {
+  padding: 12px 6px 12px 12px;
+}
+
 /* Reordering by dragging (pensum/ui/row_drag.py): a row held long enough
    to be dragged, the row being dragged, and a line where it will land. */
 row.pensum-held {

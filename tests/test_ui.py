@@ -4,6 +4,7 @@ a display (CI runs pytest under xvfb-run)."""
 import json
 import os
 import re
+import time
 
 import pytest
 
@@ -55,7 +56,7 @@ def test_add_finish_and_open_task(app, tmp_path):
     page = window.list_page
     assert page.context == Context.today()
     page.entry.set_text("Water the plants")
-    page._on_add(page.entry)
+    page.add_bar._on_add(page.entry)
     iterate()
     assert [r.task.get("title") for r in page.rows] == ["Water the plants"]
     row = page.rows[0]
@@ -319,8 +320,8 @@ def test_sections_in_a_list(app, tmp_path):
     page = window.list_page
     assert [g.section_id for g in page.section_groups] == ["demo-launch"]
     launch = page.section_groups[0]
-    loose = [r for r in page.rows if r.get_parent() is page.open_list]
-    inside = [r for r in page.rows if r.get_parent() is launch.list]
+    loose = [r for r in page.rows if r.get_parent() is page.open_list and r.in_main_list]
+    inside = [r for r in page.rows if r.get_parent() is launch.list and r.in_main_list]
     assert len(loose) == 1 and len(inside) == 1 and launch.list.get_visible()
     planned, review = inside[0].task_id, loose[0].task_id
     assert ds.data["section"]["entities"]["demo-launch"]["taskIds"] == [planned]
@@ -394,8 +395,8 @@ def test_sections_in_a_list(app, tmp_path):
     iterate()
     assert "demo-launch" not in ds.data["section"]["entities"]
     assert [g.section_id for g in page.section_groups] == [later_id]
-    assert {r.task_id for r in page.rows if r.get_parent() is page.open_list} == {
-        planned, review}
+    assert {r.task_id for r in page.rows
+            if r.get_parent() is page.open_list and r.in_main_list} == {planned, review}
     assert validate.problems(ds.data) == []
     # A tag's list has no sections and no entry to add one.
     window.show_list(Context("tag", "demo-errands"))
@@ -495,6 +496,76 @@ def test_note_checkbox_and_editing(app, tmp_path):
     box = window.nav.get_visible_page().notes
     assert box.editing and box.switch.get_visible()
     assert window.get_focus() is not box.text
+    window.close()
+
+
+def test_subtasks_show_under_their_task_and_tick_off_there(app, tmp_path):
+    """#126: an open task's subtasks follow its row, indented, in the open
+    list, a section and the overdue list; ticking one there marks it done.
+    Done and backlog tasks stay one row each."""
+    from pensum.store import dates, planning, sections, tasks
+    from pensum.ui import row_drag
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    parent = tasks.add_task(ds, "Clean the kitchen", today)
+    first = tasks.add_subtask(ds, parent["id"], "Dishes")
+    second = tasks.add_subtask(ds, parent["id"], "Floor")
+    other = tasks.add_task(ds, "Call mum", today)
+    window.changed()
+    iterate()
+    page = window.list_page
+    shown = [r.task_id for r in page.rows if r.get_parent() is page.open_list]
+    # New tasks go to the top.
+    assert shown == [other["id"], parent["id"], first["id"], second["id"]]
+    rows = {r.task_id: r for r in page.rows}
+    assert rows[first["id"]].check.get_margin_start() > rows[parent["id"]].check.get_margin_start()
+    assert not rows[first["id"]].in_main_list and rows[parent["id"]].in_main_list
+    # Subtasks reorder among each other, never among the list's tasks.
+    assert row_drag.can_drop(rows[second["id"]], rows[first["id"]])
+    assert not row_drag.can_drop(rows[first["id"]], rows[other["id"]])
+    assert not row_drag.can_drop(rows[other["id"]], rows[first["id"]])
+
+    rows[first["id"]].check.set_active(True)
+    iterate()
+    assert ds.task(first["id"])["isDone"] and not ds.task(parent["id"]).get("isDone")
+    rows = {r.task_id: r for r in page.rows}
+    assert rows[first["id"]].check.get_active()
+    assert "1 of 2 subtasks" in rows[parent["id"]].get_subtitle()
+    assert validate.problems(ds.data) == []
+
+    # In a section: the count names tasks, not rows.
+    section = sections.add(ds, today, "Evening")
+    sections.place(ds, section["id"], parent["id"], None, None)
+    window.changed()
+    iterate()
+    group = page.section_groups[0]
+    inside = [r.task_id for r in page.rows if r.get_parent() is group.list]
+    assert inside == [parent["id"], first["id"], second["id"]]
+    assert "1" in _labels(group.toggle)
+
+    # Overdue: the subtasks come along.
+    planning.schedule_day(ds, parent["id"], dates.shift_day(ds.today(), -2))
+    window.changed()
+    iterate()
+    late = [r.task_id for r in page.rows if r.get_parent() is page.overdue_list]
+    assert late == [parent["id"], first["id"], second["id"]]
+    # A subtask planned for today is in Today by its day: one row only.
+    planning.schedule_day(ds, second["id"], ds.today())
+    window.changed()
+    iterate()
+    late = [r.task_id for r in page.rows if r.get_parent() is page.overdue_list]
+    assert late == [parent["id"], first["id"]]
+    assert [r.task_id for r in page.rows].count(second["id"]) == 1
+    assert validate.problems(ds.data) == []
+
+    # A done task keeps its subtasks to itself.
+    planning.schedule_day(ds, parent["id"], ds.today())
+    tasks.set_done(ds, parent["id"], True)
+    window.changed()
+    iterate()
+    assert [r.task_id for r in page.rows if r.get_parent() is page.done_list] == [parent["id"]]
+    assert validate.problems(ds.data) == []
     window.close()
 
 
@@ -685,7 +756,7 @@ def test_make_a_task_repeat_and_stop_with_undo(app, tmp_path):
     window = new_window(app, tmp_path)
     page = window.list_page
     page.entry.set_text("Walk")
-    page._on_add(page.entry)
+    page.add_bar._on_add(page.entry)
     iterate()
     task_id = page.rows[0].task_id
     window.show_task(task_id)
@@ -734,15 +805,14 @@ def test_walk_into_a_journey(app, tmp_path):
     iterate()
     choose = visible(window)
     assert choose.get_tag() == "journey-choose"
-    from pensum.ui.journey.choose_page import PreviewPage
-    window.nav.push(PreviewPage(window, "gentle-morning"))
-    iterate()
-    visible(window)._main()  # Start this journey
+    # A tap on a journey opens its start page, with its stations (#118).
+    choose._start("gentle-morning")
     iterate()
     start = visible(window)
+    assert start.get_tag() == "journey-start-gentle-morning"
     start.why_row.set_text("Calmer mornings")
-    start._main()
-    iterate()
+    start._main()  # Start: the journey and its task in one go
+    iterate(40)
     # The journey stands at a new moment in the user's words (QuestArc 4.0).
     run_page = visible(window)
     assert type(run_page).__name__ == "RunPage"
@@ -750,14 +820,6 @@ def test_walk_into_a_journey(app, tmp_path):
     assert len(anchors) == 1
     assert window.journeys.records()[anchors[0]] == {"kind": "routine", "words": "getting up"}
     assert window.journeys.view["valley"][0]["name"] == "getting up"
-    page = run_page
-    assert page.main_button.get_label() == "Set up the task"
-    page._main_action()
-    iterate()
-    setup = visible(window)
-    setup._main()  # Create the task
-    iterate(40)
-    assert type(visible(window)).__name__ == "RunPage"
     run = window.journeys.active()
     assert run["why"] == "Calmer mornings"
     assert run["stations"][0]["state"] == "current"
@@ -1107,3 +1169,139 @@ def test_report_a_problem_is_in_the_menu_and_about_links_the_form(app, monkeypat
     assert query["template"] == ["bug.yml"]
     assert query["version"] == [VERSION_LABEL]
     assert query["device"]
+
+
+def _typing(window):
+    """Whether a text field holds the keyboard focus (the on-screen
+    keyboard would open on the phone)."""
+    return isinstance(window.get_focus(), (Gtk.Text, Gtk.TextView))
+
+
+def test_opening_a_task_focuses_no_text_field(app, tmp_path):
+    """#121: the task page opens without a focused field."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    task = tasks.add_task(window.ds, "Water the plants", Context.today())
+    window.changed()
+    iterate()
+    # A tap focuses the row, then opens the task.
+    window.list_page.rows[0].grab_focus()
+    window.list_page.rows[0].activate()
+    iterate(60)
+    page = window.nav.get_visible_page()
+    assert page.task_id == task["id"]
+    assert not _typing(window)
+    # Nor is the title left selected (highlighted, scrolled to its end).
+    assert not page.title_row.get_selection_bounds()
+    assert page.title_row.get_position() == 0
+    window.close()
+
+
+def _frames(seconds=0.5):
+    """Run the main loop with its frame clock for a while: GTK moves the
+    focus off a destroyed widget only at the next frame."""
+    end = time.monotonic() + seconds
+    ctx = GLib.MainContext.default()
+    while time.monotonic() < end:
+        ctx.iteration(False)
+
+
+def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
+    """#121: ticking the only overdue task empties its list and its row
+    does not show in Today's Done: the focus goes to the next row on the
+    page without scrolling, or, with no row left, nowhere (GTK would pass
+    it to the add field)."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    for title in reversed([f"Task {n}" for n in range(15)]):
+        tasks.add_task(ds, title, today)
+    overdue = []
+    for title in ("Return the books", "Pay the bill"):
+        task = tasks.add_task(ds, title, today)
+        task["dueDay"] = "2020-01-01"
+        overdue.append(task["id"])
+    window.changed()
+    _frames()
+    page = window.list_page
+    first_open = page.open_list.get_first_child().task_id
+    adjustment = page.scroller.get_vadjustment()
+    assert adjustment.get_upper() > adjustment.get_page_size()
+
+    def tick(task_id):
+        row = next(r for r in page.rows if r.task_id == task_id and r.get_parent())
+        row.check.grab_focus()
+        row.check.set_active(True)
+        _frames()
+        assert ds.task(task_id)["isDone"]
+        assert not _typing(window)
+
+    tick(overdue[0])
+    tick(overdue[1])
+    assert window.get_focus().task_id == first_open
+    assert adjustment.get_value() == 0
+    assert validate.problems(ds.data) == []
+    window.close()
+
+    window = new_window(app, tmp_path / "alone")
+    ds = window.ds
+    task = tasks.add_task(ds, "Return the books", today)
+    task["dueDay"] = "2020-01-01"
+    window.changed()
+    _frames()
+    page = window.list_page
+    tick(task["id"])
+    assert window.get_focus() is None
+    window.close()
+
+
+def test_ticking_a_task_keeps_the_focus_in_the_list(app, tmp_path):
+    """#121: after a tick the focus goes to the row that took the ticked
+    row's place (the previous one at the end, the next row on the page
+    when its list is left empty), never to the add field; a subtask
+    ticked on the task page keeps its own row."""
+    from pensum.store import tasks
+    window = new_window(app, tmp_path)
+    ds = window.ds
+    today = Context.today()
+    last, middle, first = (tasks.add_task(ds, t, today)["id"] for t in ("C", "B", "A"))
+    window.changed()
+    iterate()
+    page = window.list_page
+
+    def row(task_id):
+        return next(r for r in page.rows if r.task_id == task_id and r.get_parent())
+
+    for ticked, then in ((middle, last), (last, first), (first, None)):
+        if then is None:  # the open list is left empty: the first done row
+            then = page.done_list.get_first_child().task_id
+        row(ticked).check.grab_focus()
+        row(ticked).check.set_active(True)
+        iterate()
+        assert ds.task(ticked)["isDone"]
+        assert not _typing(window)
+        assert window.get_focus() is row(then)
+    # Unticking a done task moves the focus within the done list too.
+    row(middle).check.grab_focus()
+    row(middle).check.set_active(False)
+    iterate()
+    assert not _typing(window)
+    assert window.get_focus().task_id in (first, last)
+    assert validate.problems(ds.data) == []
+
+    parent = tasks.add_task(ds, "Clean the kitchen", today)
+    sub = tasks.add_subtask(ds, parent["id"], "Dishes")
+    tasks.add_subtask(ds, parent["id"], "Floor")
+    window.changed()
+    window.show_task(parent["id"])
+    iterate(60)
+    task_page = window.nav.get_visible_page()
+    sub_row = task_page.sub_rows[0]
+    sub_row.check.grab_focus()
+    sub_row.check.set_active(True)
+    iterate()
+    assert ds.task(sub["id"])["isDone"]
+    assert window.get_focus() is task_page.sub_rows[0]
+    assert task_page.sub_rows[0].task_id == sub["id"]
+    window.close()

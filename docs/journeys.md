@@ -70,7 +70,10 @@ Day Planner adds no second implementation.
   (`event.station-reached`), or is the first after a gap
   (`event.welcome-back`); then, after the toast, the journey page is
   shown. A plain completion grows its flowers in the strip on Today and
-  gets the toast (#57): the picture works where the task is ticked off,
+  gets the toast (#57). The toast says only the progress ("1 of 5
+  days."), not QuestArc's whole "Drink a glass of water: done. 1 of 5
+  days.", which was cut off at 360 px; its **Show** opens the journey
+  (#123): the picture works where the task is ticked off,
   and the owner asked on 2026-11-12 for the page not to come forward for
   every completion (the rule of 2026-11-06 before that). Every other
   change (other tasks, lists, an import or sync with several completions
@@ -83,6 +86,16 @@ Day Planner adds no second implementation.
   wrapping, on Today only. Preferences → Journeys → **Show on Today**
   switches it off (`settings.journey_strip`). Screen readers get the
   build in words with the flowers counted (`ui.build.label.*`).
+- **The way in from Today** (`today_invite.py`, #119): while journeys
+  are installed and the dataset has no QuestArc record (a fresh start,
+  an import without journeys, or after Remove QuestArc's data), Today
+  starts with a card in the strip's place: "Build a habit, one small
+  step at a time." and **Choose a journey** (`ui.home.choose`), which
+  pushes the same Choose a journey page as the Journeys home; back
+  returns to Today. Its ✕ hides it for good (`settings.journey_invite`,
+  with Undo in the toast); Journeys stays in the lists. It also goes as
+  soon as a journey is started, when Day Planner opens on Journeys
+  anyway ([decision](decisions/habits-first.md)).
 - **The moment of the tick** (`tick.py`; QuestArc journey design): the
   strip and the journey's page remember which run, version and number
   of flowers they drew last. When a redraw shows more, the new flowers
@@ -124,7 +137,16 @@ navigation view so a swipe goes back:
   its menu holds **What you build**, **Stations** (the stations as a list
   with their state in words, `stations_page.py`), pause or resume, end
   (with Undo), the shelf and how QuestArc motivates you.
-- Choose and preview, start (own reason, start day (Today, **Tomorrow**,
+- Choose, then start on one page (#118: a tap on a journey opens its
+  start page, which shows its description and stations first; there is
+  no separate preview with Start This Journey). **Start** starts the
+  journey and sets up the first station's task in one go: a new task in
+  Today with the station's suggested schedule, or, only when the user
+  has recurring tasks a journey can follow, one of them under **Follow a
+  Task I Have…** (`start_task.py`; the binding is written right after
+  `startJourney`, so the run exists first). An own journey's start page
+  ends with Export and Remove (`start_about.py`). The page holds the
+  moment, own reason, start day (Today, **Tomorrow**,
   Next Monday, the 1st of next month; Tomorrow is left out when it is
   next Monday or the 1st, and shown only when the pinned QuestArc has
   `ui.start.tomorrow`, 4.5.1 and older have not) or **Pick a date**,
@@ -132,7 +154,8 @@ navigation view so a swipe goes back:
   to change it in place, written with the start through `chooseBuild`
   only when the user picked another kind; at a moment that already has
   its thing, the sentence that another of the same kind grows,
-  `start_build.py`), set up (with why a station has no task: gone, or
+  `start_build.py`. The other pages: set up (**Use an existing task**
+  only when there is one; with why a station has no task: gone, or
   its repeat ended after starting smaller; the earlier station's task,
   which stays as it is and can be opened; "Your journey starts on
   {date}." while the station's `acceptedDay` is after today, because an
@@ -149,13 +172,25 @@ navigation view so a swipe goes back:
   colour (the place's). Each change is written at once through the
   engine's `chooseBuild`, only what the user picked; **Use the journey's
   suggestion** withdraws the record.
-- **Reminders** (QuestArc flow H, `reminder_banner.py`): the sentence
-  at set-up, the suggestion in a station's first two weeks and that the
+- **Banners** (`banners.py`, `habits.py`, `reminder_banner.py`) are
+  cards with left-aligned text and flat buttons (`banner_card.py`), the
+  look of the growing card, not full-width `AdwBanner`s with centred
+  bold text, which pushed the content down on the phone (#123).
+- **Choose a journey** shows each journey's title and one line of its
+  description; its stations, author and first step are on its start
+  page (#123). The start page asks the journey's reason question in the
+  group's description, the field's title is "Optional. Only you see
+  this.": as the field's title the question was cut and ran under the
+  pencil at 360 px.
+- **Reminders** (QuestArc flow H, `reminder_banner.py`): the
+  suggestion in a station's first two weeks and that the
   reminder may not be needed any more, for the growing step and for a
   habit, each with **Open the task** and **Not Now**. The reminder is
   set on the task's Repeat page (time and reminder of the rule,
   [reminders](reminders.md)); what Day Planner sees is recorded for
-  graduation (`pensum/game/reminders.py`).
+  graduation (`pensum/game/reminders.py`). The set-up page has no
+  reminder sentence (QuestArc flow B step 7): it pointed to the task's
+  repeat without a way there, before the task existed (#123).
 - Preferences → Journeys: **Show on Today** (the strip) and removing the journey data (asks first: it
   cannot be undone).
 

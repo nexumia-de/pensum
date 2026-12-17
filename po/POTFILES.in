@@ -1,5 +1,6 @@
 pensum/background.py
 pensum/break_watch.py
+pensum/day_text.py
 pensum/game/sentences.py
 pensum/main.py
 pensum/preferences.py
@@ -37,7 +38,9 @@ pensum/ui/journey/change_moment_page.py
 pensum/ui/journey/choose_page.py
 pensum/ui/journey/continue_page.py
 pensum/ui/journey/graduate_page.py
+pensum/ui/journey/growing_card.py
 pensum/ui/journey/moment_page.py
+pensum/ui/journey/model.py
 pensum/ui/journey/moment_rows.py
 pensum/ui/journey/own_file.py
 pensum/ui/journey/page.py
@@ -46,12 +49,17 @@ pensum/ui/journey/quick_preview.py
 pensum/ui/journey/run_page.py
 pensum/ui/journey/setup_page.py
 pensum/ui/journey/smaller_page.py
+pensum/ui/journey/start_about.py
+pensum/ui/journey/start_task.py
+pensum/ui/journey/today_invite.py
+pensum/ui/journey/today_step.py
 pensum/ui/list_menu.py
 pensum/ui/notes_box.py
 pensum/ui/notes_page.py
 pensum/ui/notes_view.py
 pensum/ui/pinned_notes.py
 pensum/ui/planner_page.py
+pensum/ui/quick_add.py
 pensum/ui/repeat_page.py
 pensum/ui/search_page.py
 pensum/ui/section_group.py

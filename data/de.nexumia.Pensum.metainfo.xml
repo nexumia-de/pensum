@@ -52,46 +52,54 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/task-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/task-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/task-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/task-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/lists-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/lists-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/lists-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/lists-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/project-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/project-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/project-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/project-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/journey-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/journey-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.1/journey-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/journey-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.6.2" date="2026-12-07">
+      <description>
+        <ul>
+          <li>Subtasks now show right under their task in the lists, so you can tick them off without opening the task.</li>
+          <li>Report a Problem… can save a GitHub token without sending a report: the save icon in the token row keeps it once GitHub accepts it.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-11-30">
       <description>
         <ul>

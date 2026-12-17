@@ -1,11 +1,12 @@
 """The growing step as a card below the Valley (QuestArc docs/behaviour.md,
 screen 0): "Growing here · Station 2 of 4", the plan sentence, the
-condition in words and one line of state. A tap opens the journey. In
-Super Productivity the tick itself stays in the task list."""
+condition in words and one line of state. A tap opens the journey. The
+tick is today's task row below the card (`today_step.py`)."""
 from gi.repository import Gtk
 
 from pensum.game.content import t
 from pensum.game.sentences import condition_text, plan_sentence
+from pensum.i18n import _
 
 STATE = {"met": "ui.card.met", "unbound": "ui.card.unbound",
          "unsupported-repeat": "ui.card.unsupported"}
@@ -25,13 +26,17 @@ def state_line(run, station, today):
     return ""
 
 
-def growing_card(run, stage, index, station, today, on_open):
+def growing_card(run, stage, index, station, today, on_open, step_shown=False):
     lines = [t("ui.anchor.growing") + " · " + t("ui.station.of", n=index + 1,
                                                 total=len(run["stations"]))]
     lines.append(plan_sentence(stage, station.get("pair"), run.get("anchor")))
     if station["state"] in ("current", "met"):
         lines.append(condition_text(stage, station))
     state = state_line(run, station, today)
+    if step_shown and state == t("ui.anchor.today.open"):
+        # QuestArc's line sends the user to the task list; the step's task
+        # row stands right below the card instead (#117).
+        state = _("Today: still open.")
     if state:
         lines.append(state)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["pensum-journey-card"])
