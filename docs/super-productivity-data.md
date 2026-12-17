@@ -305,6 +305,20 @@ anew from Super Productivity's behaviour at the recorded commit):
   `waitForCompletion` and any live or archived instance undone →
   nothing; `skipOverdue` and the day is before today → only
   `lastTaskCreationDay` moves.
+- **Move Open Task** (Day Planner's own preference, #125, on by
+  default; Super Productivity has nothing like it at the recorded commit
+  or on `master` of 2026-12-07): when a day is due and a live instance
+  of the rule is still undone, no new instance is made. The newest open
+  instance (by `created`) is planned for the day as a new instance would
+  be (`planning.schedule_day`, then `dueWithTime` and `remindAt` of a
+  timed rule) and `lastTaskCreationDay` moves; an open instance already
+  planned for that day or later stays. It keeps its id and `created`, so
+  a sync or Super Productivity still sees that day as made. Also for
+  `waitForCompletion` rules (they would only wait); `skipOverdue` still
+  wins for a day before today. Older open instances stay where they are.
+  For a journey's stage task QuestArc reads the day from the id, so the
+  moved task ticked off the next day counts for its first day
+  (backfill window), a later tick for the day it was ticked off.
 - **The instance:** id `rpt_<rule>_<day>`, `created` local noon of the
   day, `dueDay` the day, title, `defaultEstimate`, `notes`, tags (never
   TODAY), `priority` (high/medium/low or 3/2/1), the rule's project or

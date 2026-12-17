@@ -215,7 +215,7 @@ class RepeatPage(Adw.NavigationPage):
             rules.update(ds, cfg["id"], **self._fields(preset))
         else:
             rules.make_recurring(ds, self.task_id, self._fields(preset))
-            instances.create_due(ds)
+            instances.create_due(ds, move_open=self.window.settings.repeat_move_open)
         self._changed()
 
     def _on_custom(self, *_):
