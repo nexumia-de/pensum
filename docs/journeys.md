@@ -126,11 +126,10 @@ navigation view so a swipe goes back:
   stage under way, open while the stage is ready; a run without a moment
   has the ladder's own scene), the row of the
   versions that stand (nothing of what comes next), and one line of state
-  in words ("A log stands"); then the banners (paused, a hard week,
-  weekly look back, a new nugget) and the current station's card (plan,
+  in words ("A log stands"); then the current station's card (plan,
   progress bar and words, the last due days, runs, hint, the user's
-  reason). At 720 sp and wider the build is on the left (at most 560 px)
-  and the banners and the card on the right. Everything of the build comes from the engine's `build` view
+  reason) and under it at most one notice (see Banners). At 720 sp and wider the build is on the left (at most 560 px)
+  and the card and the notice on the right. Everything of the build comes from the engine's `build` view
   (`pensum/ui/journey/build.py`); a ladder whose pictures are not here
   leaves only the card. The bottom bar of the journey's page holds its
   main action (**Continue**, **Set Up the Task**, **Change How Often**);
@@ -172,8 +171,14 @@ navigation view so a swipe goes back:
   colour (the place's). Each change is written at once through the
   engine's `chooseBuild`, only what the user picked; **Use the journey's
   suggestion** withdraws the record.
-- **Banners** (`banners.py`, `habits.py`, `reminder_banner.py`) are
-  cards with left-aligned text and flat buttons (`banner_card.py`), the
+- **Banners** (`notice.py`, `banners.py`, `habits.py`, `reminder_banner.py`):
+  the station card comes first and at most one notice stands under it
+  (quest-arc#199): the first that applies of paused, the card after a
+  long break, hard week, weekly look back, nugget, reminder, then the
+  habits of finished journeys; the next appears when it is answered or
+  put aside. Informational notices are put aside with **Got It**
+  (`ui.action.got-it`; the hard week no longer says **Good to Know**).
+  Notices are cards with left-aligned text and flat buttons (`banner_card.py`), the
   look of the growing card, not full-width `AdwBanner`s with centred
   bold text, which pushed the content down on the phone (#123).
 - **Choose a journey** shows each journey's title and one line of its

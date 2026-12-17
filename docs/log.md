@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Update** (#140, quest-arc#199): the journey page shows the station card first and at most one notice under it, by QuestArc's order (paused, long break, hard week, weekly look back, nugget, reminder, habits); the hard week is put aside with **Got It**. New `ui/journey/notice.py`; the home does the same for the notice under its card. [Journeys](journeys.md).
 * **Fix** (#149): Send Changes refused only when a folder op since the base *named* a task Day Planner changed, so a desktop delete of a project (tasks only in `allTaskIds`), of a parent task (its subtasks) or an older `moveToArchive` (top-level ids only) let an edit of such a task through: it was lost and the toast said "1 change sent". `writer._touched` is replaced by `changes.task_ids`, the one rule the sync page uses too, which adds those removed tasks (from the payload, and from the base's `subTaskIds` for ops that carry ids only); as a backstop a changed task that is no longer in the folder (v2 `state`, v3 snapshot plus ops) blocks the send. Tests: `tests/test_sync_write.py` (project delete, subtask of a deleted parent with and without `subTaskIds`, older archive op, a task gone from the folder) ([sync files](super-productivity-sync.md#what-pensum-writes-30)).
 
 ## 2026-12-08
