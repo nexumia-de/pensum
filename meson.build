@@ -1,5 +1,5 @@
 project('pensum',
-  version: '0.6.2',
+  version: '0.8.0',
   meson_version: '>= 1.0',
   license: 'AGPL-3.0-or-later',
 )
@@ -134,6 +134,7 @@ python.install_sources(
   'pensum/ui/journey/moment_page.py',
   'pensum/ui/journey/moment_rows.py',
   'pensum/ui/journey/motivates_page.py',
+  'pensum/ui/journey/notice.py',
   'pensum/ui/journey/page.py',
   'pensum/ui/journey/own_file.py',
   'pensum/ui/journey/pair_row.py',

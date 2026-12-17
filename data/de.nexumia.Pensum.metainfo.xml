@@ -52,46 +52,66 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/task-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/task-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/task-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/task-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/lists-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/lists-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/lists-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/lists-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/project-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/project-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/project-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/project-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/journey-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/journey-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.6.2/journey-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/journey-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.8.0" date="2026-12-17">
+      <description>
+        <ul>
+          <li>A repeating task that is still open moves to its next day instead of appearing twice; Preferences → Repeating Tasks → Move Open Task turns this off.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.7.0" date="2026-12-15">
+      <description>
+        <ul>
+          <li>A new Today now offers the journeys with Choose a journey, until a journey is started or the card is closed.</li>
+          <li>Dates, time worked and the timer button look the same everywhere, a journey tick's toast fits the phone with a Show button, journey banners are lighter cards, the journey list is easier to scan, and Focus has an hourglass instead of an alarm clock.</li>
+          <li>Today's step of a growing journey can be ticked off right on the Journeys page, under its card.</li>
+          <li>Starting a journey is one page: Start also puts its task in Today, and a journey left halfway offers Set up the task on the Journeys home.</li>
+          <li>A new task that lands on another day or in another list now says where it went, and the add field shows its short syntax while it is empty.</li>
+          <li>Opening a task or ticking one off no longer brings up the on-screen keyboard.</li>
+          <li>The Valley shows again on the Journeys page in wide windows, next to the journey's card.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.2" date="2026-12-07">
       <description>
         <ul>

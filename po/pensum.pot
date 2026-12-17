@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 19:41+0000\n"
+"POT-Creation-Date: 2026-12-17 22:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -179,93 +179,107 @@ msgstr ""
 msgid "Support Development"
 msgstr ""
 
-#: pensum/preferences.py:10 pensum/ui/sidebar.py:23
+#: pensum/preferences.py:11 pensum/ui/sidebar.py:23
 msgid "Preferences"
 msgstr ""
 
-#: pensum/preferences.py:12
+#: pensum/preferences.py:13
 msgid "General"
 msgstr ""
 
-#: pensum/preferences.py:14
+#: pensum/preferences.py:15
 msgid "Appearance"
 msgstr ""
 
-#: pensum/preferences.py:19
+#: pensum/preferences.py:20
 msgid "Day"
 msgstr ""
 
-#: pensum/preferences.py:20
+#: pensum/preferences.py:21
 msgid ""
 "Work after midnight still counts for the previous day until this hour. "
 "Shared with Super Productivity."
 msgstr ""
 
-#: pensum/preferences.py:23
+#: pensum/preferences.py:24
 msgid "Next Day Starts At"
 msgstr ""
 
-#: pensum/preferences.py:29
+#: pensum/preferences.py:30
 msgid "Reminders"
 msgstr ""
 
-#: pensum/preferences.py:31
+#: pensum/preferences.py:32
 msgid "Remind When Closed"
 msgstr ""
 
-#: pensum/preferences.py:32
+#: pensum/preferences.py:33
 msgid "Day Planner stays in the background while a reminder is waiting"
 msgstr ""
 
+#: pensum/preferences.py:38
+msgid "Repeating Tasks"
+msgstr ""
+
+#: pensum/preferences.py:40
+msgid "Move Open Task"
+msgstr ""
+
 #: pensum/preferences.py:41
+msgid ""
+"When the next day comes and the task is still open, it moves to that day "
+"instead of being added again"
+msgstr ""
+
+#: pensum/preferences.py:51
 msgid "Data"
 msgstr ""
 
-#: pensum/preferences.py:42
+#: pensum/preferences.py:52
 msgid ""
 "Day Planner keeps everything in a Super Productivity backup file and makes "
 "an automatic backup at most every 15 minutes. Use Export Backup to move the "
 "data to Super Productivity, and Import Backup for the other way."
 msgstr ""
 
-#: pensum/preferences.py:46
+#: pensum/preferences.py:56
 msgid "Data File"
 msgstr ""
 
-#: pensum/preferences.py:47
+#: pensum/preferences.py:57
 msgid "Automatic Backups"
 msgstr ""
 
-#: pensum/preferences.py:55 pensum/ui/journey/page.py:35
+#: pensum/preferences.py:65 pensum/ui/journey/page.py:35
 #: pensum/ui/journey/page.py:124 pensum/ui/sidebar.py:136
 msgid "Journeys"
 msgstr ""
 
-#: pensum/preferences.py:56
+#: pensum/preferences.py:66
 msgid "Show on Today"
 msgstr ""
 
-#: pensum/preferences.py:57
+#: pensum/preferences.py:67
 msgid "The step that is growing, on top of Today's tasks"
 msgstr ""
 
-#: pensum/reminder_watch.py:111 pensum/ui/repeat_page.py:119
+#: pensum/reminder_watch.py:112 pensum/ui/repeat_page.py:119
 #: pensum/ui/task_page.py:100
 msgid "Reminder"
 msgstr ""
 
-#: pensum/reminder_watch.py:114
+#: pensum/reminder_watch.py:115
 #, python-brace-format
 msgid "Planned at {time}"
 msgstr ""
 
-#: pensum/reminder_watch.py:119 pensum/ui/notes_box.py:89
+#: pensum/reminder_watch.py:120 pensum/ui/notes_box.py:89
 #: pensum/ui/search_page.py:51 pensum/ui/summary_page.py:73
 #: pensum/ui/task_page.py:187
 msgid "Done"
 msgstr ""
 
-#: pensum/reminder_watch.py:120
+#: pensum/reminder_watch.py:121
 #, python-brace-format
 msgid "Snooze {minutes} min"
 msgstr ""
@@ -809,7 +823,7 @@ msgstr ""
 msgid "{title}, the lantern lit"
 msgstr ""
 
-#: pensum/ui/journey/banners.py:50
+#: pensum/ui/journey/banners.py:49
 msgid "Paused: the task's repeat is paused. Paused days don't count."
 msgstr ""
 
@@ -898,7 +912,7 @@ msgid "Export Journey"
 msgstr ""
 
 #: pensum/ui/journey/page.py:41 pensum/ui/journey/page.py:42
-#: pensum/ui/journey/run_page.py:32 pensum/ui/journey/run_page.py:33
+#: pensum/ui/journey/run_page.py:31 pensum/ui/journey/run_page.py:32
 msgid "Menu"
 msgstr ""
 
@@ -1036,7 +1050,7 @@ msgstr ""
 msgid "Keep This Journey"
 msgstr ""
 
-#: pensum/ui/journey/run_page.py:25 pensum/ui/journey/run_page.py:30
+#: pensum/ui/journey/run_page.py:24 pensum/ui/journey/run_page.py:29
 msgid "Journey"
 msgstr ""
 
@@ -1110,7 +1124,7 @@ msgid "Journeys stay in the lists"
 msgstr ""
 
 #: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
-#: pensum/ui/sync_send.py:125 pensum/window.py:212
+#: pensum/ui/sync_send.py:125 pensum/window.py:213
 msgid "Undo"
 msgstr ""
 
@@ -2244,6 +2258,6 @@ msgstr ""
 msgid "Time sheet exported"
 msgstr ""
 
-#: pensum/window.py:110
+#: pensum/window.py:111
 msgid "Can't save the tasks"
 msgstr ""
