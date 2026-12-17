@@ -20,8 +20,11 @@ Planner and one Super Productivity on a v2 or v3 folder.
   The file is replaced only if it is still the version read (WebDAV
   If-Match, else the content compared).
 - When the folder changed since the base, the changes since are in
-  `recentOps`; if one of them names a task Day Planner changed, nothing
-  is sent (a conflict; read and import the folder first).
+  `recentOps`; if one of them changes or removes a task Day Planner
+  changed (`changes.task_ids`: also a deleted project's tasks and the
+  subtasks of a deleted or archived parent), or such a task is no
+  longer in the folder, nothing is sent (a conflict; read and import
+  the folder first).
 No GTK."""
 import copy
 import secrets
@@ -29,7 +32,7 @@ import time
 from dataclasses import dataclass
 
 from pensum.i18n import _
-from pensum.sync import SyncError, envelope, reader, replay
+from pensum.sync import SyncError, changes as folder_changes, envelope, reader, replay
 
 WRITABLE = ("title", "notes", "isDone", "timeEstimate")
 FOLLOWS = ("modified", "doneOn")  # change along with the writable ones
@@ -115,10 +118,6 @@ def build_ops(changes, clock, client_id, schema_version, now_ms):
     return found, clock
 
 
-def _touched(op):
-    return set(op.get("ds") or ()) | ({op["d"]} if op.get("d") else set())
-
-
 def _append(payload, ops, sync_version):
     recent = list(payload.get("recentOps") or []) + [dict(op, sv=sync_version) for op in ops]
     while len(recent) > MAX_RECENT_OPS:  # trim whole batches (#10973)
@@ -128,6 +127,13 @@ def _append(payload, ops, sync_version):
     if recent:
         payload["oldestOpSyncVersion"] = recent[0].get("sv", sync_version)
         payload["oldestBatchComplete"] = True
+
+
+def _folder_tasks(source, password, name, payload):
+    """The folder's current task entities (v3: the snapshot plus ops)."""
+    if name == reader.SYNC_FILE:
+        return (payload.get("state") or {}).get("task", {}).get("entities") or {}
+    return reader.read(source, password).data["task"]["entities"]
 
 
 # --- sending -------------------------------------------------------------
@@ -162,7 +168,9 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
             raise Blocked(_("The sync folder changed more than it keeps track of. "
                             "Read it and import it first."))
         mine = {task_id for task_id, _c in changes}
-        if any(_touched(op) & mine for op in since):
+        base_tasks = base["task"]["entities"]
+        touched = set().union(*(folder_changes.task_ids(op, base_tasks) for op in since))
+        if touched & mine or not mine <= set(_folder_tasks(source, password, name, payload)):
             raise Blocked(_("Super Productivity changed the same tasks. Read the "
                             "folder and import it first."))
     ops, clock = build_ops(changes, payload.get("vectorClock"), client_id,

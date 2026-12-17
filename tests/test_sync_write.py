@@ -130,6 +130,90 @@ def test_a_conflict_with_the_folder_writes_nothing(folder):
     assert sent.sync_version == payload["syncVersion"] + 1
 
 
+def _folder_op(folder, op, gone=()):
+    """Append a desktop op to the folder after the base; drop `gone` from
+    its task state as Super Productivity's reducer would."""
+    payload = envelope.decode(folder.read("sync-data.json"))[0]
+    payload["syncVersion"] += 1
+    payload["recentOps"].append(dict({"id": "x", "c": "B_other", "v": {"B_other": 99},
+                                      "t": 1, "s": 4, "sv": payload["syncVersion"]}, **op))
+    state = payload["state"]["task"]
+    for task_id in gone:
+        state["ids"].remove(task_id)
+        del state["entities"][task_id]
+    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
+
+
+def _with_subtask(folder):
+    """Make the fixture's first two open tasks a parent and its subtask."""
+    payload = envelope.decode(folder.read("sync-data.json"))[0]
+    entities = payload["state"]["task"]["entities"]
+    parent, child = [i for i, t in entities.items() if not t.get("isDone")][:2]
+    entities[parent]["subTaskIds"] = [child]
+    entities[child]["parentId"] = parent
+    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
+    return parent, child
+
+
+def _rename(snapshot, task_id):
+    base = copy.deepcopy(snapshot.data)
+    ds = Dataset(copy.deepcopy(snapshot.data))
+    tasks.update(ds, task_id, title="Renamed in Pensum")
+    return base, ds
+
+
+def test_edit_of_task_in_project_deleted_by_desktop(folder):
+    # #149: a project delete names the project; its tasks are in allTaskIds.
+    snapshot = reader.read(folder)
+    task = next(t for t in snapshot.data["task"]["entities"].values()
+                if not t.get("parentId") and t.get("projectId"))
+    base, ds = _rename(snapshot, task["id"])
+    _folder_op(folder, {"a": "PD", "o": "DEL", "e": "PROJECT", "d": task["projectId"],
+                        "ds": [task["projectId"]],
+                        "p": {"actionPayload": {"projectId": task["projectId"],
+                                                "allTaskIds": [task["id"]]}}},
+               gone=[task["id"]])
+    with pytest.raises(writer.Blocked, match="same tasks"):
+        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+
+
+@pytest.mark.parametrize("carried", [True, False])
+def test_edit_of_subtask_whose_parent_the_desktop_deleted(folder, carried):
+    # #149: deleteTask names the parent only; the subtasks are in its
+    # payload, or (older ops) only in the base.
+    parent, child = _with_subtask(folder)
+    snapshot = reader.read(folder)
+    base, ds = _rename(snapshot, child)
+    task = {"id": parent} | ({"subTaskIds": [child]} if carried else {})
+    _folder_op(folder, {"a": "HD", "o": "DEL", "e": "TASK", "d": parent, "ds": [parent],
+                        "p": {"actionPayload": {"task": task}}})
+    with pytest.raises(writer.Blocked, match="same tasks"):
+        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+
+
+def test_edit_of_subtask_whose_parent_an_older_archive_op_moved(folder):
+    # #149: moveToArchive in older logs names the top-level tasks only.
+    parent, child = _with_subtask(folder)
+    snapshot = reader.read(folder)
+    base, ds = _rename(snapshot, child)
+    _folder_op(folder, {"a": "HX", "o": "UPD", "e": "TASK", "d": parent, "ds": [parent],
+                        "p": {"actionPayload": {"tasks": [{"id": parent}]}}})
+    with pytest.raises(writer.Blocked, match="same tasks"):
+        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+
+
+def test_edit_of_task_the_folder_no_longer_has(folder):
+    # #149 backstop: whatever op removed it, a changed task that is gone
+    # from the folder is not sent.
+    snapshot = reader.read(folder)
+    task_id = next(iter(snapshot.data["task"]["entities"]))
+    base, ds = _rename(snapshot, task_id)
+    _folder_op(folder, {"a": "ZZ", "o": "UPD", "e": "UNKNOWN", "d": "z", "ds": ["z"],
+                        "p": {}}, gone=[task_id])
+    with pytest.raises(writer.Blocked, match="same tasks"):
+        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+
+
 def test_a_file_changed_after_reading_is_not_overwritten(folder):
     text, version = folder.read_versioned("sync-data.json")
     (folder.path / "sync-data.json").write_text(text + " ")
