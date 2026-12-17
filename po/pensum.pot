@@ -581,7 +581,7 @@ msgid "No Archived Projects"
 msgstr ""
 
 #: pensum/ui/archived_page.py:19
-msgid "Archive a project from its list menu."
+msgid "Archive a project from its list menu"
 msgstr ""
 
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
@@ -620,7 +620,7 @@ msgid "Add Link"
 msgstr ""
 
 #: pensum/ui/attachments_group.py:38
-msgid "A command; Day Planner does not run commands."
+msgid "A command; Day Planner does not run commands"
 msgstr ""
 
 #: pensum/ui/attachments_group.py:42 pensum/ui/attachments_group.py:43
@@ -851,7 +851,7 @@ msgid "Your Own Habit"
 msgstr ""
 
 #: pensum/ui/journey/choose_page.py:36
-msgid "A few questions make a journey of your habit."
+msgid "A few questions make a journey of your habit"
 msgstr ""
 
 #: pensum/ui/journey/choose_page.py:38 pensum/ui/journey/own_file.py:40
@@ -902,7 +902,7 @@ msgid "Journey Files"
 msgstr ""
 
 #: pensum/ui/journey/own_file.py:29
-msgid "This file is not a journey."
+msgid "This file is not a journey"
 msgstr ""
 
 #: pensum/ui/journey/own_file.py:33
@@ -983,7 +983,7 @@ msgid "How should it grow?"
 msgstr ""
 
 #: pensum/ui/journey/quick_page.py:48
-msgid "Start with a step that is too small to skip."
+msgid "Start with a step that is too small to skip"
 msgstr ""
 
 #: pensum/ui/journey/quick_page.py:49

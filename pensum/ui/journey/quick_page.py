@@ -45,7 +45,7 @@ class QuickPage(JourneySubpage):
 
     def _grow_group(self):
         grow = self.group(_("How should it grow?"),
-                          _("Start with a step that is too small to skip."))
+                          _("Start with a step that is too small to skip"))
         self.measure = _combo(_("Counted in"), (_("Minutes"), _("Pages"), _("Times"),
                                                 _("It stays the same")))
         self.first = Adw.SpinRow.new_with_range(1, 1000, 1)

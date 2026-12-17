@@ -9,7 +9,7 @@ from pensum.game import content
 from pensum.game.content import t
 from pensum.ui.journey import art
 
-DIM = ["caption", "dimmed", "dim-label"]
+DIM = ["caption", "dimmed"]
 
 
 def version_row(ladder, hue, standing, card=False, skipped=()):
@@ -49,6 +49,6 @@ def build_header(build):
     row.set_margin_start(4)
     box.append(row)
     words = Gtk.Label(label=art.build_words(ladder, version), xalign=0,
-                      wrap=True, css_classes=["dimmed", "dim-label"], margin_start=4)
+                      wrap=True, css_classes=["dimmed"], margin_start=4)
     box.append(words)
     return box

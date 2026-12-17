@@ -149,7 +149,7 @@ def test_attachments_on_the_task_page(window):
     group._on_add(group.entry)
     iterate()
     assert [a["path"] for a in task["attachments"]] == ["ls", "http://example.com"]
-    assert "A command; Day Planner does not run commands." in labels(group)
+    assert "A command; Day Planner does not run commands" in labels(group)
     group._remove(task["attachments"][1]["id"])
     assert len(task["attachments"]) == 1
     valid(window)
