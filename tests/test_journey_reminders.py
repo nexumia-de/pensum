@@ -80,3 +80,28 @@ def test_not_now_puts_the_suggestion_away(app, tmp_path):
     assert suggestion not in labels(window.visible_page())
     assert "reminder:r:water" in window.settings.seen
     window.close()
+
+
+def test_the_station_card_comes_first_and_one_notice_stands_under_it(app, tmp_path):
+    from gi.repository import Gtk
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    page = run_page(window)
+    found = []
+
+    def walk(widget):
+        for css in ("pensum-journey-card", "pensum-journey-banner"):
+            if widget.has_css_class(css):
+                found.append(css)
+        child = widget.get_first_child()
+        while child:
+            walk(child)
+            child = child.get_next_sibling()
+    walk(page)
+    assert isinstance(page, Gtk.Widget)
+    assert found[0] == "pensum-journey-card"
+    assert found.count("pensum-journey-banner") == 1
+    # "Got it" is the one word for putting a notice aside.
+    assert content.t("ui.action.good-to-know") not in labels(page)
+    valid(window)

@@ -1,14 +1,13 @@
 """The journey's own page (QuestArc docs/behaviour.md, screen 4), pushed
 from the Valley (the home, `page.py`): the active journey with its build
-on top, its banners and the current station's card; the stations are a
+on top, the current station's card and at most one notice; the stations are a
 list under "Stations" in the menu. The main action sits in the bottom
 bar; the menu holds the shelf, how it motivates you, pausing and
 ending."""
 from gi.repository import Adw, Gio, Gtk
 
 from pensum.game.content import t
-from pensum.ui.journey.banners import banners
-from pensum.ui.journey.habits import habit_banners
+from pensum.ui.journey.notice import notice
 from pensum.ui.journey import place_piece
 from pensum.ui.journey import read_only as read_only_page
 from pensum.ui.journey.build import build_header
@@ -146,11 +145,9 @@ class RunPage(Adw.NavigationPage):
             self.build.set_valign(Gtk.Align.START)
             self.columns.prepend(Adw.Clamp(child=self.build, maximum_size=560, hexpand=True,
                                            valign=Gtk.Align.START))
-        for banner in banners(self, run, journey, index):
-            box.append(banner)
-        for banner in habit_banners(self):
-            box.append(banner)
         box.append(station_card(run, stage, index, station, model.view["todayStr"]))
+        for banner in notice(self, run, journey, index):
+            box.append(banner)
         state = station["state"]
         if run["paused"]:
             self._set_main(None, None)
