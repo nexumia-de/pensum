@@ -1,5 +1,6 @@
-"""Preferences: style, the day boundary Super Productivity uses, how the
-journeys look and their data, and where the data and its backups are."""
+"""Preferences: style, the day boundary Super Productivity uses,
+reminders, repeating tasks, how the journeys look and their data, and
+where the data and its backups are."""
 from gi.repository import Adw, GLib
 from pensum.i18n import _
 from phosh_toolkit.style import style_row
@@ -34,6 +35,15 @@ class PreferencesDialog(Adw.PreferencesDialog):
         closed.connect("notify::active", self._on_remind_closed)
         remind.add(closed)
         page.add(remind)
+        repeat = Adw.PreferencesGroup(title=_("Repeating Tasks"))
+        self.move_row = move = Adw.SwitchRow(
+            title=_("Move Open Task"),
+            subtitle=_("When the next day comes and the task is still open, it moves "
+                       "to that day instead of being added again"),
+            active=window.settings.repeat_move_open)
+        move.connect("notify::active", self._on_move_open)
+        repeat.add(move)
+        page.add(repeat)
         if window.journeys.available:
             page.add(self._journeys_group())
 
@@ -83,6 +93,10 @@ class PreferencesDialog(Adw.PreferencesDialog):
         self.window.save_settings()
         background.request(autostart=row.get_active())
         self.window.get_application().reminders.check()
+
+    def _on_move_open(self, row, *_):
+        self.window.settings.repeat_move_open = row.get_active()
+        self.window.save_settings()
 
     def _on_strip(self, row, *_):
         self.window.settings.journey_strip = row.get_active()
