@@ -25,7 +25,7 @@ class SectionGroup(Gtk.Box):
                           ellipsize=Pango.EllipsizeMode.END)
         label.add_css_class("heading")
         count = Gtk.Label(label=str(sum(1 for r in rows if r.in_main_list)))
-        count.add_css_class("dim-label")
+        count.add_css_class("dimmed")
         inner = Gtk.Box(spacing=6)
         for widget in (arrow, label, count):
             inner.append(widget)

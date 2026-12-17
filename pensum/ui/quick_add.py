@@ -66,7 +66,7 @@ class QuickAdd(Gtk.Box):
         # the empty field has the focus, so it never takes room otherwise.
         self.hint = Gtk.Label(xalign=0, wrap=True, visible=False, margin_start=6)
         self.hint.add_css_class("caption")
-        self.hint.add_css_class("dim-label")
+        self.hint.add_css_class("dimmed")
         self.append(self.hint)
 
     def refresh(self, title):

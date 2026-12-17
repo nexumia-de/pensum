@@ -35,7 +35,7 @@ class AttachmentsGroup(Adw.PreferencesGroup):
                                 activatable=attachments.can_open(item))
             row.add_prefix(Gtk.Image(icon_name=ICONS.get(item.get("type"), "mail-attachment-symbolic")))
             if item.get("type") == "COMMAND":
-                row.set_subtitle(_("A command; Day Planner does not run commands."))
+                row.set_subtitle(_("A command; Day Planner does not run commands"))
             if attachments.can_open(item):
                 row.connect("activated", lambda _r, i=item: self._open(i))
             remove = Gtk.Button(icon_name="list-remove-symbolic", valign=Gtk.Align.CENTER,
