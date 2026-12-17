@@ -1,9 +1,10 @@
 """Sending Day Planner's task edits to the sync folder from the sync page
 (#30, pensum.sync.writer): **Send Changes** works in a thread and then
 takes the folder's data as Day Planner's, so both show the same; the
-base for the next send is kept (pensum.sync.base). With Git Sync a send
-that did not reach the desktop is sent again (pensum.sync.github). Logs
-counts only."""
+base for the next send is kept (pensum.sync.base). An edit of a task
+Super Productivity changed too is not sent; a toast says so and its
+Undo puts the edit back (#153). With Git Sync a send that did not reach
+the desktop is sent again (pensum.sync.github). Logs counts only."""
 import copy
 import logging
 import threading
@@ -85,7 +86,7 @@ def _done(page, key, result):
     if isinstance(result, SyncError):
         page._show_error(str(result))
         return GLib.SOURCE_REMOVE
-    if result.count:
+    if result.count or result.dropped:
         window.ds.data.clear()
         window.ds.data.update(Dataset(result.data).data)
         window.changed()
@@ -93,8 +94,32 @@ def _done(page, key, result):
         page.settings.sync_seen_source, page.settings.sync_seen_version = key, result.sync_version
         window.save_settings()
         keep_base(window, key, result.sync_version)
-    window.toast(_("No changes to send") if not result.count else
-                 _("1 change sent") if result.count == 1 else
-                 _("{count} changes sent").format(count=result.count))
-    log.info("sent %d changes, syncVersion %d", result.count, result.sync_version)
+    if result.dropped:
+        _toast_dropped(window, result)
+    else:
+        window.toast(_("No changes to send") if not result.count else
+                     _("1 change sent") if result.count == 1 else
+                     _("{count} changes sent").format(count=result.count))
+    log.info("sent %d changes, dropped %d, syncVersion %d", result.count,
+             len(result.dropped), result.sync_version)
     return GLib.SOURCE_REMOVE
+
+
+def _toast_dropped(window, result):
+    """#153: edits of tasks Super Productivity changed too were not sent;
+    Undo puts them back as new edits (writer.restore) for the next send."""
+    message = _("{sent} sent, {dropped} not sent: changed in Super Productivity "
+                "too").format(sent=result.count, dropped=len(result.dropped)) \
+        if result.count else _("Not sent: changed in Super Productivity too")
+    if not any(task_id in window.ds.tasks for task_id, _c in result.dropped):
+        window.toast(message)
+        return
+
+    def undo():
+        restored = writer.restore(window.ds.data, result.dropped)
+        window.ds.data.clear()
+        window.ds.data.update(restored)
+        window.changed()
+        window.flush()
+
+    window.toast(message, (_("Undo"), undo))

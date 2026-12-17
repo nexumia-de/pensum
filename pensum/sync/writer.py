@@ -20,13 +20,15 @@ Planner and one Super Productivity on a v2 or v3 folder.
   The file is replaced only if it is still the version read (WebDAV
   If-Match, else the content compared).
 - When the folder changed since the base, the changes since are in
-  `recentOps`; if one of them names a task Day Planner changed, nothing
-  is sent (a conflict; read and import the folder first).
+  `recentOps`; Day Planner's edit of a task one of them names is a
+  conflict: that edit is dropped (the folder's task wins, #153) and the
+  other edits are sent. `Sent.dropped` names the dropped edits;
+  `restore` puts them back as new edits (the sync page's Undo).
 No GTK."""
 import copy
 import secrets
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pensum.i18n import _
 from pensum.sync import SyncError, envelope, reader, replay
@@ -48,6 +50,7 @@ class Sent:
     count: int
     sync_version: int
     data: dict  # the folder's dataset after the send, as Day Planner reads it
+    dropped: list = field(default_factory=list)  # [(task id, {field: value})] not sent
 
 
 def new_client_id():
@@ -138,6 +141,7 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
     SyncError when the folder can't be read or written."""
     now_ms = int(time.time() * 1000) if now_ms is None else now_ms
     changes, blocked = local_changes(base, local)
+    dropped = []
     if blocked:
         raise Blocked(_("Day Planner can send only changed titles, notes, done "
                         "states and estimates so far. Not sendable: {reasons}. "
@@ -161,10 +165,11 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         if (payload.get("oldestOpSyncVersion") or 1) > base_version + 1:
             raise Blocked(_("The sync folder changed more than it keeps track of. "
                             "Read it and import it first."))
-        mine = {task_id for task_id, _c in changes}
-        if any(_touched(op) & mine for op in since):
-            raise Blocked(_("Super Productivity changed the same tasks. Read the "
-                            "folder and import it first."))
+        conflicts = set().union(*(_touched(op) for op in since))
+        dropped = [c for c in changes if c[0] in conflicts]
+        changes = [c for c in changes if c[0] not in conflicts]
+        if not changes:  # nothing left to write: take the folder as it is
+            return Sent(0, current, reader.read(source, password).data, dropped)
     ops, clock = build_ops(changes, payload.get("vectorClock"), client_id,
                            payload.get("schemaVersion") or 1, now_ms)
     new = copy.deepcopy(payload)
@@ -176,4 +181,15 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         new["state"] = replay.apply(payload["state"], ops, now_ms)
     source.write(name, envelope.encode(new, model, compressed, encrypted, password), version)
     data = reader.read(source, password).data
-    return Sent(len(ops), new_version, data)
+    return Sent(len(ops), new_version, data, dropped)
+
+
+def restore(data, dropped, now_ms=None):
+    """`data` with the dropped edits applied again, as Super Productivity
+    applies an `updateTask`, to the tasks it still has (a task the folder
+    deleted stays deleted). The base being the folder, they are new
+    edits, sent with the next send."""
+    tasks = data["task"]["entities"]
+    ops, _clock = build_ops([c for c in dropped if c[0] in tasks], {}, "restore", 1,
+                            now_ms or int(time.time() * 1000))
+    return replay.apply(data, ops, now_ms) if ops else data

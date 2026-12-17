@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 * **Update** (#140, quest-arc#199): the journey page shows the station card first and at most one notice under it, by QuestArc's order (paused, long break, hard week, weekly look back, nugget, reminder, habits); the hard week is put aside with **Got It**. New `ui/journey/notice.py`; the home does the same for the notice under its card. [Journeys](journeys.md).
+* **Fix** (#153): Send Changes no longer stops when Super Productivity changed or deleted a task Day Planner edited. That edit is dropped (the folder's task wins), the other edits are sent, and a toast says "1 sent, 1 not sent: changed in Super Productivity too" with **Undo**, which applies the dropped edit again (`writer.restore`) for the next send while the task still exists. Before, the send was blocked with "import first", and the import replaced every other unsent edit too. `writer.Sent.dropped`, `sync_send._toast_dropped`; German texts added. Tests: `tests/test_sync_write.py` (conflicting edit, desktop delete, only conflicting edits, the sync page with Undo) ([sync](super-productivity-sync.md), [decision](decisions/sync-writing.md), [Git Sync](git-sync.md)).
 
 ## 2026-12-08
 * **Fix** (review of #123): the worklog showed ISO dates ("2026-12-07 – 2026-12-13", rows "2026-12-08"); it now uses `day_text` too ("7 Dec – 13 Dec", "Tue, 8 Dec") and its line is "Today: 1h · Days: 1" instead of "1h on 1 days". The timer bar's "hidden on that task's own page" sentence in [design](design.md) is back under the timer bar. Test: `tests/test_m3_ui.py::test_worklog_and_summary`.
