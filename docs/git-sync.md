@@ -86,8 +86,8 @@ alone. Day Planner then:
   Productivity. Send Changes sends them again.";
 - on Send Changes takes the data at the merge base as its base
   (`sync_send._stale_base`), so the undelivered edits and the new ones go
-  out together on top of `main`, with the usual checks (Super
-  Productivity's ops since the base must not touch the same tasks).
+  out together on top of `main`, with the usual checks (an edit of a task
+  Super Productivity's ops since the base touch is dropped, with Undo).
 
 # Tests
 

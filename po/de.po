@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:35+0100\n"
+"POT-Creation-Date: 2026-12-17 19:41+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -486,7 +486,7 @@ msgstr ""
 "Der Ordner wurde von Super Productivity 16 oder älter geschrieben. "
 "Synchronisiere ihn zuerst mit einem aktuellen Super Productivity."
 
-#: pensum/sync/reader.py:57 pensum/sync/writer.py:153
+#: pensum/sync/reader.py:57 pensum/sync/writer.py:157
 msgid "No Super Productivity sync files in this folder."
 msgstr "In diesem Ordner liegen keine Sync-Dateien von Super Productivity."
 
@@ -544,21 +544,21 @@ msgstr "Der Server hat mit {code} geantwortet."
 msgid "Can't reach the server."
 msgstr "Der Server ist nicht erreichbar."
 
-#: pensum/sync/writer.py:80
+#: pensum/sync/writer.py:83
 #, python-brace-format
 msgid "changes in {part}"
 msgstr "Änderungen in {part}"
 
-#: pensum/sync/writer.py:83
+#: pensum/sync/writer.py:86
 msgid "tasks added or deleted"
 msgstr "hinzugefügte oder gelöschte Aufgaben"
 
-#: pensum/sync/writer.py:90
+#: pensum/sync/writer.py:93
 #, python-brace-format
 msgid "a task's {fields}"
 msgstr "{fields} einer Aufgabe"
 
-#: pensum/sync/writer.py:142
+#: pensum/sync/writer.py:146
 #, python-brace-format
 msgid ""
 "Day Planner can send only changed titles, notes, done states and estimates "
@@ -568,25 +568,17 @@ msgstr ""
 "Schätzungen senden. Nicht sendbar: {reasons}. Exportiere eine Sicherung, um "
 "sie zu behalten."
 
-#: pensum/sync/writer.py:157
+#: pensum/sync/writer.py:161
 msgid "The folder was moved to split sync files; read it again."
 msgstr "Der Ordner nutzt jetzt geteilte Sync-Dateien; lies ihn noch einmal."
 
-#: pensum/sync/writer.py:162
+#: pensum/sync/writer.py:166
 msgid ""
 "The sync folder changed more than it keeps track of. Read it and import it "
 "first."
 msgstr ""
 "Der Sync-Ordner hat sich stärker geändert, als er festhält. Lies und "
 "importiere ihn zuerst."
-
-#: pensum/sync/writer.py:166
-msgid ""
-"Super Productivity changed the same tasks. Read the folder and import it "
-"first."
-msgstr ""
-"Super Productivity hat dieselben Aufgaben geändert. Lies und importiere den "
-"Ordner zuerst."
 
 #: pensum/ui/archived_page.py:12 pensum/ui/sidebar.py:22
 msgid "Archived Projects"
@@ -1184,7 +1176,7 @@ msgid "Journeys stay in the lists"
 msgstr "Reisen bleiben in den Listen"
 
 #: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
-#: pensum/window.py:212
+#: pensum/ui/sync_send.py:125 pensum/window.py:212
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1902,8 +1894,8 @@ msgid ""
 "Opens GitHub's form filled in; under Repository access choose Only select "
 "repositories and the sync repository"
 msgstr ""
-"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository access“ "
-"„Only select repositories“ und das Sync-Repository"
+"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository "
+"access“ „Only select repositories“ und das Sync-Repository"
 
 #
 #: pensum/ui/sync_github_setup.py:37 pensum/ui/sync_github_setup.py:38
@@ -1937,22 +1929,31 @@ msgstr ""
 "Dieses Repository ist öffentlich: alle können deine Aufgaben lesen. Nimm ein "
 "privates."
 
-#: pensum/ui/sync_send.py:38
+#: pensum/ui/sync_send.py:39
 msgid "Read the folder and import it once before sending changes."
 msgstr "Lies und importiere den Ordner einmal, bevor du Änderungen sendest."
 
-#: pensum/ui/sync_send.py:96
+#: pensum/ui/sync_send.py:100
 msgid "No changes to send"
 msgstr "Keine Änderungen zu senden"
 
-#: pensum/ui/sync_send.py:97
+#: pensum/ui/sync_send.py:101
 msgid "1 change sent"
 msgstr "1 Änderung gesendet"
 
-#: pensum/ui/sync_send.py:98
+#: pensum/ui/sync_send.py:102
 #, python-brace-format
 msgid "{count} changes sent"
 msgstr "{count} Änderungen gesendet"
+
+#: pensum/ui/sync_send.py:111
+#, python-brace-format
+msgid "{sent} sent, {dropped} not sent: changed in Super Productivity too"
+msgstr "{sent} gesendet, {dropped} nicht gesendet: auch in Super Productivity geändert"
+
+#: pensum/ui/sync_send.py:113
+msgid "Not sent: changed in Super Productivity too"
+msgstr "Nicht gesendet: auch in Super Productivity geändert"
 
 #
 #: pensum/ui/sync_source.py:21
@@ -2369,3 +2370,10 @@ msgstr "Stundenzettel exportiert"
 #: pensum/window.py:110
 msgid "Can't save the tasks"
 msgstr "Die Aufgaben können nicht gespeichert werden"
+
+#~ msgid ""
+#~ "Super Productivity changed the same tasks. Read the folder and import it "
+#~ "first."
+#~ msgstr ""
+#~ "Super Productivity hat dieselben Aufgaben geändert. Lies und importiere "
+#~ "den Ordner zuerst."

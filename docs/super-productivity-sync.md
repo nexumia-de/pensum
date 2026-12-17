@@ -276,9 +276,18 @@ reload).
 - **Safety**: written only if the file is still the version read
   (WebDAV `PUT` with `If-Match` on its ETag; without an ETag, and in a
   local folder, the content is compared first). When the folder moved
-  on since the base, its ops since are in `recentOps`; if one names a
-  task Day Planner changed, or `recentOps` no longer reaches the base,
-  nothing is written ("import first").
+  on since the base, its ops since are in `recentOps`; if
+  `recentOps` no longer reaches the base, nothing is written ("import
+  first").
+- **Conflicts** (#153): Day Planner's edit of a task one of those ops
+  names (edited or deleted in Super Productivity) is dropped, the
+  folder's task wins; the other edits are sent. The toast says how many
+  were sent and not sent; while a dropped task still exists, its
+  **Undo** applies the edit again with the `updateTask` rules
+  (`writer.restore`), as a new edit for the next send. With only
+  conflicting edits nothing is written, but Day Planner still takes the
+  folder's data, so the next send starts from it. Before, the send was
+  blocked and the import it asked for lost every other unsent edit.
 - Afterwards Day Planner reads the folder and takes its data, so both
   show the same; that data is the new base.
 
