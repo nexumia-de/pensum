@@ -276,9 +276,18 @@ reload).
 - **Safety**: written only if the file is still the version read
   (WebDAV `PUT` with `If-Match` on its ETag; without an ETag, and in a
   local folder, the content is compared first). When the folder moved
-  on since the base, its ops since are in `recentOps`; if one names a
-  task Day Planner changed, or `recentOps` no longer reaches the base,
-  nothing is written ("import first").
+  on since the base, its ops since are in `recentOps`; if one changes
+  or removes a task Day Planner changed, if such a task is no longer in
+  the folder (v2 `state`, v3 snapshot plus ops), or if `recentOps` no
+  longer reaches the base, nothing is written ("import first").
+  Which tasks an op touches is one rule, `changes.task_ids`, shared
+  with the sync page's change count (#149): its `d`/`ds`, and for
+  removals also what they do not name, the tasks of a deleted project
+  (`allTaskIds` of `deleteProject`, else the base's tasks of that
+  project), the subtasks of a deleted task (`task.subTaskIds` of
+  `deleteTask`) and of the tasks of a `moveToArchive` (older logs name
+  only the top-level ones), plus the base's `subTaskIds` of every
+  removed task for ops that carry ids only.
 - Afterwards Day Planner reads the folder and takes its data, so both
   show the same; that data is the new base.
 
