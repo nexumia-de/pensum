@@ -52,46 +52,55 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/task-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/task-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/task-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/task-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/lists-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/lists-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/lists-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/lists-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/project-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/project-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/project-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/project-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/journey-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/journey-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.0/journey-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/journey-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.8.1" date="2026-12-21">
+      <description>
+        <ul>
+          <li>You can see your journey's station first, with one hint at a time under it.</li>
+          <li>The Sync Folder buttons match the other bottom bars, and short texts no longer end with a period, as in other GNOME apps.</li>
+          <li>Send Changes no longer reports an edit as sent when Super Productivity deleted or archived that task, its parent or its project in the meantime; it asks to import the folder first.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-17">
       <description>
         <ul>
