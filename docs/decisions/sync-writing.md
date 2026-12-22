@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: Writing to Super Productivity's sync folder
-description: How Day Planner starts to write sync data (#30) - one Day Planner and one Super Productivity, only the ops Super Productivity itself writes for the edits Day Planner sends, each kind enabled only with an end-to-end test against a real Super Productivity, and nothing written when a change can't be expressed or conflicts.
+description: How Day Planner starts to write sync data (#30) - one Day Planner and one Super Productivity, only the ops Super Productivity itself writes for the edits Day Planner sends, each kind enabled only with an end-to-end test against a real Super Productivity, nothing written when a change can't be expressed, and an edit that conflicts dropped with Undo while the others are sent.
 tags: [decision, sync, super-productivity]
 generated: { by: claude-code/2.1.330, at: 2026-11-22 }
 ---
@@ -41,8 +41,12 @@ Productivity, or many clients.
    own round in `tests/real_app/run_sync.sh` before they are enabled.
 4. **Never overwrite what was not read.** The file is replaced only if
    it is still the version read (WebDAV If-Match, else the content
-   compared); when the folder changed the same tasks since Day Planner's
-   base, nothing is written and the user imports first.
+   compared). When the folder changed or removed a task since Day
+   Planner's base that Day Planner changed too, Super Productivity's
+   version wins: that
+   edit is dropped and the other edits are sent, with a toast whose Undo
+   puts the edit back for the next send (#153; before, nothing was
+   written and the import that followed lost every unsent edit).
 5. **Sending is an explicit action** (Send Changes on the sync page),
    not a background sync, until the first kinds have been used by the
    owner ([owner checks](../owner-checks.md)).

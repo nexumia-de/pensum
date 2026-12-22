@@ -111,37 +111,91 @@ def test_blocked_changes_write_nothing(folder):
     assert folder.read("sync-data.json") == text
 
 
-def test_a_conflict_with_the_folder_writes_nothing(folder):
+def _folder_op(folder, op, gone=None):
+    """The desktop's op, written to the folder after Day Planner's base.
+    The folder's tasks follow by replay, or, for `gone` given, by dropping
+    those tasks as Super Productivity's reducer would."""
+    payload = envelope.decode(folder.read("sync-data.json"))[0]
+    payload["syncVersion"] += 1
+    op = {"id": "x", "o": "UPD", "e": "TASK", "c": "B_other", "v": {"B_other": 99},
+          "t": 1, "s": 4, "sv": payload["syncVersion"], **op}
+    if gone is None:
+        payload["state"] = replay.apply(payload["state"], [op], NOW)
+    else:
+        state = payload["state"]["task"]
+        for task_id in gone:
+            state["ids"].remove(task_id)
+            del state["entities"][task_id]
+    payload["recentOps"].append(op)
+    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
+    return payload
+
+
+def test_a_conflicting_edit_is_dropped_and_the_others_are_sent(folder):
     snapshot = reader.read(folder)
-    base, ds, first, _second = edited(snapshot)
+    base, ds, first, second = edited(snapshot)
     # The folder moved on since the base and changed the same task.
-    payload = envelope.decode(folder.read("sync-data.json"))[0]
-    payload["syncVersion"] += 1
-    payload["recentOps"].append({"id": "x", "a": "HU", "o": "UPD", "e": "TASK", "d": first,
-                                 "ds": [first], "p": {}, "c": "B_other", "v": {"B_other": 99},
-                                 "t": 1, "s": 4, "sv": payload["syncVersion"]})
-    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
-    with pytest.raises(writer.Blocked, match="same tasks"):
-        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
-    # Another task changed in the folder: Pensum's edits still go.
-    payload["recentOps"][-1]["d"] = payload["recentOps"][-1]["ds"][0] = "someone-else"
-    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
+    payload = _folder_op(folder, {"a": "HU", "d": first, "ds": [first], "p": {
+        "actionPayload": {"task": {"id": first, "changes": {"title": "Desktop"}}},
+        "entityChanges": []}})
+    sent = writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT, NOW)
+    assert sent.count == 1 and sent.sync_version == payload["syncVersion"] + 1
+    assert [task_id for task_id, _c in sent.dropped] == [first]
+    entities = reader.read(folder).data["task"]["entities"]
+    assert entities[first]["title"] == "Desktop" and entities[second]["isDone"]
+    assert sent.data["task"]["entities"][first]["title"] == "Desktop"
+    # Undo puts the dropped edit back as a new local edit: sendable now.
+    undone = writer.restore(sent.data, sent.dropped, NOW)
+    assert undone["task"]["entities"][first]["title"] == "Renamed in Pensum"
+    assert undone["task"]["entities"][first]["timeEstimate"] == 3_600_000
+    assert validate.problems(undone) == []
+    again = writer.send(folder, None, undone, sent.data, sent.sync_version, CLIENT, NOW)
+    assert again.count == 1 and not again.dropped
+    assert reader.read(folder).data["task"]["entities"][first]["title"] == "Renamed in Pensum"
+
+
+def test_an_edit_of_a_task_deleted_on_the_desktop_does_not_block_the_others(folder):
+    """#153: the desktop deleted a task the phone edited; the phone's
+    other edits are still sent, the conflicting one is dropped."""
+    snapshot = reader.read(folder)
+    base, ds, first, second = edited(snapshot)
+    task = copy.deepcopy(base["task"]["entities"][first])
+    _folder_op(folder, {"a": "HD", "o": "DEL", "d": first, "ds": [first], "p": {
+        "actionPayload": {"task": task}, "entityChanges": []}})
+    sent = writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT, NOW)
+    assert sent.count == 1 and [task_id for task_id, _c in sent.dropped] == [first]
+    entities = reader.read(folder).data["task"]["entities"]
+    assert first not in entities and entities[second]["isDone"]
+    assert validate.problems(sent.data) == []
+    # Nothing to put back: the task is gone.
+    assert writer.restore(sent.data, sent.dropped, NOW) == sent.data
+
+
+def test_only_conflicting_edits_write_nothing_but_give_the_folder(folder):
+    snapshot = reader.read(folder)
+    base, ds, first, second = edited(snapshot)
+    tasks.set_done(ds, second, False)  # only `first` is edited now
+    _folder_op(folder, {"a": "HU", "d": first, "ds": [first], "p": {
+        "actionPayload": {"task": {"id": first, "changes": {"title": "Desktop"}}},
+        "entityChanges": []}})
+    text = folder.read("sync-data.json")
+    sent = writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT, NOW)
+    assert folder.read("sync-data.json") == text
+    assert sent.count == 0 and [task_id for task_id, _c in sent.dropped] == [first]
+    assert sent.sync_version == snapshot.sync_version + 1
+    assert sent.data["task"]["entities"][first]["title"] == "Desktop"
+
+
+def test_another_task_changed_in_the_folder_does_not_stop_a_send(folder):
+    snapshot = reader.read(folder)
+    base, ds, _first, _second = edited(snapshot)
+    payload = _folder_op(folder, {"a": "HU", "d": "someone-else", "ds": ["someone-else"],
+                                  "p": {"actionPayload": {"task": {
+                                      "id": "someone-else", "changes": {}}},
+                                      "entityChanges": []}}, gone=())
     sent = writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
-    assert sent.sync_version == payload["syncVersion"] + 1
-
-
-def _folder_op(folder, op, gone=()):
-    """Append a desktop op to the folder after the base; drop `gone` from
-    its task state as Super Productivity's reducer would."""
-    payload = envelope.decode(folder.read("sync-data.json"))[0]
-    payload["syncVersion"] += 1
-    payload["recentOps"].append(dict({"id": "x", "c": "B_other", "v": {"B_other": 99},
-                                      "t": 1, "s": 4, "sv": payload["syncVersion"]}, **op))
-    state = payload["state"]["task"]
-    for task_id in gone:
-        state["ids"].remove(task_id)
-        del state["entities"][task_id]
-    (folder.path / "sync-data.json").write_text(envelope.encode(payload, "2"))
+    assert sent.sync_version == payload["syncVersion"] + 1 and sent.count == 2
+    assert not sent.dropped
 
 
 def _with_subtask(folder):
@@ -162,6 +216,15 @@ def _rename(snapshot, task_id):
     return base, ds
 
 
+def _dropped(folder, ds, base, snapshot):
+    """Send Day Planner's single edit; the ids of the edits not sent (#153).
+    With nothing else to send, the folder stays as it is."""
+    text = folder.read("sync-data.json")
+    sent = writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+    assert sent.count == 0 and folder.read("sync-data.json") == text
+    return [task_id for task_id, _c in sent.dropped]
+
+
 def test_edit_of_task_in_project_deleted_by_desktop(folder):
     # #149: a project delete names the project; its tasks are in allTaskIds.
     snapshot = reader.read(folder)
@@ -173,8 +236,7 @@ def test_edit_of_task_in_project_deleted_by_desktop(folder):
                         "p": {"actionPayload": {"projectId": task["projectId"],
                                                 "allTaskIds": [task["id"]]}}},
                gone=[task["id"]])
-    with pytest.raises(writer.Blocked, match="same tasks"):
-        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+    assert _dropped(folder, ds, base, snapshot) == [task["id"]]
 
 
 @pytest.mark.parametrize("carried", [True, False])
@@ -186,9 +248,8 @@ def test_edit_of_subtask_whose_parent_the_desktop_deleted(folder, carried):
     base, ds = _rename(snapshot, child)
     task = {"id": parent} | ({"subTaskIds": [child]} if carried else {})
     _folder_op(folder, {"a": "HD", "o": "DEL", "e": "TASK", "d": parent, "ds": [parent],
-                        "p": {"actionPayload": {"task": task}}})
-    with pytest.raises(writer.Blocked, match="same tasks"):
-        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+                        "p": {"actionPayload": {"task": task}}}, gone=())
+    assert _dropped(folder, ds, base, snapshot) == [child]
 
 
 def test_edit_of_subtask_whose_parent_an_older_archive_op_moved(folder):
@@ -197,21 +258,19 @@ def test_edit_of_subtask_whose_parent_an_older_archive_op_moved(folder):
     snapshot = reader.read(folder)
     base, ds = _rename(snapshot, child)
     _folder_op(folder, {"a": "HX", "o": "UPD", "e": "TASK", "d": parent, "ds": [parent],
-                        "p": {"actionPayload": {"tasks": [{"id": parent}]}}})
-    with pytest.raises(writer.Blocked, match="same tasks"):
-        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+                        "p": {"actionPayload": {"tasks": [{"id": parent}]}}}, gone=())
+    assert _dropped(folder, ds, base, snapshot) == [child]
 
 
 def test_edit_of_task_the_folder_no_longer_has(folder):
-    # #149 backstop: whatever op removed it, a changed task that is gone
-    # from the folder is not sent.
+    # #149 backstop: whatever op removed it, an edit of a task that is gone
+    # from the folder is dropped (#153).
     snapshot = reader.read(folder)
     task_id = next(iter(snapshot.data["task"]["entities"]))
     base, ds = _rename(snapshot, task_id)
     _folder_op(folder, {"a": "ZZ", "o": "UPD", "e": "UNKNOWN", "d": "z", "ds": ["z"],
                         "p": {}}, gone=[task_id])
-    with pytest.raises(writer.Blocked, match="same tasks"):
-        writer.send(folder, None, ds.data, base, snapshot.sync_version, CLIENT)
+    assert _dropped(folder, ds, base, snapshot) == [task_id]
 
 
 def test_a_file_changed_after_reading_is_not_overwritten(folder):
@@ -318,6 +377,63 @@ def test_sync_page_sends_changes(app, tmp_path):
     assert read.sync_version == version + 1
     assert read.data["task"]["entities"][task["id"]]["title"] == "Sent from the page"
     assert base.load(window.files, page.source_key)[0] == version + 1
+    assert validate.problems(window.ds.data) == []
+    window.close()
+    iterate()
+
+
+def test_sync_page_sends_the_other_edits_when_one_conflicts(app, tmp_path):
+    """#153: the desktop deleted one task and the phone edited it and
+    another: the other edit is sent, the toast says one was not, and the
+    send leaves nothing that blocks the next one."""
+    import os
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        pytest.skip("needs a display")
+    from journey_support import fresh, iterate, window_with
+    from pensum.sync import base
+    folder = tmp_path / "sync"
+    shutil.copytree(FIXTURES / "sync", folder)
+    window = window_with(app, tmp_path, fresh())
+    window.settings.sync_kind = "local"
+    window.settings.sync_local_path = str(folder)
+    window.show_sync()
+    iterate()
+    page = window.nav.get_visible_page()
+    page.read(wait=True)
+    page.import_now()
+    version = page.settings.sync_seen_version
+    gone, kept = [t["id"] for t in window.ds.tasks.values()
+                  if not t.get("isDone") and not t.get("parentId")][:2]
+    deleted = copy.deepcopy(window.ds.tasks[gone])
+    tasks.update(window.ds, gone, title="Edited on the phone")
+    tasks.update(window.ds, kept, title="Sent from the page")
+    _folder_op(LocalFolder(folder), {"a": "HD", "o": "DEL", "d": gone, "ds": [gone], "p": {
+        "actionPayload": {"task": deleted}, "entityChanges": []}})
+    toasts = []
+    window.toast = lambda message, button=None: toasts.append((message, button))
+    page.send(wait=True)
+    iterate()
+    assert not page.banner.get_revealed()
+    read = reader.read(LocalFolder(folder))
+    assert read.sync_version == version + 2
+    assert read.data["task"]["entities"][kept]["title"] == "Sent from the page"
+    assert gone not in window.ds.tasks and gone not in read.data["task"]["entities"]
+    assert toasts == [("1 conflict not sent", None)]
+    assert base.load(window.files, page.source_key)[0] == version + 2
+    assert validate.problems(window.ds.data) == []
+    # A task changed on both sides: Undo puts the phone's edit back.
+    tasks.update(window.ds, kept, title="Phone again")
+    _folder_op(LocalFolder(folder), {"a": "HU", "d": kept, "ds": [kept], "p": {
+        "actionPayload": {"task": {"id": kept, "changes": {"title": "Desktop"}}},
+        "entityChanges": []}})
+    toasts.clear()
+    page.send(wait=True)
+    iterate()
+    (message, (label, undo)), = toasts
+    assert message == "1 conflict not sent" and label == "Undo"
+    assert window.ds.tasks[kept]["title"] == "Desktop"
+    undo()
+    assert window.ds.tasks[kept]["title"] == "Phone again"
     assert validate.problems(window.ds.data) == []
     window.close()
     iterate()
