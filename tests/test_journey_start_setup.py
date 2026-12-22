@@ -85,11 +85,8 @@ def test_tomorrow_is_offered_between_today_and_next_monday(app, tmp_path, monkey
     """QuestArc's `ui.start.tomorrow` row, left out when tomorrow is next
     Monday or the 1st (docs/decisions/start-tomorrow.md there)."""
     from pensum.game import sentences
-    from pensum.ui.journey import start_page as page
     window = window_with(app, tmp_path, fresh())
     monkeypatch.setattr(window.ds, "today", lambda: today)
-    monkeypatch.setattr(page, "t", lambda key, **p: content.t(key, **p)
-                        if key != "ui.start.tomorrow" else "Tomorrow, " + p.get("date", "{date}"))
     start = start_page(window)
     rows = when_options(start)
     titles = [title for title, _ in rows]
@@ -105,11 +102,12 @@ def test_tomorrow_is_offered_between_today_and_next_monday(app, tmp_path, monkey
     assert start.day == today
 
 
-def test_without_the_text_in_the_pinned_questarc_there_is_no_tomorrow_row(app, tmp_path):
-    """The pinned release may not have `ui.start.tomorrow` yet: no row
-    then, never the bare key."""
-    if content.t("ui.start.tomorrow") != "ui.start.tomorrow":
-        pytest.skip("this QuestArc has the text")
+def test_without_questarcs_text_there_is_no_tomorrow_row(app, tmp_path, monkeypatch):
+    """An engine before 4.6.0 has no `ui.start.tomorrow`: no row then,
+    never the bare key."""
+    from pensum.ui.journey import start_page as page
+    monkeypatch.setattr(page, "t", lambda key, **p: key if key == "ui.start.tomorrow"
+                        else content.t(key, **p))
     window = window_with(app, tmp_path, fresh())
     titles = [title for title, _ in when_options(start_page(window))]
     assert not any("tomorrow" in title.lower() for title in titles) and len(titles) <= 4

@@ -23,8 +23,8 @@ def journeys(found):
 @lru_cache(maxsize=1)
 def available():
     """Whether the installed engine has the quick form and keeps journey
-    files. QuestArc 4.3.1, the release pinned now, answers "unknown
-    request"; the form and import stay hidden until a release has them."""
+    files. One before 4.4.0 answers "unknown request"; the form and import
+    are hidden then."""
     from pensum.game import engine
     try:
         answer = engine.run({"quickSteps": {"first": 1, "last": 2}})

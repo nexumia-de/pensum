@@ -245,7 +245,7 @@ def test_change_this_moment_writes_place_records_and_stays_valid(app, tmp_path, 
 
     # the suggestion withdraws all three
     rows = {w.get_title(): w for w in _widgets(change) if hasattr(w, "get_title")}
-    rows["Use the suggestion"].emit("activated")
+    rows[content.t("ui.place.suggestion")].emit("activated")
     iterate()
     assert "place:evening" not in records.load(window.ds)
     evening = next(p for p in window.journeys.view["valley"] if p["anchorId"] == "evening")
@@ -366,7 +366,7 @@ def test_the_kind_is_chosen_per_place_and_kept_when_changed(app, tmp_path, monke
     iterate()
     from gi.repository import Adw
     suggestions = [w for w in _widgets(change) if getattr(w, "get_title", lambda: "")()
-                   == "Use the suggestion"]
+                   == content.t("ui.place.suggestion")]
     assert len(suggestions) == 2  # one for the kind, one for position, side and hue
     kind_row = next(w for w in suggestions
                     if w.get_ancestor(Adw.PreferencesGroup).get_title() == "What grows")

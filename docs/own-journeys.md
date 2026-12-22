@@ -7,8 +7,8 @@ resource: ../pensum/game/own.py
 generated: { by: claude-code/2.1.326, at: 2026-11-20 }
 sources:
   - id: questarc
-    title: QuestArc main at commit 653641e (2026-11-21; no release carries the quick form yet), docs/story-format.md (the quick journey), docs/data-model.md (journey records), docs/behaviour.md (screen 2a)
-    url: https://github.com/nexumia-de/quest-arc/tree/653641e/docs
+    title: QuestArc 4.6.0 (the engine has the quick form since 4.4.0), docs/story-format.md (the quick journey), docs/data-model.md (journey records), docs/behaviour.md (screen 2a)
+    url: https://github.com/nexumia-de/quest-arc/tree/v4.6.0/docs
 ---
 
 # Own journeys
@@ -64,19 +64,15 @@ only while no run uses the journey, so what was walked stays readable.
 
 ## Open
 
-- **No QuestArc release has the quick form yet.** The latest release,
-  4.3.1, which the manifest pins, answers "unknown request" to
-  `quickSteps`, `quick` and `keepJourney`; `own.available()` asks the
-  engine once, and until it answers the Choose page offers neither
-  **Your Own Habit** nor **Import a Journey File** (own journeys already
-  in the dataset are still listed). The tests of the form skip with
-  that reason; pinning the release that carries quest-arc#89 and #40
-  makes them run ([owner checks](owner-checks.md)).
-
-- QuestArc's plugin does not yet read `journey:<id>` records into its
-  list of journeys and texts (QuestArc #40), so a run of an own journey
-  that reaches Super Productivity by a backup is not shown there.
+- With an engine older than 4.4.0, which answers "unknown request" to
+  `quickSteps`, the Choose page offers neither **Your Own Habit** nor
+  **Import a Journey File** (`own.available()` asks the engine once);
+  own journeys already in the dataset are still listed. The manifest
+  pins 4.6.0, so this is only for a development setup.
+- QuestArc's plugin reads `journey:<id>` records since 4.5.0
+  (QuestArc #40). A run of an own journey that reaches it by a backup
+  has not been tried ([owner checks](owner-checks.md)).
 - No editor: a kept journey is changed by exporting, editing and
   importing it under a new id (QuestArc #89, step 2).
 
-[^questarc]: QuestArc main at commit 653641e: `packages/engine/src/quick.ts`, `own-journeys.ts`, `cli-gjs.ts`.
+[^questarc]: QuestArc 4.6.0: `packages/engine/src/quick.ts`, `own-journeys.ts`, `cli-gjs.ts`.

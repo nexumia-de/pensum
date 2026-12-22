@@ -52,8 +52,8 @@ class StartPage(JourneySubpage):
 
     def _when_group(self, today):
         """Today, tomorrow, next Monday, the first of next month, or **Pick
-        a date** (today or later). Tomorrow waits for a QuestArc release that
-        has its text and is left out when it is next Monday or the 1st."""
+        a date** (today or later). Tomorrow needs QuestArc 4.6.0's text
+        and is left out when it is next Monday or the 1st."""
         when = self.group(t("ui.start.when"))
         self.day = today
         first = None

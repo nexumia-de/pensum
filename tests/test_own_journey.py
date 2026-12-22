@@ -2,6 +2,7 @@
 journey QuestArc's engine writes, starting it, and a journey file in and
 out. Needs a display and the engine (PENSUM_QUESTARC_DIR, PENSUM_GJS)."""
 import os
+import time
 
 import pytest
 
@@ -13,17 +14,10 @@ from journey_support import fresh, iterate, labels, needs_engine, valid, window_
 
 pytestmark = needs_engine
 
-# The quick form and journey files are on QuestArc's default branch
-# (quest-arc#89, #40) but in no release yet; the pinned 4.3.1 answers
-# "unknown request". These tests run once a release with them is pinned.
-needs_quick = pytest.mark.skipif(
-    not own.available(),
-    reason="the pinned QuestArc engine has no quick form yet (docs/owner-checks.md)")
 
-
-def test_without_the_quick_form_the_choose_page_offers_none(app, tmp_path):
-    if own.available():
-        pytest.skip("this engine has the quick form")
+def test_without_the_quick_form_the_choose_page_offers_none(app, tmp_path, monkeypatch):
+    """An engine before 4.4.0 does not know the quick form's requests."""
+    monkeypatch.setattr(own, "available", lambda: False)
     from pensum.ui.journey.choose_page import ChoosePage
     window = window_with(app, tmp_path, fresh())
     window.show_journey()
@@ -57,7 +51,6 @@ def kept(window):
     return {k: v for k, v in window.journeys.records().items() if k.startswith(own.KEY)}
 
 
-@needs_quick
 def test_the_form_makes_a_journey_that_starts_and_keeps_the_dataset_valid(app, tmp_path):
     window = window_with(app, tmp_path, fresh())
     page = quick_page(window)
@@ -93,7 +86,6 @@ def test_the_form_makes_a_journey_that_starts_and_keeps_the_dataset_valid(app, t
     window.close()
 
 
-@needs_quick
 def test_a_first_step_that_is_not_tiny_gets_a_kind_hint(app, tmp_path):
     window = window_with(app, tmp_path, fresh())
     page = quick_page(window)
@@ -105,7 +97,6 @@ def test_a_first_step_that_is_not_tiny_gets_a_kind_hint(app, tmp_path):
     window.close()
 
 
-@needs_quick
 def test_german_answers_give_german_plan_sentences(app, tmp_path, monkeypatch):
     monkeypatch.setenv("LANG", "de_DE.UTF-8")
     made = own.quick({"name": "Abends lesen", "action": "lesen", "anchor": "dem Zähneputzen",
@@ -116,7 +107,6 @@ def test_german_answers_give_german_plan_sentences(app, tmp_path, monkeypatch):
     assert not own.errors(made["problems"])
 
 
-@needs_quick
 def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_path):
     from pensum.ui.journey import own_file
     from pensum.ui.journey.start_about import remove
@@ -141,8 +131,15 @@ def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_
     window.nav.push(StartPage(window, made["id"]))
     iterate()
     assert "Remove This Journey" in labels(window.visible_page())
-    remove(window.visible_page(), made)  # not walked: removed
-    iterate()
+    removed = window.visible_page()
+    remove(removed, made)  # not walked: removed
+    # libadwaita refuses a second page with the same tag until the first
+    # one's way back has run.
+    end = time.monotonic() + 5
+    while removed.get_parent() and time.monotonic() < end:
+        iterate(1)
+        time.sleep(0.01)
+    assert removed.get_parent() is None
     assert not kept(window)
     assert own_file.read(window, str(path))
     window.nav.push(StartPage(window, made["id"]))

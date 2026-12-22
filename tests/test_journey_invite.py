@@ -5,6 +5,7 @@ engine."""
 from test_ui import iterate, needs_engine, new_window
 
 from pensum import settings
+from pensum.game import content
 from pensum.store import backup, validate
 from pensum.store.dataset import Context
 
@@ -20,7 +21,7 @@ def test_fresh_today_offers_the_journeys(app, tmp_path):
     assert window.list_page.context.kind == "today"
     assert not window.journeys.in_use()
     assert invite.get_visible() and not window.list_page.strip.get_visible()
-    assert invite.choose.get_label() == "Choose a journey"
+    assert invite.choose.get_label() == content.t("ui.home.choose")
     # Choose a Journey opens the same page as on the Journeys home, and
     # back leads to Today.
     invite.choose.emit("clicked")

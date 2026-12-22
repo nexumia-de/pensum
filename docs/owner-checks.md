@@ -44,7 +44,7 @@ installed Flatpak:
 
 ## A journey walked in Super Productivity's plugin (#64)
 
-Day Planner covers QuestArc 4.3.1 ([coverage](questarc-coverage.md));
+Day Planner covers QuestArc 4.6.0 ([coverage](questarc-coverage.md));
 its flow tests use datasets written by the engine's actions, and CI
 imports the demo dataset with QuestArc's records into Super
 Productivity 20.0.0. Left, with QuestArc's plugin installed there:
@@ -54,21 +54,15 @@ Productivity 20.0.0. Left, with QuestArc's plugin installed there:
 - [ ] Tick a day in Day Planner, export, import in Super Productivity:
       the plugin shows the same day.
 
-## Own habits need a QuestArc release (#80)
+## Own habits (#80)
 
-The quick form and journey files are built in Day Planner
-([own journeys](own-journeys.md)) against QuestArc's main branch, but
-QuestArc's latest release, 4.3.1, does not have them, so Day Planner
-hides them. Apps pin only releases. Left:
+The quick form and journey files ([own journeys](own-journeys.md)) show
+since QuestArc 4.6.0 is pinned (#114); `tests/test_own_journey.py` runs
+against it. Left:
 
-- [ ] Release QuestArc with quest-arc#89 and #40 (the quick form and
-      journey files); then let an agent pin that archive in
-      `de.nexumia.Pensum.yml`, run `tests/test_own_journey.py` against
-      it (it skips today) and add the changelog fragment
-      "Build a habit of your own as a journey …".
-- [ ] After that: make a habit with the form on the phone, walk a few
-      days, export, and check what Super Productivity's plugin shows
-      (it does not read own journeys before quest-arc#40 reaches it).
+- [ ] Make a habit with the form on the phone, walk a few days, export,
+      and check what Super Productivity's plugin shows (QuestArc's
+      plugin 4.5.0 or newer).
 
 ## Sending changes to the sync folder (#30)
 

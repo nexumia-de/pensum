@@ -147,8 +147,8 @@ navigation view so a swipe goes back:
   ends with Export and Remove (`start_about.py`). The page holds the
   moment, own reason, start day (Today, **Tomorrow**,
   Next Monday, the 1st of next month; Tomorrow is left out when it is
-  next Monday or the 1st, and shown only when the pinned QuestArc has
-  `ui.start.tomorrow`, 4.5.1 and older have not) or **Pick a date**,
+  next Monday or the 1st; its text `ui.start.tomorrow` came with
+  QuestArc 4.6.0) or **Pick a date**,
   today or later; **What you build** with "You build: …" and the kinds
   to change it in place, written with the start through `chooseBuild`
   only when the user picked another kind; at a moment that already has
@@ -291,10 +291,13 @@ The engine is found where `PENSUM_QUESTARC_DIR` points (a QuestArc
 release archive, or a QuestArc checkout after `npm ci && npm run build`)
 and run with `PENSUM_GJS` (default `gjs`); in the Flatpak it is
 `/app/share/questarc`, from the release archive the manifest pins
-(module `questarc-engine`, QuestArc 4.3.1, updated by the update check;
-Day Planner needs 4.3.1 or newer (the kind of thing per place; the Valley (`valley` view and layout),
+(module `questarc-engine`, QuestArc 4.6.0, updated by the update check;
+Day Planner needs 4.6.0 or newer (**Tomorrow** as a start day; own
+journeys since 4.4.0; the kind of thing per place; the Valley (`valley` view and layout),
 the flowers and the retired markers are in the pictures and the engine
-of 4.2.0, the place's kind and marker of 4.3.0).
+of 4.2.0, the place's kind and marker of 4.3.0). QuestArc's button
+texts change between releases (4.6.0 capitalised them like headers), so
+tests look a button up by its text key (`content.t`), not by its words.
 Without it the page says "Journeys Are Not Installed". On the cloud host gjs comes from Ubuntu's
 package or from the GNOME runtime through bwrap ([development environment](dev-environment.md)).
 Tests that need the engine are skipped without it; CI fetches the
