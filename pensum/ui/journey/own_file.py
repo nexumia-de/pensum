@@ -26,7 +26,7 @@ def read(window, path, done=None):
     except (OSError, UnicodeDecodeError):
         journey = None
     if journey is None:
-        window.toast(_("This file is not a journey."))
+        window.toast(_("This file is not a journey"))
         return False
     if not keep(window, journey):
         return False

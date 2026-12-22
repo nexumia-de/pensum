@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:54+0000\n"
+"POT-Creation-Date: 2026-12-22 09:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -479,7 +479,7 @@ msgid ""
 "current Super Productivity first."
 msgstr ""
 
-#: pensum/sync/reader.py:57 pensum/sync/writer.py:157
+#: pensum/sync/reader.py:57 pensum/sync/writer.py:163
 msgid "No Super Productivity sync files in this folder."
 msgstr ""
 
@@ -535,32 +535,32 @@ msgstr ""
 msgid "Can't reach the server."
 msgstr ""
 
-#: pensum/sync/writer.py:83
+#: pensum/sync/writer.py:86
 #, python-brace-format
 msgid "changes in {part}"
 msgstr ""
 
-#: pensum/sync/writer.py:86
+#: pensum/sync/writer.py:89
 msgid "tasks added or deleted"
 msgstr ""
 
-#: pensum/sync/writer.py:93
+#: pensum/sync/writer.py:96
 #, python-brace-format
 msgid "a task's {fields}"
 msgstr ""
 
-#: pensum/sync/writer.py:146
+#: pensum/sync/writer.py:152
 #, python-brace-format
 msgid ""
 "Day Planner can send only changed titles, notes, done states and estimates "
 "so far. Not sendable: {reasons}. Export a backup to keep them."
 msgstr ""
 
-#: pensum/sync/writer.py:161
+#: pensum/sync/writer.py:167
 msgid "The folder was moved to split sync files; read it again."
 msgstr ""
 
-#: pensum/sync/writer.py:166
+#: pensum/sync/writer.py:172
 msgid ""
 "The sync folder changed more than it keeps track of. Read it and import it "
 "first."
@@ -575,7 +575,7 @@ msgid "No Archived Projects"
 msgstr ""
 
 #: pensum/ui/archived_page.py:19
-msgid "Archive a project from its list menu."
+msgid "Archive a project from its list menu"
 msgstr ""
 
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
@@ -614,7 +614,7 @@ msgid "Add Link"
 msgstr ""
 
 #: pensum/ui/attachments_group.py:38
-msgid "A command; Day Planner does not run commands."
+msgid "A command; Day Planner does not run commands"
 msgstr ""
 
 #: pensum/ui/attachments_group.py:42 pensum/ui/attachments_group.py:43
@@ -845,7 +845,7 @@ msgid "Your Own Habit"
 msgstr ""
 
 #: pensum/ui/journey/choose_page.py:36
-msgid "A few questions make a journey of your habit."
+msgid "A few questions make a journey of your habit"
 msgstr ""
 
 #: pensum/ui/journey/choose_page.py:38 pensum/ui/journey/own_file.py:40
@@ -896,7 +896,7 @@ msgid "Journey Files"
 msgstr ""
 
 #: pensum/ui/journey/own_file.py:29
-msgid "This file is not a journey."
+msgid "This file is not a journey"
 msgstr ""
 
 #: pensum/ui/journey/own_file.py:33
@@ -977,7 +977,7 @@ msgid "How should it grow?"
 msgstr ""
 
 #: pensum/ui/journey/quick_page.py:48
-msgid "Start with a step that is too small to skip."
+msgid "Start with a step that is too small to skip"
 msgstr ""
 
 #: pensum/ui/journey/quick_page.py:49
@@ -1124,7 +1124,7 @@ msgid "Journeys stay in the lists"
 msgstr ""
 
 #: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
-#: pensum/ui/sync_send.py:125 pensum/window.py:213
+#: pensum/ui/sync_send.py:130 pensum/window.py:213
 msgid "Undo"
 msgstr ""
 
@@ -1849,12 +1849,12 @@ msgid "{count} changes sent"
 msgstr ""
 
 #: pensum/ui/sync_send.py:111
-#, python-brace-format
-msgid "{sent} sent, {dropped} not sent: changed in Super Productivity too"
+msgid "1 conflict not sent"
 msgstr ""
 
-#: pensum/ui/sync_send.py:113
-msgid "Not sent: changed in Super Productivity too"
+#: pensum/ui/sync_send.py:112
+#, python-brace-format
+msgid "{dropped} conflicts not sent"
 msgstr ""
 
 #: pensum/ui/sync_source.py:21

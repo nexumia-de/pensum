@@ -47,7 +47,7 @@ class SyncPage(Adw.NavigationPage):
                            ("tags", _("Tags")),
                            ("changes", _("Changes Since Last Read"))):
             row = Adw.ActionRow(title=title)
-            label = Gtk.Label(css_classes=["dim-label", "numeric"])
+            label = Gtk.Label(css_classes=["dimmed", "numeric"])
             row.add_suffix(label)
             self.rows[key] = label
             self.result.add(row)
@@ -63,13 +63,13 @@ class SyncPage(Adw.NavigationPage):
     def _bottom_bar(self):
         bar = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER,
                       margin_top=8, margin_bottom=8, margin_start=12, margin_end=12)
-        self.read_button = Gtk.Button(label=_("Read Folder"), css_classes=["pill"])
+        self.read_button = Gtk.Button(label=_("Read Folder"), css_classes=["pensum-bar-button"])
         self.read_button.connect("clicked", lambda *_: self.read())
         # Adw.Spinner needs libadwaita 1.6; Ubuntu 24.04 (CI) has 1.5.
         self.spinner = (Adw.Spinner(visible=False) if hasattr(Adw, "Spinner")
                         else Gtk.Spinner(spinning=True, visible=False))
         self.import_button = Gtk.Button(label=_("Import…"), sensitive=False,
-                                        css_classes=["pill", "suggested-action"])
+                                        css_classes=["suggested-action", "pensum-bar-button"])
         self.import_button.connect("clicked", self._on_import)
         bar.append(self.read_button)
         bar.append(self.spinner)

@@ -33,7 +33,7 @@ class ChoosePage(JourneySubpage):
         if not own.available():
             return
         for title, subtitle, icon, action in (
-                (_("Your Own Habit"), _("A few questions make a journey of your habit."),
+                (_("Your Own Habit"), _("A few questions make a journey of your habit"),
                  "list-add-symbolic", self._quick),
                 (_("Import a Journey File"), "", "document-open-symbolic", self._import)):
             row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)

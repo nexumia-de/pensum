@@ -105,12 +105,17 @@ def _done(page, key, result):
     return GLib.SOURCE_REMOVE
 
 
+def _conflict_text(dropped):
+    """Short enough for a toast with Undo at 360 px (HIG: short toasts);
+    the other edits were sent as usual."""
+    return _("1 conflict not sent") if dropped == 1 else \
+        _("{dropped} conflicts not sent").format(dropped=dropped)
+
+
 def _toast_dropped(window, result):
     """#153: edits of tasks Super Productivity changed too were not sent;
     Undo puts them back as new edits (writer.restore) for the next send."""
-    message = _("{sent} sent, {dropped} not sent: changed in Super Productivity "
-                "too").format(sent=result.count, dropped=len(result.dropped)) \
-        if result.count else _("Not sent: changed in Super Productivity too")
+    message = _conflict_text(len(result.dropped))
     if not any(task_id in window.ds.tasks for task_id, _c in result.dropped):
         window.toast(message)
         return

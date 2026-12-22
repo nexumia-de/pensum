@@ -280,14 +280,23 @@ reload).
   `recentOps` no longer reaches the base, nothing is written ("import
   first").
 - **Conflicts** (#153): Day Planner's edit of a task one of those ops
-  names (edited or deleted in Super Productivity) is dropped, the
-  folder's task wins; the other edits are sent. The toast says how many
-  were sent and not sent; while a dropped task still exists, its
-  **Undo** applies the edit again with the `updateTask` rules
-  (`writer.restore`), as a new edit for the next send. With only
-  conflicting edits nothing is written, but Day Planner still takes the
-  folder's data, so the next send starts from it. Before, the send was
-  blocked and the import it asked for lost every other unsent edit.
+  changes or removes (edited or deleted in Super Productivity), or of a
+  task no longer in the folder (v2 `state`, v3 snapshot plus ops), is
+  dropped, the folder's task wins; the other edits are sent. Which
+  tasks an op touches is one rule, `changes.task_ids`, shared with the
+  sync page's change count (#149): its `d`/`ds`, and for removals also
+  what they do not name, the tasks of a deleted project (`allTaskIds`
+  of `deleteProject`, else the base's tasks of that project), the
+  subtasks of a deleted task (`task.subTaskIds` of `deleteTask`) and of
+  the tasks of a `moveToArchive` (older logs name only the top-level
+  ones), plus the base's `subTaskIds` of every removed task for ops
+  that carry ids only. The toast says how many were not sent ("1 conflict not sent");
+  while a dropped task still exists, its **Undo** applies the edit
+  again with the `updateTask` rules (`writer.restore`), as a new edit
+  for the next send. With only conflicting edits nothing is written,
+  but Day Planner still takes the folder's data, so the next send
+  starts from it. Before, the send was blocked and the import it asked
+  for lost every other unsent edit.
 - Afterwards Day Planner reads the folder and takes its data, so both
   show the same; that data is the new base.
 

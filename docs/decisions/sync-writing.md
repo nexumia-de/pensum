@@ -41,8 +41,9 @@ Productivity, or many clients.
    own round in `tests/real_app/run_sync.sh` before they are enabled.
 4. **Never overwrite what was not read.** The file is replaced only if
    it is still the version read (WebDAV If-Match, else the content
-   compared). When the folder changed a task since Day Planner's base
-   that Day Planner changed too, Super Productivity's version wins: that
+   compared). When the folder changed or removed a task since Day
+   Planner's base that Day Planner changed too, Super Productivity's
+   version wins: that
    edit is dropped and the other edits are sent, with a toast whose Undo
    puts the edit back for the next send (#153; before, nothing was
    written and the import that followed lost every unsent edit).
