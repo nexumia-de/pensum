@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-22
+* **Update** (#156): the `phosh-toolkit` module in the manifest moves from v0.10.0 to v0.15.0 (`8ce45ad`), and scikit-build-core from 1.1.2 to 1.2.1 (same requirements and Apache-2.0 licence; build-only, not shipped). Of the modules Pensum uses, only `settings` changed for it: `JsonStore.load()` treats a `settings.json` of the wrong shape (`[]`, `null`, an `account` that is no object) like a broken file, keeps it as `settings.bad` and starts with fresh settings; with v0.10.0 it raised `AttributeError` at startup (checked with `[]`). `feedback` gets the toolkit's `tasks.run` fix (results arrive while slow frames redraw); `style` is unchanged; the new folder, download and connection modules are installed but unused. The reusable workflows stay at v0.10.0 until Dependabot's update ([dependencies](dependencies.md)).
 * **Fix** (review of #154): merged with #149/#152. Its cases (a task of a deleted project, a subtask of a deleted or archived parent, found with `changes.task_ids`, and a changed task no longer in the folder) drop that edit like any other conflict instead of blocking the send. The toast was cut off at 360 px ("1 sent, 1 not sent: cha…"); it now says "1 conflict not sent" ("2 conflicts not sent"; German "1 Konflikt", which fits next to "Rückgängig"), checked in screenshots at 360×720 and 1000×700. Tests: `tests/test_sync_write.py` (the #149 tests now expect the edit dropped and nothing written) ([sync](super-productivity-sync.md)).
 
 ## 2026-12-17
