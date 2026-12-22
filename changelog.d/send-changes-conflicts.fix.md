@@ -1,1 +1,0 @@
-Send Changes now sends your other edits when Super Productivity changed, deleted or archived a task you edited too (or its parent or project); that one edit is not sent and the toast says so, with Undo.

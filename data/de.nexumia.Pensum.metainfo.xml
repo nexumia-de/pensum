@@ -92,12 +92,13 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="0.8.1" date="2026-12-21">
+    <release version="0.8.1" date="2026-12-22">
       <description>
         <ul>
-          <li>You can see your journey's station first, with one hint at a time under it.</li>
+          <li>The journey page shows your current station first, with one hint at a time under it.</li>
           <li>The Sync Folder buttons match the other bottom bars, and short texts no longer end with a period, as in other GNOME apps.</li>
-          <li>Send Changes no longer reports an edit as sent when Super Productivity deleted or archived that task, its parent or its project in the meantime; it asks to import the folder first.</li>
+          <li>Send Changes no longer stops when Super Productivity changed, deleted or archived a task you edited too: your other edits are sent, and a message says how many were not. While the task still exists, Undo puts your edit back so you can send it again.</li>
+          <li>Day Planner starts again when its settings file was damaged: the broken file is kept as settings.bad and the app starts with default settings.</li>
         </ul>
       </description>
     </release>
