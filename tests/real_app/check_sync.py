@@ -13,9 +13,12 @@ pensum.sync and check, for round N:
   snapshot kept, recentOps ignored, the previous file (.bak);
 - round 3: after Pensum sent its edits (pensum_send.py) and Super
   Productivity added a task and synced, both are in the folder and in
-  Super Productivity's export, Pensum's estimate included (#30).
+  Super Productivity's export, Pensum's estimate included (#30);
+- round 4: after Pensum replaced the folder's data (pensum_replace.py,
+  #130), Super Productivity took it (the finished day's tasks archived,
+  the new task, the tracked time) and synced its own new task on top.
 
-    python3 tests/real_app/check_sync.py DIR 1|2|3
+    python3 tests/real_app/check_sync.py DIR 1|2|3|4
 
 PENSUM_DAV_URL is the WebDAV server (default http://127.0.0.1:2345/),
 PENSUM_DAV_ROOT its directory on disk (default DIR/dav), PENSUM_DAV_FOLDER
@@ -51,7 +54,8 @@ TASK_FIELDS = ("title", "isDone", "projectId", "tagIds", "parentId", "subTaskIds
                "timeEstimate", "timeSpent", "doneOn", "notes", "dueDay", "created")
 CONTEXT_FIELDS = ("title", "taskIds")
 # The test tasks (sp_sync.mjs) and their state after each round:
-# True done, False open, None gone; "parent" names the parent's key.
+# True done, False open, None gone, "archived"; "parent" names the
+# parent's key.
 T = {
     "plants": "Sync test: water the plants",
     "letter": "Sync test: write the letter",
@@ -62,6 +66,8 @@ T = {
     "sub": "Sync test: buy flour",
     "callRenamed": "Sync test: call the plumber at nine",
     "concurrent": "Sync test: oil the door",
+    "fence": "Sync test: paint the fence",
+    "yard": "Sync test: sweep the yard",
 }
 EXPECT = {
     "1": {"plants": False, "letter": True, "bike": False, "bikeRenamed": None,
@@ -71,8 +77,12 @@ EXPECT = {
     "3": {"plants": True, "letter": True, "bike": None, "bikeRenamed": True,
           "bread": None, "sub": None, "call": None, "callRenamed": False,
           "concurrent": False},
+    "4": {"plants": "archived", "letter": "archived", "bike": None,
+          "bikeRenamed": "archived", "bread": None, "sub": None, "call": None,
+          "callRenamed": False, "concurrent": False, "fence": False, "yard": False},
 }
 SENT_ESTIMATE = 30 * 60 * 1000  # pensum_send.py
+TRACKED = 25 * 60 * 1000  # pensum_replace.py
 
 
 def hashes(directory):
@@ -131,6 +141,10 @@ def expected_state(data, round_, ui):
             if task is not None or T[key] in archived:
                 found.append(f"test task {key}: should be gone")
             continue
+        if want == "archived":
+            if task is not None or T[key] not in archived:
+                found.append(f"test task {key}: should be archived")
+            continue
         if task is None:
             found.append(f"test task {key}: missing")
             continue
@@ -147,7 +161,7 @@ def expected_state(data, round_, ui):
             found.append("a task shown done is not done in the read data")
     shown = set(ui["open"]) | set(ui["done"])
     for key, want in EXPECT[round_].items():
-        if want is not None and T[key] not in shown:
+        if want not in (None, "archived") and T[key] not in shown:
             found.append(f"test task {key}: not shown by Super Productivity")
     return found
 
@@ -287,6 +301,14 @@ def main(directory, round_):
         estimate = by_title(sp).get(T["callRenamed"], {}).get("timeEstimate")
         check("Pensum's estimate in Super Productivity",
               [] if estimate == SENT_ESTIMATE else [f"timeEstimate {estimate}"])
+    if round_ == "4":
+        door = by_title(sp).get(T["concurrent"], {}).get("timeSpent")
+        replaced = json.loads((directory / "replaced.pensum.json").read_text())
+        check("Pensum's replacement in Super Productivity",
+              ([] if door == TRACKED else [f"timeSpent {door}"])
+              + ([] if snapshot.sync_version > 1 else ["nothing synced on top of it"])
+              + ([] if any(op.get("c") != replaced["client"] for op in snapshot.ops)
+                 else ["no op of Super Productivity after it"]))
     if round_ == "2":
         first = json.loads((directory / "round1.pensum.json").read_text())
         sp1 = backup.read(directory / "round1.sp.json")
@@ -340,6 +362,6 @@ def main(directory, round_):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[2] not in ("1", "2", "3"):
+    if len(sys.argv) != 3 or sys.argv[2] not in ("1", "2", "3", "4"):
         sys.exit(__doc__)
     sys.exit(main(sys.argv[1], sys.argv[2]))

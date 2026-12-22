@@ -1,8 +1,10 @@
 #!/bin/sh
 # The sync test (docs/dev-environment.md, sync test): a WebDAV test
 # server, Super Productivity syncing to it (sp_sync.mjs), and Pensum
-# reading the folder (check_sync.py), in three rounds, Pensum sending its
-# edits before the third (pensum_send.py, #30); check_sync.py also
+# reading the folder (check_sync.py), in four rounds, Pensum sending its
+# edits before the third (pensum_send.py, #30) and replacing the folder's
+# data with changes it can't send one by one before the fourth
+# (pensum_replace.py, #130); check_sync.py also
 # checks that wrong decodes fail and that reading changes no file. Runs
 # three times: plain files, compressed and encrypted ones (#29), and the
 # split v3 files whose ops Pensum replays (#30). With TABULARIUM (a
@@ -44,9 +46,11 @@ scenario() {
   export PENSUM_DAV_FOLDER="$1" PENSUM_SYNC_SPLIT="$2" PENSUM_SYNC_COMPRESS="$3" \
     PENSUM_SYNC_PASSWORD="$4"
   mkdir -p "$out/$1"
-  for round in 1 2 3; do
-    # Before round 3 Pensum sends its edits (#30).
+  for round in 1 2 3 4; do
+    # Before round 3 Pensum sends its edits (#30), before round 4 it
+    # replaces the folder's data (#130).
     [ $round != 3 ] || "$python" "$here/pensum_send.py" "$out/$1"
+    [ $round != 4 ] || "$python" "$here/pensum_replace.py" "$out/$1"
     node "$here/sp_sync.mjs" "$out/$1" $round
     "$python" "$here/check_sync.py" "$out/$1" $round
   done
@@ -60,7 +64,7 @@ scenario split 1 "" ""
 
 # Git Sync (nexumia-de/tabularium, docs/git-sync.md): only the plugin's
 # cycle moves main; Pensum hands its edits over on day-planner, which
-# the cycle before round 3 must take.
+# the cycles before rounds 3 and 4 must take.
 if [ -n "${TABULARIUM:-}" ]; then
   echo "== git"
   export PENSUM_DAV_FOLDER=git PENSUM_SYNC_SPLIT="" PENSUM_SYNC_COMPRESS="" \
@@ -71,10 +75,13 @@ if [ -n "${TABULARIUM:-}" ]; then
   "$python" "$here/../github_fake.py" "$out/git-origin.git" 2346 test > "$out/github.log" 2>&1 &
   gh_pid=$!
   mkdir -p "$out/git"
-  for round in 1 2 3; do
+  for round in 1 2 3 4; do
     took=
     if [ $round = 3 ]; then
       "$python" "$here/pensum_send.py" "$out/git"
+      took=1
+    elif [ $round = 4 ]; then
+      "$python" "$here/pensum_replace.py" "$out/git"
       took=1
     fi
     node "$here/git_cycle.mjs" prepare "$out/dav/git" $took

@@ -9,7 +9,10 @@
 // ROUND 1 starts a fresh profile in DIR/profile, sets up sync and adds
 // tasks; ROUND 2 reopens the profile and changes, completes, deletes and
 // adds tasks; ROUND 3 (after Pensum sent its edits, pensum_send.py) adds a
-// task before it syncs, so its upload is concurrent with Pensum's (#30). Each round syncs and writes DIR/roundN.sp.json (Super
+// task before it syncs, so its upload is concurrent with Pensum's (#30);
+// ROUND 4 (after Pensum replaced the folder's data, pensum_replace.py,
+// #130) syncs first, which must take Pensum's data without a conflict
+// dialog, then adds a task and syncs again. Each round syncs and writes DIR/roundN.sp.json (Super
 // Productivity's "Export Data") and DIR/roundN.ui.json (titles of the open
 // and done tasks it shows in Today). PENSUM_SP_URL picks the app (default:
 // the live web app), PENSUM_DAV_URL the WebDAV server (default
@@ -33,8 +36,8 @@ const PASSWORD = process.env.PENSUM_SYNC_PASSWORD ?? '';
 const SPLIT = process.env.PENSUM_SYNC_SPLIT === '1';
 const local = /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(BASE);
 const [dir, round] = process.argv.slice(2);
-if (!dir || !['1', '2', '3'].includes(round)) {
-  console.error('usage: node sp_sync.mjs DIR 1|2|3');
+if (!dir || !['1', '2', '3', '4'].includes(round)) {
+  console.error('usage: node sp_sync.mjs DIR 1|2|3|4');
   process.exit(2);
 }
 
@@ -49,6 +52,7 @@ const T = {
   sub: 'Sync test: buy flour',
   callRenamed: 'Sync test: call the plumber at nine',
   concurrent: 'Sync test: oil the door',
+  yard: 'Sync test: sweep the yard',
 };
 
 mkdirSync(dir, { recursive: true });
@@ -151,6 +155,23 @@ async function sync() {
   const deadline = Date.now() + 30_000;
   while (log.syncs.length === before && Date.now() < deadline) await page.waitForTimeout(250);
   if (log.syncs.length === before) throw new Error('Super Productivity did not upload');
+}
+
+/** Click the sync button and wait until Super Productivity is in sync
+ *  without uploading: it took the folder's data. Its dialog for a
+ *  replacement that conflicts with local changes must not come. */
+async function receive() {
+  const before = log.inSync ?? 0;
+  await closeAddBar();
+  await page.locator('button.sync-btn').first().click();
+  const deadline = Date.now() + 30_000;
+  while ((log.inSync ?? 0) === before && Date.now() < deadline) {
+    if (await page.locator('dialog-sync-import-conflict, dialog-sync-conflict').first().isVisible()) {
+      throw new Error('Super Productivity asked about a conflicting replacement');
+    }
+    await page.waitForTimeout(250);
+  }
+  if ((log.inSync ?? 0) === before) throw new Error('Super Productivity did not get in sync');
 }
 
 async function addTask(title) {
@@ -259,6 +280,11 @@ try {
     await addSubTask(T.bread, T.sub);
   } else if (round === '3') {
     await addTask(T.concurrent);
+  } else if (round === '4') {
+    await receive();
+    await page.locator('task').filter({ hasText: 'Sync test: paint the fence' }).first()
+      .waitFor({ timeout: 10_000 });
+    await addTask(T.yard);
   } else {
     await rename(T.bike, T.bikeRenamed);
     await markDone(T.plants);

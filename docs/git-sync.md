@@ -83,11 +83,15 @@ The plugin keeps Super Productivity's upload and leaves the hand-over
 alone. Day Planner then:
 
 - shows on Read Folder: "Your last sent changes did not reach Super
-  Productivity. Send Changes sends them again.";
+  Productivity. Send Changes sends them again." (also in the status line,
+  and Import warns that they are lost);
 - on Send Changes takes the data at the merge base as its base
   (`sync_send._stale_base`), so the undelivered edits and the new ones go
   out together on top of `main`, with the usual checks (an edit of a task
-  Super Productivity's ops since the base touch is dropped, with Undo).
+  Super Productivity's ops since the base touch is dropped, with Undo);
+- once it took `main`'s data (an import, or a send whose edits all
+  conflicted; its base has `main`'s vector clock) treats the old send as
+  superseded: no warning, and the next send starts from `main` (#158).
 
 # Tests
 

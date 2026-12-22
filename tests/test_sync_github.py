@@ -153,10 +153,10 @@ def test_stale_send_is_detected_and_sent_again(env):
     stale = github()
     assert stale.is_stale()
     assert reader.read(stale).data["task"]["entities"][first]["title"] != "Renamed on the phone"
-    version, base_data = _stale_base(stale, None)
+    version, base_data, clock = _stale_base(stale, None)
     assert version == snapshot.sync_version and base_data == snapshot.data
     tasks.update(phone, phone.tasks[first]["id"], notes="and a note")
-    again = writer.send(stale, None, phone.data, base_data, version, "PensumT1", NOW + 10)
+    again = writer.send(stale, None, phone.data, base_data, version, "PensumT1", NOW + 10, clock)
     assert again.count == 1  # the renamed task, with the new note, in one op
     assert git(desktop.origin, "rev-parse", "day-planner^") == desktop.ref("main")
     desktop.take_handoff()
@@ -166,6 +166,41 @@ def test_stale_send_is_detected_and_sent_again(env):
     assert data["task"]["entities"][sp_task]["title"] == "Changed on the desktop"
     assert validate.problems(data) == []
     assert not github().is_stale()
+
+
+def test_a_stale_send_is_superseded_once_main_was_taken(env):
+    """#158: after an import of main's data, or a send whose only edit
+    conflicted, the old merge base is not used again: a send without
+    edits sends nothing, new edits go out, and the folder can be
+    replaced (#130)."""
+    from pensum.sync import base as sync_base, replace
+    from pensum.ui.sync_send import _stale_base
+    desktop, github, _api = env
+    snapshot = reader.read(github())
+    base, ds, first = edit(snapshot)
+    writer.send(github(), None, ds.data, base, snapshot.sync_version, "PensumT1", NOW)
+    sp = reader.read(LocalFolder(desktop.folder))
+    sp_base, sp_ds, _same = edit(sp, "Changed on the desktop")
+    writer.send(LocalFolder(desktop.folder), None, sp_ds.data, sp_base, sp.sync_version,
+                "SuperPr1", NOW + 5)
+    desktop.push("Super Productivity sync (outside Git Sync)")
+    old = _stale_base(github(), None)
+    dropped = writer.send(github(), None, ds.data, old.data, old.sync_version, "PensumT1",
+                          NOW + 10, old.clock)
+    assert dropped.count == 0 and len(dropped.dropped) == 1
+    main = reader.read(github())
+    assert dropped.clock == main.clock
+    known = sync_base.Base(dropped.sync_version, dropped.data, dropped.clock)
+    assert github().is_stale() and _stale_base(github(), None, known) is None
+    assert replace.check(github(), None, known).data == main.data
+    again = writer.send(github(), None, copy.deepcopy(known.data), known.data,
+                        known.sync_version, "PensumT1", NOW + 15, known.clock)
+    assert (again.count, again.dropped) == (0, [])
+    phone = Dataset(copy.deepcopy(known.data))
+    tasks.update(phone, first, notes="after the import")
+    sent = writer.send(github(), None, phone.data, known.data, known.sync_version,
+                       "PensumT1", NOW + 20, known.clock)
+    assert sent.count == 1 and not github().is_stale()
 
 
 def test_concurrent_writes_and_wrong_token_are_refused(env):

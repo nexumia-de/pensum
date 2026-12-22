@@ -35,6 +35,7 @@ class Snapshot:
     data: dict  # the dataset (AppDataComplete), archives included
     ops: list = field(default_factory=list)  # recentOps, oldest first
     oldest_op_sync_version: int | None = None
+    clock: dict = field(default_factory=dict)  # the folder's vector clock
 
 
 def read(source, password=None):
@@ -110,9 +111,12 @@ def _snapshot(fmt, head, holder):
     if not isinstance(state, dict):
         raise SyncError(_("The sync file holds no data."))
     state = dict(state)
-    # Older versions keep the archives next to `state`, 20.0 inside it.
+    # The archives next to `state` win, as in Super Productivity (20.3.2,
+    # `snapshotStateWithArchives`): its uploads write them there from its
+    # archive store, while the copy inside `state` can be empty (#130).
+    # Files without them keep the archives inside `state`.
     for name in ("archiveYoung", "archiveOld"):
-        if state.get(name) is None and isinstance(holder.get(name), dict):
+        if isinstance(holder.get(name), dict):
             state[name] = holder[name]
     try:
         data = backup.parse(json.dumps(state))
@@ -126,4 +130,5 @@ def _snapshot(fmt, head, holder):
                     client_id=str(head.get("clientId") or ""),
                     data=data,
                     ops=ops if isinstance(ops, list) else [],
-                    oldest_op_sync_version=head.get("oldestOpSyncVersion"))
+                    oldest_op_sync_version=head.get("oldestOpSyncVersion"),
+                    clock=head.get("vectorClock") or {})

@@ -3,6 +3,7 @@ v2 and v3 files, WebDAV with GET only, the changes since the last read,
 and an import that keeps validate.problems() empty. The files written by
 a real Super Productivity are checked by tests/real_app (run_sync.sh)."""
 import base64
+import copy
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -133,6 +134,18 @@ def test_reads_archives_kept_next_to_state(tmp_path):
     snapshot = reader.read(folder(tmp_path, {
         "sync-data.json": v2_file(state, archiveYoung=young)}))
     assert snapshot.data["archiveYoung"] == young
+
+
+def test_archives_next_to_state_win_over_the_ones_inside(tmp_path):
+    """#130: Super Productivity 20.3.2 uploads its archives next to
+    `state` and keeps an empty one inside; it reads the ones next to it."""
+    state = sp_state()
+    young = copy.deepcopy(state["archiveYoung"])
+    state["archiveYoung"]["task"] = {"ids": [], "entities": {}}
+    snapshot = reader.read(folder(tmp_path, {
+        "sync-data.json": v2_file(state, archiveYoung=young)}))
+    assert snapshot.data["archiveYoung"]["task"]["ids"] == young["task"]["ids"]
+    assert validate.problems(snapshot.data) == []
 
 
 def test_reads_file_written_by_super_productivity():

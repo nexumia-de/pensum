@@ -152,6 +152,16 @@ add `chromium_headless_shell-<wanted>` pointing to the installed one,
 and set `PLAYWRIGHT_BROWSERS_PATH` to that folder. `WSGIDAV` points to a
 virtualenv with `requirements-webdav.txt`.
 
+On the cloud image (2026-12-22) the live web app no longer reaches the
+WebDAV server on `127.0.0.1` (its sync fails without a request; Chromium's
+local network access checks block a public page calling loopback). Serve
+the pinned version locally instead, as CI does: the image's
+`/usr/share/nginx/html` (its layers from `registry-1.docker.io`, the
+digest in `tests/real_app/Dockerfile`) behind any static server that
+answers unknown paths with `index.html`, on `http://localhost:8080/`,
+and set `PENSUM_SP_URL` to it. The tests that store a password in the
+keyring need a session bus: run pytest under `dbus-run-session --`.
+
 `tests/real_app/run_sync.sh` checks reading a sync folder against a real
 Super Productivity ([what it checks](super-productivity-sync.md#checked-against-a-real-super-productivity)):
 it starts the WebDAV test server (`wsgidav.yaml`: `127.0.0.1:2345`, user

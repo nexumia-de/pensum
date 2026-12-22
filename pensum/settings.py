@@ -40,6 +40,10 @@ class Settings:
     sync_seen_version: int = 0
     # Day Planner's client id in the sync folder's vector clocks (#30).
     sync_client_id: str = ""
+    # When the folder was last read and last written to (ms since the
+    # epoch, 0 = never), for the sync page's status line (#130).
+    sync_read_at: int = 0
+    sync_sent_at: int = 0
 
 
 def config_dir():
