@@ -60,8 +60,10 @@ Productivity, or many clients.
    replacement (the file Super Productivity writes when the user picks
    "use local" in its conflict dialog), which Super Productivity takes
    on its next sync without asking when it has no unsynced edits. It is
-   refused while the folder has changes Day Planner has not imported;
-   the folder's previous data goes to Day Planner's backups folder.
+   refused while the folder has changes Day Planner has not imported
+   (compared by vector clock, because every replacement starts again at
+   `syncVersion` 1); the folder's previous data goes to Day Planner's
+   backups folder first, and without that copy nothing is written.
    The cost: desktop edits that Super Productivity has not synced yet
    are lost there (it asks first, in its own conflict dialog). The
    single-edit kinds of point 3 can still follow, so that a replacement

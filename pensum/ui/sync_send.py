@@ -15,15 +15,15 @@ from gi.repository import GLib
 
 from pensum.i18n import _
 from pensum.store.dataset import Dataset
-from pensum.sync import SyncError, base, reader, writer
+from pensum.sync import SyncError, base, reader, replace, writer
 
 log = logging.getLogger("pensum.sync")
 
 
-def keep_base(window, key, sync_version):
+def keep_base(window, key, sync_version, clock, data=None):
     """After an import or a send: what Day Planner holds now is the base."""
     try:
-        base.save(window.files, key, sync_version, window.ds.data)
+        base.save(window.files, key, sync_version, data or window.ds.data, clock)
     except OSError as error:
         log.warning("sync base not saved: %s", error)
 
@@ -31,12 +31,13 @@ def keep_base(window, key, sync_version):
 def sent_now(page, key, sync_version, wrote=True):
     """Day Planner took the folder's data after writing to it: the
     version seen and, when it wrote, the time for the status line
-    (pensum.ui.sync_status)."""
+    (pensum.ui.sync_status). What the page read before is outdated."""
     s = page.settings
     s.sync_seen_source, s.sync_seen_version = key, sync_version
     if wrote:
         s.sync_sent_at = GLib.get_real_time() // 1000
     page.window.save_settings()
+    page.forget_read()
 
 
 def send(page, wait=False):
@@ -55,16 +56,16 @@ def send(page, wait=False):
         s.sync_client_id = writer.new_client_id()
         window.save_settings()
     window.flush()
-    version, base_data = found
     local = copy.deepcopy(window.ds.data)
-    page.send_button.set_sensitive(False)
-    page.spinner.set_visible(True)
+    page.set_busy(True)
 
     def work():
         try:
-            base_version, base_dataset = _stale_base(source, password) or (version, base_data)
-            result = writer.send(source, password, local, base_dataset, base_version,
-                                 s.sync_client_id)
+            start = _stale_base(source, password, found) or found
+            result = writer.send(source, password, local, start.data, start.sync_version,
+                                 s.sync_client_id, base_clock=start.clock)
+        except writer.Blocked as error:
+            result = _replaceable(error, source, password, found)
         except SyncError as error:
             result = error
         if wait:
@@ -78,27 +79,44 @@ def send(page, wait=False):
         threading.Thread(target=work, daemon=True).start()
 
 
-def _stale_base(source, password):
+def _replaceable(blocked, source, password, found):
+    """`blocked`, saying whether the folder could be replaced instead
+    (pensum.ui.sync_replace), or why the folder can't be read."""
+    if blocked.reasons:
+        try:
+            replace.check(source, password, found)
+        except writer.Blocked:
+            blocked.import_first = True
+        except SyncError as error:
+            return error
+    return blocked
+
+
+def _stale_base(source, password, found=None):
     """Git Sync (pensum.sync.github): when Day Planner's last send did not
     reach the desktop, the data it was built on is the base again, so the
-    edits of that send go out once more with the new ones."""
+    edits of that send go out once more with the new ones. Not when Day
+    Planner took the desktop's data since (`found`, its base): that send
+    is superseded, though the branches stay apart until the next (#158)."""
     stale = getattr(source, "stale_base", None)
     at = stale() if stale else None
-    if at is None:
+    if at is None or (found and found.is_at(reader.read(source, password).clock)):
         return None
     snapshot = reader.read(at, password)
     log.info("last send not delivered; sending again from syncVersion %d",
              snapshot.sync_version)
-    return snapshot.sync_version, snapshot.data
+    return base.of(snapshot)
 
 
 def _done(page, key, result):
     window = page.window
-    page.send_button.set_sensitive(True)
-    page.spinner.set_visible(False)
+    page.set_busy(False)
     if isinstance(result, writer.Blocked) and result.reasons:
         from pensum.ui import sync_replace
-        sync_replace.offer(page, result.reasons)
+        if result.import_first:
+            sync_replace.import_first(page, result.reasons)
+        else:
+            sync_replace.offer(page, result.reasons)
         return GLib.SOURCE_REMOVE
     if isinstance(result, SyncError):
         page._show_error(str(result))
@@ -109,7 +127,7 @@ def _done(page, key, result):
         window.changed()
         window.flush()
         sent_now(page, key, result.sync_version, bool(result.count))
-        keep_base(window, key, result.sync_version)
+        keep_base(window, key, result.sync_version, result.clock)
     page.update_status()
     if result.dropped:
         _toast_dropped(window, result)

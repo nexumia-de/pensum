@@ -24,7 +24,7 @@ for toolkit in (ROOT.parent / "phosh-toolkit", ROOT / ".phosh-toolkit"):
 
 from pensum.store import archive, tasks, tracking, validate  # noqa: E402
 from pensum.store.dataset import Context, Dataset  # noqa: E402
-from pensum.sync import reader, replace, writer  # noqa: E402
+from pensum.sync import base as sync_base, reader, replace, writer  # noqa: E402
 from test_source import sync_source  # noqa: E402
 
 PASSWORD = os.environ.get("PENSUM_SYNC_PASSWORD") or None
@@ -55,7 +55,9 @@ def main(directory):
         print(f"send refused: {', '.join(blocked.reasons)}")
         if not blocked.reasons:
             problems.append("the refusal names no changes")
-    result = replace.replace(sync_source()[0], PASSWORD, ds.data, snapshot.sync_version, client)
+    kept = []
+    result = replace.replace(sync_source()[0], PASSWORD, ds.data, sync_base.of(snapshot), client,
+                             keep=kept.append)
     after = reader.read(sync_source()[0], PASSWORD)
     print(f"replaced: syncVersion {snapshot.sync_version} -> {after.sync_version}, "
           f"{len(done)} tasks archived, {len(after.data['task']['ids'])} tasks")
@@ -68,7 +70,7 @@ def main(directory):
         problems.append("the new task or the tracked time")
     if not done or not set(done) <= archived or set(done) & set(after.data["task"]["ids"]):
         problems.append("the finished day's tasks in the archive")
-    if result.previous["task"]["ids"] != snapshot.data["task"]["ids"]:
+    if [data["task"]["ids"] for data in kept] != [snapshot.data["task"]["ids"]]:
         problems.append("the folder's previous data")
     problems += validate.problems(after.data)
     for p in problems:

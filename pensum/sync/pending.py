@@ -7,6 +7,8 @@ from pensum.i18n import N_, _
 
 # Kept on this device only, never a change to send (pensum.sync.writer).
 LOCAL_ONLY = {"task": ("currentTaskId", "lastCurrentTaskId")}
+# Change along with an edit; alone (an edit taken back) nothing to send.
+FOLLOWS = ("modified", "doneOn")
 
 _PARTS = {
     "archiveYoung": N_("finished days"), "archiveOld": N_("finished days"),
@@ -52,11 +54,15 @@ def changed_parts(base, local):
             and without_local(base.get(name), name) != without_local(local.get(name), name)]
 
 
+def _own(task):
+    return task and {k: v for k, v in task.items() if k not in FOLLOWS}
+
+
 def count(base, local):
     """Unsent changes: each task added, deleted or changed, and each other
     part (lists, planned days, …) that changed."""
     before = base.get("task", {}).get("entities") or {}
     after = local.get("task", {}).get("entities") or {}
-    tasks = sum(1 for i in set(before) | set(after) if before.get(i) != after.get(i))
+    tasks = sum(1 for i in set(before) | set(after) if _own(before.get(i)) != _own(after.get(i)))
     parts = {_PARTS.get(name, name) for name in changed_parts(base, local)}
     return tasks + len(parts)

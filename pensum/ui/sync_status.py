@@ -1,6 +1,7 @@
 """The sync page's status line (#130), like the Domus apps' sync status:
-one row whose title is the state (not imported yet, all changes sent, or
-how many changes are not sent, pensum.sync.pending) and whose subtitle
+one row whose title is the state (not imported yet, all changes sent,
+how many changes are not sent, pensum.sync.pending, or that Git Sync's
+desktop did not get the last send) and whose subtitle
 says when the folder was last read and last written to."""
 import time
 
@@ -53,6 +54,7 @@ def state_text(count):
 
 def update(page):
     s = page.settings
-    page.status_row.set_title(state_text(unsent(page.window, s.sync_seen_source)))
+    page.status_row.set_title(_("Last sent changes did not arrive") if page.stale else
+                              state_text(unsent(page.window, s.sync_seen_source)))
     page.status_row.set_subtitle(_("Read {read}, sent {sent}").format(
         read=ago(s.sync_read_at), sent=ago(s.sync_sent_at)))

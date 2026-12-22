@@ -38,7 +38,6 @@ from pensum.i18n import _
 from pensum.sync import SyncError, changes as folder_changes, envelope, pending, reader, replay
 
 WRITABLE = ("title", "notes", "isDone", "timeEstimate")
-FOLLOWS = ("modified", "doneOn")  # change along with the writable ones
 MAX_RECENT_OPS = 2000  # FILE_BASED_SYNC_CONSTANTS.MAX_RECENT_OPS
 MAX_CLOCK_ENTRIES = 20
 ID_ALPHABET = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict"
@@ -52,6 +51,8 @@ class Blocked(SyncError):
     def __init__(self, message, reasons=()):
         super().__init__(message)
         self.reasons = list(reasons)
+        # The folder also has changes not imported: no replacement either.
+        self.import_first = False
 
 
 @dataclass
@@ -60,6 +61,7 @@ class Sent:
     sync_version: int
     data: dict  # the folder's dataset after the send, as Day Planner reads it
     dropped: list = field(default_factory=list)  # [(task id, {field: value})] not sent
+    clock: dict | None = None  # the folder's vector clock with `data`
 
 
 def new_client_id():
@@ -87,7 +89,7 @@ def local_changes(base, local):
     changes = []
     for task_id in [i for i in local["task"]["ids"] if i in before and i in after]:
         old, new = before[task_id], after[task_id]
-        fields = {k for k in set(old) | set(new) if old.get(k) != new.get(k)} - set(FOLLOWS)
+        fields = {k for k in set(old) | set(new) if old.get(k) != new.get(k)} - set(pending.FOLLOWS)
         other = sorted(fields - set(WRITABLE))
         if other:
             blocked += pending.field_names(other)
@@ -145,9 +147,23 @@ def _folder_tasks(source, password, name, payload):
 
 # --- sending -------------------------------------------------------------
 
-def send(source, password, local, base, base_version, client_id, now_ms=None):
+def _replaced(head, version, clock):
+    """Whether the folder's data was replaced as a whole since the base at
+    `version` and `clock` (None: a base saved before #130): its ops then
+    don't tell what changed. As Super Productivity's gap detection, a
+    `snapshotBaseClock` the known clock does not cover says so."""
+    current = int(head.get("syncVersion") or 0)
+    if clock is None:
+        return current < version
+    if (head.get("vectorClock") or {}) == clock:
+        return False
+    start = head.get("snapshotBaseClock") or {}
+    return current <= version or any(n > clock.get(k, 0) for k, n in start.items())
+
+
+def send(source, password, local, base, base_version, client_id, now_ms=None, base_clock=None):
     """Write Day Planner's task edits since `base` (the dataset read at
-    `base_version`) to the folder. Returns Sent; raises Blocked, or
+    `base_version` and the vector clock `base_clock`) to the folder. Returns Sent; raises Blocked, or
     SyncError when the folder can't be read or written."""
     now_ms = int(time.time() * 1000) if now_ms is None else now_ms
     changes, blocked = local_changes(base, local)
@@ -169,6 +185,9 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
     payload, _version = envelope.decode(text, password)
     if payload.get("version") == 3 and payload.get("format") == "split":
         raise SyncError(_("The folder was moved to split sync files; read it again."))
+    if _replaced(payload, base_version, base_clock):
+        raise Blocked(_("The sync folder's data was replaced since the last "
+                        "import. Read it and import it first."))
     current = int(payload.get("syncVersion") or 0)
     if current != base_version:
         since = [op for op in payload.get("recentOps") or [] if (op.get("sv") or 0) > base_version]
@@ -181,7 +200,8 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         dropped = [c for c in changes if c[0] in conflicts or c[0] not in present]
         changes = [c for c in changes if c[0] not in conflicts and c[0] in present]
         if not changes:  # nothing left to write: take the folder as it is
-            return Sent(0, current, reader.read(source, password).data, dropped)
+            return Sent(0, current, reader.read(source, password).data, dropped,
+                        payload.get("vectorClock"))
     ops, clock = build_ops(changes, payload.get("vectorClock"), client_id,
                            payload.get("schemaVersion") or 1, now_ms)
     new = copy.deepcopy(payload)
@@ -193,7 +213,7 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         new["state"] = replay.apply(payload["state"], ops, now_ms)
     source.write(name, envelope.encode(new, model, compressed, encrypted, password), version)
     data = reader.read(source, password).data
-    return Sent(len(ops), new_version, data, dropped)
+    return Sent(len(ops), new_version, data, dropped, clock)
 
 
 def restore(data, dropped, now_ms=None):

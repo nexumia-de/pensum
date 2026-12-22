@@ -35,6 +35,7 @@ class Snapshot:
     data: dict  # the dataset (AppDataComplete), archives included
     ops: list = field(default_factory=list)  # recentOps, oldest first
     oldest_op_sync_version: int | None = None
+    clock: dict = field(default_factory=dict)  # the folder's vector clock
 
 
 def read(source, password=None):
@@ -129,4 +130,5 @@ def _snapshot(fmt, head, holder):
                     client_id=str(head.get("clientId") or ""),
                     data=data,
                     ops=ops if isinstance(ops, list) else [],
-                    oldest_op_sync_version=head.get("oldestOpSyncVersion"))
+                    oldest_op_sync_version=head.get("oldestOpSyncVersion"),
+                    clock=head.get("vectorClock") or {})

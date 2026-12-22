@@ -10,7 +10,7 @@ import threading
 from gi.repository import Adw, GLib, Gtk
 
 from pensum.i18n import _
-from pensum.sync import SyncError, changes, reader, summary
+from pensum.sync import SyncError, base, changes, reader, summary
 from pensum.ui import sync_source, sync_status
 
 log = logging.getLogger("pensum.sync")
@@ -22,6 +22,7 @@ class SyncPage(Adw.NavigationPage):
         self.settings = window.settings
         self.snapshot = None
         self.source_key = ""
+        self.stale = False  # Git Sync: the last send did not reach the desktop
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         # Day Planner's task edits to the folder (#30, sync_send.py).
@@ -83,6 +84,21 @@ class SyncPage(Adw.NavigationPage):
     def update_status(self):
         sync_status.update(self)
 
+    def set_busy(self, busy):
+        """One access to the folder at a time."""
+        self.read_button.set_sensitive(not busy)
+        self.send_button.set_sensitive(not busy)
+        self.import_button.set_sensitive(not busy and self.snapshot is not None)
+        self.spinner.set_visible(busy)
+
+    def forget_read(self):
+        """Day Planner wrote to the folder: what was read is outdated and
+        importing it would undo that."""
+        self.snapshot, self.stale = None, False
+        self.result.set_visible(False)
+        self.import_button.set_sensitive(False)
+        self.banner.set_revealed(False)
+
     def send(self, wait=False):
         from pensum.ui import sync_send
         sync_send.send(self, wait)
@@ -110,16 +126,17 @@ class SyncPage(Adw.NavigationPage):
         except SyncError as error:
             self._show_error(str(error))
             return
-        self.read_button.set_sensitive(False)
-        self.import_button.set_sensitive(False)
-        self.spinner.set_visible(True)
+        self.set_busy(True)
 
         def work():
             stale = False
             try:
                 result = reader.read(source, password)
                 # Git Sync: Day Planner's last send did not reach the desktop.
-                stale = bool(getattr(source, "is_stale", None) and source.is_stale())
+                # Superseded once Day Planner took the desktop's data (#158).
+                found = base.load(self.window.files, key)
+                stale = bool(getattr(source, "is_stale", None) and source.is_stale()
+                             and not (found and found.is_at(result.clock)))
             except SyncError as error:
                 result = error
             if wait:
@@ -133,20 +150,21 @@ class SyncPage(Adw.NavigationPage):
             threading.Thread(target=work, daemon=True).start()
 
     def _done(self, key, result, stale=False):
-        self.read_button.set_sensitive(True)
-        self.spinner.set_visible(False)
+        self.snapshot = None if isinstance(result, SyncError) else result
+        self.set_busy(False)
         if isinstance(result, SyncError):
-            self.snapshot = None
             self.result.set_visible(False)
             self._show_error(str(result))
             return GLib.SOURCE_REMOVE
         s = self.settings
         seen = s.sync_seen_version if s.sync_seen_source == key else None
+        if s.sync_seen_source != key:
+            s.sync_sent_at = 0  # sent to another folder
         self.changes = changes.since(result, seen)
         s.sync_seen_source, s.sync_seen_version = key, result.sync_version
         s.sync_read_at = GLib.get_real_time() // 1000
         self.window.save_settings()
-        self.snapshot, self.source_key = result, key
+        self.source_key, self.stale = key, stale
         self._show(result)
         self.update_status()
         if stale:
@@ -176,7 +194,6 @@ class SyncPage(Adw.NavigationPage):
             (_("Last synced {stamp}.").format(stamp=stamp) + " " if stamp else "") +
             _("Reading does not change the folder."))
         self.result.set_visible(True)
-        self.import_button.set_sensitive(True)
         log.info("sync page: %d tasks shown, %d changes since last read",
                  counts.open_tasks + counts.done_tasks, found.count)
 
@@ -194,6 +211,9 @@ class SyncPage(Adw.NavigationPage):
                       "is lost.") if unsent == 1 else
                     _("{count} changes in Day Planner were not sent to the sync "
                       "folder and are lost.").format(count=unsent)) + " " + body
+        if self.stale:
+            body = _("Your last sent changes did not reach Super Productivity and "
+                     "are lost.") + " " + body
         self.import_dialog = confirm_dialog(self.window, _("Replace All Tasks?"), body,
                                             _("Replace"), self.import_now)
 
@@ -203,11 +223,12 @@ class SyncPage(Adw.NavigationPage):
         window = self.window
         window.flush()
         ds = window.files.import_data(self.snapshot.data, window.ds)
-        version = self.snapshot.sync_version
-        self.snapshot = None
+        version, clock = self.snapshot.sync_version, self.snapshot.clock
+        self.snapshot, self.stale = None, False
+        self.import_button.set_sensitive(False)
         window.replace_dataset(ds)
         from pensum.ui.sync_send import keep_base
-        keep_base(window, self.source_key, version)
+        keep_base(window, self.source_key, version, clock)
         self.update_status()
         window.toast(_("Sync folder imported"))
         log.info("imported sync folder: %d tasks", len(ds.data["task"]["ids"]))

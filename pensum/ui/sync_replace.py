@@ -1,9 +1,10 @@
 """Replace Sync Folder from the sync page (#130, pensum.sync.replace):
 offered when Send Changes can't send some changes one by one. A dialog
-names them and says what the replacement costs; confirmed, it writes
-Day Planner's whole data to the folder in a thread, keeps the folder's
-previous data in the backups folder, and makes what Day Planner holds
-the base for the next send. Logs counts only."""
+names them and says what the replacement costs, or, when the folder has
+changes not imported, that they come first; confirmed, it keeps the
+folder's data in the backups folder and writes Day Planner's whole data
+to it in a thread. What was written is the base for the next send; edits
+made meanwhile stay as unsent changes. Logs counts only."""
 import copy
 import logging
 import threading
@@ -13,7 +14,6 @@ from gi.repository import Adw, GLib
 
 from pensum.i18n import _
 from pensum.store import autobackup
-from pensum.store.dataset import Dataset
 from pensum.sync import SyncError, base, replace
 
 log = logging.getLogger("pensum.sync")
@@ -40,6 +40,22 @@ def offer(page, reasons):
     return dialog
 
 
+def import_first(page, reasons):
+    """The dialog after a blocked send when a replacement would lose the
+    folder's changes too; the sync page's banner would cut this off."""
+    dialog = Adw.AlertDialog(
+        heading=_("Import the Sync Folder First"),
+        body=_("Day Planner can't send these changes one by one yet: {reasons}.\n\n"
+               "The sync folder has changes Day Planner has not imported, so it can't "
+               "be replaced either. Read and import the folder, then make your changes "
+               "again. The import keeps a copy of Day Planner's data in the backups "
+               "folder.").format(reasons=", ".join(reasons)))
+    dialog.add_response("close", _("Close"))
+    dialog.present(page.window)
+    page.replace_dialog = dialog
+    return dialog
+
+
 def run(page, wait=False):
     window, s = page.window, page.settings
     try:
@@ -58,12 +74,12 @@ def run(page, wait=False):
         window.save_settings()
     window.flush()
     local = copy.deepcopy(window.ds.data)
-    page.send_button.set_sensitive(False)
-    page.spinner.set_visible(True)
+    page.set_busy(True)
 
     def work():
         try:
-            result = replace.replace(source, password, local, found[0], s.sync_client_id)
+            result = replace.replace(source, password, local, found, s.sync_client_id,
+                                     keep=lambda data: _back_up(window.files.backups, data))
         except SyncError as error:
             result = error
         if wait:
@@ -89,22 +105,20 @@ def _back_up(directory, data):
 def _done(page, key, result):
     from pensum.ui.sync_send import keep_base, sent_now
     window = page.window
-    page.send_button.set_sensitive(True)
-    page.spinner.set_visible(False)
+    page.set_busy(False)
     if isinstance(result, SyncError):
         page._show_error(str(result))
         return GLib.SOURCE_REMOVE
-    try:
-        _back_up(window.files.backups, result.previous)
-    except OSError as error:
-        log.warning("folder's previous data not backed up: %s", error)
-    window.ds.data.clear()
-    window.ds.data.update(Dataset(result.data).data)
+    # The folder has Day Planner's data; only its sync settings stayed.
+    config = window.ds.data["globalConfig"]
+    config.pop("sync", None)
+    if "sync" in result.data["globalConfig"]:
+        config["sync"] = copy.deepcopy(result.data["globalConfig"]["sync"])
     window.changed()
     window.flush()
     sent_now(page, key, result.sync_version)
-    keep_base(window, key, result.sync_version)
+    keep_base(window, key, result.sync_version, result.clock, result.data)
     page.update_status()
     window.toast(_("Sync folder replaced"))
-    log.info("replaced sync folder: %d tasks", len(window.ds.data["task"]["ids"]))
+    log.info("replaced sync folder: %d tasks", len(result.data["task"]["ids"]))
     return GLib.SOURCE_REMOVE

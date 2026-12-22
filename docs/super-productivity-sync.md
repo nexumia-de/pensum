@@ -337,17 +337,34 @@ same when its user picks "use local" in a conflict):
 - The folder's own sync settings stay in `state`; without them Day
   Planner's go without the device-only keys, login forms and key
   (`stripLocalOnlySyncSettingsFromAppData`).
-- Refused while the folder's `syncVersion` is not the base's (desktop
-  changes Day Planner has not imported would be lost). The folder's
-  previous data is kept in Day Planner's backups folder; afterwards Day
-  Planner takes the folder's data, base `syncVersion` 1.
+- Refused while the folder is not at the base: another `syncVersion` or
+  another vector clock (every replacement starts again at 1, Super
+  Productivity's too, so the number alone does not tell; the clock is in
+  `sync-base.json` since #130). A base saved before has no clock; it
+  counts only when it knows the folder's whole archive, which the older
+  reader could miss, and Git Sync's last send reached the desktop. Then
+  Send Changes does not offer the replacement but says to import first.
+- Refused when Day Planner's data has a problem
+  (`validate.problems()`) the folder's has not.
+- The folder's previous data is copied to Day Planner's backups folder
+  before anything is written; without the copy nothing is. The running
+  timer is not written. Day Planner keeps its own data and only takes the
+  folder's sync settings; what was written is the base, so an edit made
+  during the write stays an unsent change.
+
+**Send Changes** refuses a folder whose data was replaced since the base
+(its `snapshotBaseClock` is not covered by the base's clock, as in Super
+Productivity's `isSnapshotBaseUnseen`): its ops don't tell what changed.
 
 The sync page has a status line on top (`pensum/ui/sync_status.py`,
 like the Domus apps): "Not imported yet", "All changes sent" or "3
 changes not sent" (tasks added, deleted or changed and other parts
 changed since the base, `pending.count`), and "Read 5 min ago, sent
-never". Import warns with the same count before it replaces unsent
-changes.
+never". An edit taken back (only `modified` differs) does not count.
+After a read that finds Git Sync's last send undelivered it says "Last
+sent changes did not arrive". Import warns with the same count, and of an
+undelivered send, before it replaces them. After a write to the folder
+the page forgets what it read before, so that it can't be imported.
 
 Checked against a real Super Productivity (`run_sync.sh`, round 4, all
 four scenarios): Pensum finishes the day (three done tasks into the
