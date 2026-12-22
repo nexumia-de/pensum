@@ -6,7 +6,8 @@ now).
 
 - What only one side changed is taken from that side. Changed on both,
   the live value wins (it is the newest edit); objects are merged key by
-  key, lists of ids entry by entry, tracked time is added up.
+  key, lists of ids entry by entry, tracked time is added up. When a
+  task is planned (day, time, reminder) is one value.
 - Deleted on either side stays deleted, as for a conflicting send
   (#153): `gone` names the tasks edited here that the folder no longer
   has. What was *added* on one side is never lost: a new task whose
@@ -14,7 +15,9 @@ now).
   becomes a task of its own.
 - The running timer is this device's only and stays, unless its task
   can't be timed any more.
-- The result refers to nothing missing (pensum.store.validate).
+- The result refers to nothing missing (pensum.store.validate). What
+  the folder's data already had wrong stays as it is: a repair would be
+  a change that Send Changes can't send.
 No GTK."""
 import copy
 import json
@@ -25,6 +28,7 @@ from pensum.sync import pending
 
 _MISSING = object()
 ARCHIVES = ("archiveYoung", "archiveOld")
+_PLAN = ("dueDay", "dueWithTime", "remindAt")
 
 
 def onto_folder(start, folder, live):
@@ -33,8 +37,14 @@ def onto_folder(start, folder, live):
     merged = copy.deepcopy(_merge(_shared(start), folder, _shared(live)))
     ds = Dataset(merged)
     if _shared(start) != _shared(live):
+        _keep_plans(merged, start, folder, live)
         _update_archived(merged, start, folder, live)
         _mend(ds, folder)
+        mended = copy.deepcopy(folder)
+        _mend(Dataset(mended), folder)
+        if mended != folder:  # not our repair to make
+            merged = copy.deepcopy(_merge(mended, folder, merged))
+            ds = Dataset(merged)
     _keep_timer(ds, live)
     before, now = start["task"]["entities"], live["task"]["entities"]
     gone = [i for i in now if i in before and i not in folder["task"]["entities"]
@@ -49,19 +59,20 @@ def _shared(data):
 
 # --- merging values ------------------------------------------------------
 
-def _merge(start, folder, live):
+def _merge(start, folder, live, combine=None):
     if live == start:
         return folder
     if folder in (start, live):
         return live
     if isinstance(folder, dict) and isinstance(live, dict):
-        return _merge_dicts(start if isinstance(start, dict) else {}, folder, live)
+        return _merge_dicts(start if isinstance(start, dict) else {}, folder, live,
+                            combine or _COMBINE)
     if isinstance(folder, list) and isinstance(live, list):
         return _merge_lists(start if isinstance(start, list) else [], folder, live)
     return live
 
 
-def _merge_dicts(start, folder, live):
+def _merge_dicts(start, folder, live, combine):
     found = {}
     for key in list(folder) + [k for k in live if k not in folder]:
         was, theirs, mine = (side.get(key, _MISSING) for side in (start, folder, live))
@@ -73,12 +84,11 @@ def _merge_dicts(start, folder, live):
             # a plain field it dropped keeps its new value.
             if was is _MISSING or (mine != was and not isinstance(mine, dict)):
                 found[key] = mine
-        elif key == "timeSpent":
-            found[key] = _added_up(was, theirs, mine)
-        elif key == "timeSpentOnDay":
-            found[key] = _merge_days(was, theirs, mine)
+        elif key in combine:
+            found[key] = combine[key](was, theirs, mine)
         else:
-            found[key] = _merge(was, theirs, mine)
+            found[key] = _merge(was, theirs, mine,
+                                _COMBINE_SPANS if key == "timeTracking" else combine)
     return found
 
 
@@ -93,6 +103,14 @@ def _merge_days(start, folder, live):
     days = {day: _added_up(start.get(day), folder.get(day), live.get(day))
             for day in list(folder) + [d for d in live if d not in folder]}
     return {day: ms for day, ms in days.items() if ms}
+
+
+# Fields that hold a sum or a limit of both sides, not one side's value.
+_COMBINE = {"timeSpent": _added_up, "timeSpentOnDay": _merge_days}
+# A day of `timeTracking`: work start and end, breaks and their time.
+_COMBINE_SPANS = {"s": lambda _start, *both: min(filter(None, both), default=None),
+                  "e": lambda _start, *both: max(filter(None, both), default=None),
+                  "b": _added_up, "bt": _added_up}
 
 
 def _entry_key(entry):
@@ -124,16 +142,40 @@ def _merge_lists(start, folder, live):
 
 # --- keeping the dataset consistent --------------------------------------
 
+def _keep_plans(merged, start, folder, live):
+    """A task planned anew here keeps that plan whole: a day chosen here
+    beside a time chosen on the desktop would be two plans."""
+    before, theirs = start["task"]["entities"], folder["task"]["entities"]
+    for task_id, task in live["task"]["entities"].items():
+        was, found = before.get(task_id), merged["task"]["entities"].get(task_id)
+        if was and found and task_id in theirs and any(
+                task.get(k) != was.get(k) for k in _PLAN):
+            for key in _PLAN:
+                found.pop(key, None)
+                if key in task:
+                    found[key] = task[key]
+
+
 def _update_archived(merged, start, folder, live):
     """A task finished here meanwhile (Finish Day) takes the folder's
-    changes of it along into the archive."""
-    before, theirs = start["task"]["entities"], folder["task"]["entities"]
-    for name in ARCHIVES:
-        archived = merged[name]["task"]["entities"]
-        for task_id in archived:
-            if task_id in before and task_id in theirs and task_id not in live["task"]["entities"]:
-                archived[task_id] = copy.deepcopy(
-                    _merge(before[task_id], theirs[task_id], archived[task_id]))
+    changes of it along into the archive; finished on both sides it is
+    one task, in the folder's archive."""
+    theirs = folder["task"]["entities"]
+    for task_id, was in start["task"]["entities"].items():
+        if task_id in live["task"]["entities"]:
+            continue
+        here, there = _archive_with(live, task_id), _archive_with(folder, task_id)
+        if not here or not (there or task_id in theirs):
+            continue
+        task = _merge(was, folder[there]["task"]["entities"][task_id] if there
+                      else theirs[task_id], live[here]["task"]["entities"][task_id])
+        for name in ARCHIVES:
+            merged[name]["task"]["entities"].pop(task_id, None)
+        merged[there or here]["task"]["entities"][task_id] = copy.deepcopy(task)
+
+
+def _archive_with(data, task_id):
+    return next((name for name in ARCHIVES if task_id in data[name]["task"]["entities"]), None)
 
 
 def _mend(ds, folder):

@@ -12,7 +12,8 @@ import time
 
 import pytest
 
-from pensum.store import archive, contexts, notes, sections, tasks, tracking, validate
+from pensum.store import (archive, contexts, notes, planning, sections, tasks, tracking,
+                          validate)
 from pensum.store.dataset import Context, Dataset
 from pensum.sync import base as sync_base, merge, pending, reader, writer
 from pensum.sync.local import LocalFolder
@@ -144,6 +145,68 @@ def test_a_day_finished_meanwhile_takes_the_desktops_edit_along(start):
     assert kept["title"] == "Desktop title" and kept["isDone"] is True
 
 
+def _finish(ds, task_id, now=NOW):
+    tasks.set_done(ds, task_id, True, now)
+    archive.archive_tasks(ds, [task_id], now)
+
+
+def _archived(ds, task_id):
+    """The archives that hold the task."""
+    return [name for name in merge.ARCHIVES if task_id in ds.data[name]["task"]["entities"]]
+
+
+def test_a_task_finished_on_both_sides_is_archived_once(start):
+    tracking.add_time(start, start.a, 5 * MIN, NOW)
+    folder, live = both(start)
+    _finish(folder, start.a, NOW + 1)
+    _finish(live, start.a, NOW + 2)
+    ds, gone = merged(start, folder, live)
+    (name,) = _archived(ds, start.a)
+    assert ds.data[name]["task"]["entities"][start.a]["timeSpent"] == 5 * MIN and gone == []
+    # The desktop has moved it on to its other archive.
+    here, there = (folder.data[n]["task"] for n in (name, *(set(merge.ARCHIVES) - {name})))
+    there["entities"][start.a] = here["entities"].pop(start.a)
+    there["ids"].append(start.a)
+    here["ids"].remove(start.a)
+    assert len(_archived(merged(start, folder, live)[0], start.a)) == 1
+
+
+def test_work_start_end_and_breaks_of_both_sides(start):
+    folder, live = both(start)
+    tracking.add_time(folder, start.a, 60 * MIN, NOW)
+    tracking.add_time(live, start.a, MIN, NOW + 30 * MIN)
+    day = start.today(NOW)
+    for ds, count in ((folder, 2), (live, 1)):
+        ds.data["timeTracking"]["project"][start.home][day].update(b=count, bt=count * MIN)
+    ds, _gone = merged(start, folder, live)
+    assert ds.data["timeTracking"]["project"][start.home][day] == {
+        "s": NOW - 60 * MIN, "e": NOW + 30 * MIN, "b": 3, "bt": 3 * MIN}
+
+
+def test_a_task_planned_on_both_sides_has_the_plan_made_here(start):
+    folder, live = both(start)
+    planning.schedule_time(folder, start.a, "2026-12-23", 9, 0, NOW)
+    planning.schedule_day(live, start.a, "2026-12-24", NOW)
+    ds, _gone = merged(start, folder, live)
+    assert ds.tasks[start.a]["dueDay"] == "2026-12-24"
+    assert "dueWithTime" not in ds.tasks[start.a]
+    task = merged(start, live, folder)[0].tasks[start.a]
+    assert "dueDay" not in task and task["dueWithTime"]
+
+
+def test_what_the_folder_had_wrong_is_not_a_change_to_send(start):
+    """A stale id in Today's order and a list without `noteIds`: repaired
+    here they would block the next send."""
+    start.tag_entities["TODAY"]["taskIds"].append("stale")
+    start.project_entities[start.garden].pop("noteIds", None)
+    folder, live = both(start)
+    tasks.update(live, start.a, NOW + 1, title="Phone title")
+    ds, _gone = merged(start, folder, live)
+    assert ds.tasks[start.a]["title"] == "Phone title"
+    assert pending.changed_parts(folder.data, ds.data) == []
+    assert pending.count(folder.data, ds.data) == 1
+
+
 def _anything(ds, rng):
     """One random edit, as the pages make them."""
     top = [i for i, t in ds.tasks.items() if not t.get("parentId")]
@@ -159,7 +222,9 @@ def _anything(ds, rng):
                   lambda: tasks.set_done(ds, one, rng.random() < .5, NOW),
                   lambda: tasks.delete(ds, one),
                   lambda: tasks.move_to_project(ds, one, rng.choice(projects), NOW),
-                  lambda: tasks.set_backlog(ds, one, rng.random() < .5, NOW)]
+                  lambda: tasks.set_backlog(ds, one, rng.random() < .5, NOW),
+                  lambda: planning.schedule_day(ds, one, "2026-12-24", NOW),
+                  lambda: planning.schedule_time(ds, one, "2026-12-23", 9, 0, NOW)]
         if not ds.tasks[one].get("subTaskIds"):  # a parent can't be timed
             edits.append(lambda: tracking.add_time(ds, one, MIN, NOW))
     if top:
@@ -186,6 +251,10 @@ def test_whatever_both_sides_did_the_data_is_valid(start, seed):
     archived = {i for name in merge.ARCHIVES for i in ds.data[name]["task"]["entities"]}
     for side in (folder, live):
         assert set(side.tasks) - set(start.tasks) <= set(ds.tasks) | archived
+    # No task twice, none with two plans.
+    kept = [i for name in merge.ARCHIVES for i in ds.data[name]["task"]["entities"]]
+    assert len(set(kept)) == len(kept) and not set(kept) & set(ds.tasks)
+    assert not any(t.get("dueDay") and t.get("dueWithTime") for t in ds.tasks.values())
     # Every task is on the list of its project.
     for task in ds.tasks.values():
         if not task.get("parentId") and task.get("projectId"):

@@ -312,13 +312,19 @@ reload).
   folder's data (three-way: data at the start of the send, folder, data
   now): what one side changed is taken from it, changed on both the
   phone's newer value wins, lists of ids are merged entry by entry,
-  tracked time is added up. Deleted on either side stays deleted; an
+  tracked time and breaks are added up, a day's work runs from the
+  earlier start to the later end, and a task planned on both sides keeps
+  the phone's plan whole (day, time, reminder). Finished on both sides it
+  is archived once. Deleted on either side stays deleted; an
   edit of a task the folder no longer has counts as a conflict in the
   toast. What was added stays: a task whose list is gone goes to the
   default list, a subtask whose parent is gone becomes a task. The
   running timer (`currentTaskId`) is this device's and stays, unless its
   task is gone, done or a parent now. The base is the folder's data
-  without these edits, so they count as not sent.
+  without these edits, so they count as not sent. What the folder's data
+  already had wrong (a stale id in Today's order) is left as it is: a
+  repair would be a change that can't be sent and would block the next
+  send.
 
 Checked against a real Super Productivity (`run_sync.sh`, round 3,
 plain, compressed and encrypted, and split files): Pensum renames a
