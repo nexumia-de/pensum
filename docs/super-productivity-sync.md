@@ -337,6 +337,13 @@ reload).
   only the folder's sync settings here, which stay too. An import
   replaces the change as well, so its toast goes; the backup made before
   the import is the way back.
+- **One place** (`pensum/sync/merge_places.py`, review of #164): a menu
+  folder's lists and a section's tasks are merged entry by entry, so a
+  list or task moved on both sides, or moved after its folder or section
+  was deleted and then put back by Undo, was in both places. Now it is
+  only where it was moved here (for Undo: where it is now), and not in a
+  section of a list or of Today it has left. What one side's data
+  already had wrong stays, as above.
 
 Checked against a real Super Productivity (`run_sync.sh`, round 3,
 plain, compressed and encrypted, and split files): Pensum renames a

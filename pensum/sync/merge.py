@@ -7,7 +7,8 @@ now).
 - What only one side changed is taken from that side. Changed on both,
   the live value wins (it is the newest edit); objects are merged key by
   key, lists of ids entry by entry, tracked time is added up. When a
-  task is planned (day, time, reminder) is one value.
+  task is planned (day, time, reminder) is one value, as is the menu
+  folder a list is in and the section a task is in.
 - Deleted on either side stays deleted, as for a conflicting send
   (#153): `gone` names the tasks edited here that the folder no longer
   has. What was *added* on one side is never lost: a new task whose
@@ -27,7 +28,7 @@ import json
 
 from pensum.store import tasks as store_tasks
 from pensum.store.dataset import Dataset
-from pensum.sync import pending
+from pensum.sync import merge_places, pending
 
 _MISSING = object()
 ARCHIVES = ("archiveYoung", "archiveOld")
@@ -65,6 +66,7 @@ def _merged(start, folder, live, present):
         return merged
     _keep_plans(merged, start, folder, live)
     _update_archived(merged, start, folder, live)
+    merge_places.keep(merged, start, live, present)
     _mend(Dataset(merged), present)
     mended = copy.deepcopy(present)
     _mend(Dataset(mended), present)
@@ -271,7 +273,10 @@ def _mend_lists(ds, expected):
                 and section.get("contextId") not in ds.project_entities:
             del sections["entities"][section_id]
         else:
-            section["taskIds"] = [i for i in section.get("taskIds") or () if i in tasks]
+            section["taskIds"] = [
+                i for i in section.get("taskIds") or () if i in tasks and (
+                    section.get("contextType") != "PROJECT"
+                    or tasks[i].get("projectId") == section["contextId"])]
     sections["ids"] = [i for i in sections["ids"] if i in sections["entities"]]
 
 

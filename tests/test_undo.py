@@ -9,13 +9,13 @@ import time
 
 import pytest
 
-from pensum.store import (archive, attachments, contexts, menu_tree, notes, sections, tasks,
-                          tracking, validate)
+from pensum.store import (archive, attachments, contexts, menu_tree, notes, planning, sections,
+                          tasks, tracking, validate)
 from pensum.store.dataset import Context, Dataset
 from pensum.sync import merge, pending, reader
 
 from test_sync_merge import (MIN, NOW, _anything, _desktop_title, _during_the_send, _open_tasks,
-                             page, start)  # noqa: F401
+                             page, places, start)  # noqa: F401
 
 
 def changed(ds, change):
@@ -93,6 +93,55 @@ def test_a_task_of_a_list_deleted_since_goes_to_the_inbox(filled):
     assert filled.a in ds.project_entities[ds.default_project_id()]["taskIds"]
 
 
+def test_a_list_moved_since_is_only_where_it_was_moved(filled):
+    before, after = changed(filled, CHANGES["folder"])
+    other = menu_tree.add_folder(filled, "project", "Other")["id"]
+    menu_tree.move_to_folder(filled, "project", filled.home, other)
+    ds = taken_back(before, after, filled.data)
+    assert {i for i, _n, _d in menu_tree.folders(ds, "project")} == {filled.folder, other}
+    assert menu_tree.folder_of(ds, "project", filled.home) == other
+    assert places(ds.data) == {}
+
+
+def test_a_list_deleted_since_is_not_in_its_folder(filled):
+    before, after = changed(filled, CHANGES["folder"])
+    contexts.delete_project(filled, filled.home)
+    ds = taken_back(before, after, filled.data)
+    assert menu_tree.folder_of(ds, "project", filled.home) is None
+
+
+def _in_a_section(ds, context):
+    """A second section, and `ds.a` in the first, which is deleted."""
+    first, second = (sections.add(ds, context, name)["id"] for name in ("First", "Second"))
+    sections.place(ds, first, ds.a)
+    return (first, second, *changed(ds, lambda ds: sections.delete(ds, first)))
+
+
+def test_a_task_moved_since_is_only_in_its_new_section(filled):
+    home = Context("project", filled.home)
+    first, second, before, after = _in_a_section(filled, home)
+    sections.place(filled, second, filled.a)
+    ds = taken_back(before, after, filled.data)
+    assert first in ds.data["section"]["entities"] and places(ds.data) == {}
+    assert sections.section_of(ds, home, filled.a)["id"] == second
+
+
+def test_a_task_that_left_the_list_since_is_not_in_its_section(filled):
+    first, _second, before, after = _in_a_section(filled, Context("project", filled.home))
+    tasks.move_to_project(filled, filled.a, filled.garden, NOW)
+    ds = taken_back(before, after, filled.data)
+    assert ds.data["section"]["entities"][first]["taskIds"] == []
+
+
+def test_a_task_that_left_today_since_is_not_in_its_section(filled):
+    planning.schedule_day(filled, filled.a, filled.today(NOW), NOW)
+    first, _second, before, after = _in_a_section(filled, Context.today())
+    assert filled.a in filled.tag_entities["TODAY"]["taskIds"]
+    planning.schedule_day(filled, filled.a, None, NOW)
+    ds = taken_back(before, after, filled.data)
+    assert ds.data["section"]["entities"][first]["taskIds"] == []
+
+
 def test_the_time_booked_since_stays(filled):
     """On the parent of the deleted subtask's brother."""
     other = tasks.add_subtask(filled, filled.c, "other", NOW)["id"]
@@ -143,6 +192,7 @@ def test_whatever_came_since_the_data_is_valid(filled, seed):
     kept = [i for name in merge.ARCHIVES for i in ds.data[name]["task"]["entities"]]
     assert len(set(kept)) == len(kept) and not set(kept) & set(ds.tasks)
     assert not any(t.get("dueDay") and t.get("dueWithTime") for t in ds.tasks.values())
+    assert places(ds.data) == {}
     # No task added since is lost.
     since = set(Dataset(now).tasks) - set(after["task"]["entities"]) - ids
     assert since <= set(ds.tasks) | set(kept)
