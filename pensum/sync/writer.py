@@ -20,16 +20,18 @@ Planner and one Super Productivity on a v2 or v3 folder.
   The file is replaced only if it is still the version read (WebDAV
   If-Match, else the content compared).
 - When the folder changed since the base, the changes since are in
-  `recentOps`; if one of them changes or removes a task Day Planner
-  changed (`changes.task_ids`: also a deleted project's tasks and the
-  subtasks of a deleted or archived parent), or such a task is no
-  longer in the folder, nothing is sent (a conflict; read and import
-  the folder first).
+  `recentOps`; Day Planner's edit of a task one of them changes or
+  removes (`changes.task_ids`: also a deleted project's tasks and the
+  subtasks of a deleted or archived parent), or of a task no longer in
+  the folder, is a conflict: that edit is dropped (the folder's task
+  wins, #153) and the other edits are sent. `Sent.dropped` names the
+  dropped edits; `restore` puts them back as new edits (the sync page's
+  Undo).
 No GTK."""
 import copy
 import secrets
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pensum.i18n import _
 from pensum.sync import SyncError, changes as folder_changes, envelope, reader, replay
@@ -51,6 +53,7 @@ class Sent:
     count: int
     sync_version: int
     data: dict  # the folder's dataset after the send, as Day Planner reads it
+    dropped: list = field(default_factory=list)  # [(task id, {field: value})] not sent
 
 
 def new_client_id():
@@ -144,6 +147,7 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
     SyncError when the folder can't be read or written."""
     now_ms = int(time.time() * 1000) if now_ms is None else now_ms
     changes, blocked = local_changes(base, local)
+    dropped = []
     if blocked:
         raise Blocked(_("Day Planner can send only changed titles, notes, done "
                         "states and estimates so far. Not sendable: {reasons}. "
@@ -167,12 +171,13 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         if (payload.get("oldestOpSyncVersion") or 1) > base_version + 1:
             raise Blocked(_("The sync folder changed more than it keeps track of. "
                             "Read it and import it first."))
-        mine = {task_id for task_id, _c in changes}
         base_tasks = base["task"]["entities"]
-        touched = set().union(*(folder_changes.task_ids(op, base_tasks) for op in since))
-        if touched & mine or not mine <= set(_folder_tasks(source, password, name, payload)):
-            raise Blocked(_("Super Productivity changed the same tasks. Read the "
-                            "folder and import it first."))
+        conflicts = set().union(*(folder_changes.task_ids(op, base_tasks) for op in since))
+        present = _folder_tasks(source, password, name, payload)
+        dropped = [c for c in changes if c[0] in conflicts or c[0] not in present]
+        changes = [c for c in changes if c[0] not in conflicts and c[0] in present]
+        if not changes:  # nothing left to write: take the folder as it is
+            return Sent(0, current, reader.read(source, password).data, dropped)
     ops, clock = build_ops(changes, payload.get("vectorClock"), client_id,
                            payload.get("schemaVersion") or 1, now_ms)
     new = copy.deepcopy(payload)
@@ -184,4 +189,15 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
         new["state"] = replay.apply(payload["state"], ops, now_ms)
     source.write(name, envelope.encode(new, model, compressed, encrypted, password), version)
     data = reader.read(source, password).data
-    return Sent(len(ops), new_version, data)
+    return Sent(len(ops), new_version, data, dropped)
+
+
+def restore(data, dropped, now_ms=None):
+    """`data` with the dropped edits applied again, as Super Productivity
+    applies an `updateTask`, to the tasks it still has (a task the folder
+    deleted stays deleted). The base being the folder, they are new
+    edits, sent with the next send."""
+    tasks = data["task"]["entities"]
+    ops, _clock = build_ops([c for c in dropped if c[0] in tasks], {}, "restore", 1,
+                            now_ms or int(time.time() * 1000))
+    return replay.apply(data, ops, now_ms) if ops else data
