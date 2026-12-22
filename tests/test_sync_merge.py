@@ -12,10 +12,10 @@ import time
 
 import pytest
 
-from pensum.store import (archive, contexts, notes, planning, sections, tasks, tracking,
-                          validate)
+from pensum.store import (archive, contexts, menu_tree, notes, planning, sections, tasks,
+                          tracking, validate)
 from pensum.store.dataset import Context, Dataset
-from pensum.sync import base as sync_base, merge, pending, reader, writer
+from pensum.sync import base as sync_base, merge, merge_places, pending, reader, writer
 from pensum.sync.local import LocalFolder
 
 from conftest import FIXTURES
@@ -194,6 +194,25 @@ def test_a_task_planned_on_both_sides_has_the_plan_made_here(start):
     assert "dueDay" not in task and task["dueWithTime"]
 
 
+def places(data):
+    """Where lists and tasks are, for those in more than one place."""
+    return {item: found for item, found in merge_places.placed(data).items() if len(found) > 1}
+
+
+def test_a_list_and_a_task_moved_on_both_sides_are_where_they_were_moved_here(start):
+    home = Context("project", start.home)
+    one, two = (menu_tree.add_folder(start, "project", name)["id"] for name in ("One", "Two"))
+    first, second = (sections.add(start, home, name)["id"] for name in ("First", "Second"))
+    folder, live = both(start)
+    for ds, menu_folder, section in ((folder, one, first), (live, two, second)):
+        menu_tree.move_to_folder(ds, "project", start.home, menu_folder)
+        sections.place(ds, section, start.a)
+    ds, _gone = merged(start, folder, live)
+    assert places(ds.data) == {}
+    assert menu_tree.folder_of(ds, "project", start.home) == two
+    assert sections.section_of(ds, home, start.a)["id"] == second
+
+
 def test_what_the_folder_had_wrong_is_not_a_change_to_send(start):
     """A stale id in Today's order and a list without `noteIds`: repaired
     here they would block the next send."""
@@ -216,7 +235,13 @@ def _anything(ds, rng):
     edits = [lambda: tasks.add_task(ds, "new", Context("project", rng.choice(projects)), NOW),
              lambda: contexts.add_project(ds, "list"),
              lambda: sections.add(ds, Context("project", rng.choice(projects)), "section"),
-             lambda: notes.add(ds, rng.choice(projects), "note")]
+             lambda: notes.add(ds, rng.choice(projects), "note"),
+             lambda: menu_tree.add_folder(ds, "project", "folder")]
+    folders = [i for i, _name, _depth in menu_tree.folders(ds, "project")]
+    if folders:
+        edits += [lambda: menu_tree.move_to_folder(ds, "project", rng.choice(projects),
+                                                   rng.choice(folders + [None])),
+                  lambda: menu_tree.delete_folder(ds, "project", rng.choice(folders))]
     if one:
         edits += [lambda: tasks.update(ds, one, title=str(rng.random())),
                   lambda: tasks.set_done(ds, one, rng.random() < .5, NOW),
@@ -227,6 +252,13 @@ def _anything(ds, rng):
                   lambda: planning.schedule_time(ds, one, "2026-12-23", 9, 0, NOW)]
         if not ds.tasks[one].get("subTaskIds"):  # a parent can't be timed
             edits.append(lambda: tracking.add_time(ds, one, MIN, NOW))
+    task = ds.tasks[rng.choice(top)] if top else {}
+    placed = Context("project", task.get("projectId"))
+    if sections.of_context(ds, placed):
+        source = sections.section_of(ds, placed, task["id"])
+        edits += [lambda: sections.place(ds, rng.choice(sections.of_context(ds, placed))["id"],
+                                         task["id"], None, source and source["id"]),
+                  lambda: sections.delete(ds, sections.of_context(ds, placed)[0]["id"])]
     if top:
         edits += [lambda: tasks.add_subtask(ds, rng.choice(top), "sub", NOW),
                   lambda: archive.archive_tasks(ds, [rng.choice(top)], NOW)]
@@ -255,6 +287,7 @@ def test_whatever_both_sides_did_the_data_is_valid(start, seed):
     kept = [i for name in merge.ARCHIVES for i in ds.data[name]["task"]["entities"]]
     assert len(set(kept)) == len(kept) and not set(kept) & set(ds.tasks)
     assert not any(t.get("dueDay") and t.get("dueWithTime") for t in ds.tasks.values())
+    assert places(ds.data) == {}
     # Every task is on the list of its project.
     for task in ds.tasks.values():
         if not task.get("parentId") and task.get("projectId"):

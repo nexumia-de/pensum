@@ -81,5 +81,6 @@ pensum/ui/task_row.py
 pensum/ui/time_dialog.py
 pensum/ui/time_picker.py
 pensum/ui/tracker_bar.py
+pensum/ui/undo.py
 pensum/ui/worklog_page.py
 pensum/window.py

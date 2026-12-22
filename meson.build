@@ -77,6 +77,7 @@ python.install_sources(
   'pensum/sync/keyring.py',
   'pensum/sync/local.py',
   'pensum/sync/merge.py',
+  'pensum/sync/merge_places.py',
   'pensum/sync/pending.py',
   'pensum/sync/reader.py',
   'pensum/sync/replace.py',
@@ -202,6 +203,7 @@ python.install_sources(
   'pensum/ui/task_page.py',
   'pensum/ui/task_row.py',
   'pensum/ui/tracker_bar.py',
+  'pensum/ui/undo.py',
   'pensum/ui/worklog_page.py',
   subdir: 'pensum' / 'ui',
 )

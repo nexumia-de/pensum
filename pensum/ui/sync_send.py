@@ -128,6 +128,7 @@ def _done(page, key, result, local):
         result.dropped = _still_dropped(result.dropped, gone, local, live)
         window.ds.data.clear()
         window.ds.data.update(merged)
+        window.undos.folder_taken(local, result.data)
         window.changed()
         window.flush()
         sent_now(page, key, result.sync_version, bool(result.count))

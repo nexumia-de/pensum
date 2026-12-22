@@ -133,6 +133,11 @@ keep the title, back and the menu ([adaptive rule 10](../../phosh-toolkit/docs/a
   as a reminder next to the Reminder row (#123).
 - **Undo**: deleting a task or a list and Finish Day act at once and
   show a toast with Undo (GNOME HIG: undo instead of confirmation).
+  Undo takes back only that change (`pensum/ui/undo.py`, #162): what a
+  sync or the user changed since stays, a deleted task comes back as the
+  sync folder has it now, and the timer goes on (one the change itself
+  stopped runs again, unless another was started since). An import
+  replaces everything, so it closes such a toast.
   Import still asks first; it replaces everything. When the current data
   has changes the file lacks, the question becomes a warning with counts
   ("Import Older Data?", "3 tasks and 1 journey entry would be lost",
