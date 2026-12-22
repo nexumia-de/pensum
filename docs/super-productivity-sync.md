@@ -325,6 +325,18 @@ reload).
   already had wrong (a stale id in Today's order) is left as it is: a
   repair would be a change that can't be sent and would block the next
   send.
+- **Undo after a sync** (#162): the Undo of a deletion or Finish Day used
+  to put back a copy of the whole dataset, and with it took back what a
+  send had brought in meanwhile. Now `merge.take_back` runs the same
+  merge the other way round: start is the data right after the change,
+  one side the data from before it, the other the data now, which wins
+  where both changed something. While the toast is shown, both copies
+  get the folder's data like Day Planner's own (`onto_folder`), so a
+  task deleted during a send comes back with the desktop's newer edits
+  and does not count as a change to send. Replace Sync Folder changes
+  only the folder's sync settings here, which stay too. An import
+  replaces the change as well, so its toast goes; the backup made before
+  the import is the way back.
 
 Checked against a real Super Productivity (`run_sync.sh`, round 3,
 plain, compressed and encrypted, and split files): Pensum renames a
@@ -332,8 +344,9 @@ task, sets its estimate and marks another done; Super Productivity
 adds a task without having synced (so its upload is concurrent), syncs
 with no sync error, and its export and Today show Pensum's three edits
 and its own task. Unit tests: `tests/test_sync_write.py` and, for edits
-made during a send, `tests/test_sync_merge.py` (a local folder; edits
-during a send are not part of the real-app round).
+made during a send, `tests/test_sync_merge.py`, for Undo
+`tests/test_undo.py` (a local folder; edits during a send are not part
+of the real-app round).
 
 ## Replacing the folder's data (#130)
 

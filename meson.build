@@ -202,6 +202,7 @@ python.install_sources(
   'pensum/ui/task_page.py',
   'pensum/ui/task_row.py',
   'pensum/ui/tracker_bar.py',
+  'pensum/ui/undo.py',
   'pensum/ui/worklog_page.py',
   subdir: 'pensum' / 'ui',
 )

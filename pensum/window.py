@@ -72,6 +72,8 @@ class Window(Adw.ApplicationWindow):
         content.add_bottom_bar(self.tracker_bar)
         self.toasts = Adw.ToastOverlay(child=content)
         self.set_content(self.toasts)
+        from pensum.ui.undo import Undos
+        self.undos = Undos(self)
 
         breakpoint = Adw.Breakpoint.new(
             Adw.BreakpointCondition.parse("max-width: 600sp"))
@@ -121,6 +123,7 @@ class Window(Adw.ApplicationWindow):
     def replace_dataset(self, ds):
         """After an import: show the new data from the start."""
         self.timer.stop()
+        self.undos.forget()
         self.ds = ds
         self.day_watch.start_day()
         self.timer.resume()
@@ -203,25 +206,9 @@ class Window(Adw.ApplicationWindow):
         return GLib.SOURCE_REMOVE
 
     def undoable(self, message, change):
-        """Make a change now and show a toast whose Undo puts the whole
-        dataset back as it was before."""
-        import copy
-        self.timer.book()
-        before = copy.deepcopy(self.ds.data)
-        change()
-        self.changed()
-        toast = Adw.Toast(title=GLib.markup_escape_text(message), button_label=_("Undo"),
-                          priority=Adw.ToastPriority.HIGH)
-
-        def undo(*_):
-            self.ds.data.clear()
-            self.ds.data.update(before)
-            self.timer.resume()
-            self.changed()
-
-        toast.connect("button-clicked", undo)
-        self.toasts.add_toast(toast)
-        return toast
+        """Make a change now and show a toast whose Undo takes it back
+        (pensum.ui.undo)."""
+        return self.undos.make(message, change)
 
     def toast(self, message, button=None):
         """A toast; `button` is (label, on_click) for one action."""

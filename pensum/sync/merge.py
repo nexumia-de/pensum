@@ -18,6 +18,9 @@ now).
 - The result refers to nothing missing (pensum.store.validate). What
   the folder's data already had wrong stays as it is: a repair would be
   a change that Send Changes can't send.
+
+The same merge takes back one change (`take_back`, the Undo of
+pensum.ui.undo, #162).
 No GTK."""
 import copy
 import json
@@ -34,22 +37,40 @@ _PLAN = ("dueDay", "dueWithTime", "remindAt")
 def onto_folder(start, folder, live):
     """(the merged dataset, [ids of tasks edited in `live` that `folder`
     no longer has]). The arguments stay as they are."""
-    merged = copy.deepcopy(_merge(_shared(start), folder, _shared(live)))
-    ds = Dataset(merged)
-    if _shared(start) != _shared(live):
-        _keep_plans(merged, start, folder, live)
-        _update_archived(merged, start, folder, live)
-        _mend(ds, folder)
-        mended = copy.deepcopy(folder)
-        _mend(Dataset(mended), folder)
-        if mended != folder:  # not our repair to make
-            merged = copy.deepcopy(_merge(mended, folder, merged))
-            ds = Dataset(merged)
-    _keep_timer(ds, live)
+    merged = _merged(start, folder, live, folder)
+    _keep_timer(Dataset(merged), live)
     before, now = start["task"]["entities"], live["task"]["entities"]
     gone = [i for i in now if i in before and i not in folder["task"]["entities"]
             and pending.own(now[i]) != pending.own(before[i])]
     return merged, gone
+
+
+def take_back(before, after, now):
+    """`now` without one change: `before` and `after` are the data right
+    before and after it. What was changed since stays, also where the
+    change had touched it. The timer goes on as it is now; only one the
+    change itself stopped runs again, when none was started since. The
+    arguments stay as they are."""
+    merged = _merged(after, before, now, now)
+    timer = before if _timer(now) == _timer(after) else now
+    _keep_timer(Dataset(merged), timer)
+    return merged
+
+
+def _merged(start, folder, live, present):
+    """The three-way merge; `present` is the side whose own faults stay
+    as they are."""
+    merged = copy.deepcopy(_merge(_shared(start), folder, _shared(live)))
+    if _shared(start) == _shared(live):
+        return merged
+    _keep_plans(merged, start, folder, live)
+    _update_archived(merged, start, folder, live)
+    _mend(Dataset(merged), present)
+    mended = copy.deepcopy(present)
+    _mend(Dataset(mended), present)
+    if mended != present:  # not our repair to make
+        merged = copy.deepcopy(_merge(mended, present, merged))
+    return merged
 
 
 def _shared(data):
@@ -178,11 +199,11 @@ def _archive_with(data, task_id):
     return next((name for name in ARCHIVES if task_id in data[name]["task"]["entities"]), None)
 
 
-def _mend(ds, folder):
+def _mend(ds, present):
     """What one side added to or left in something the other deleted, and
-    a task both sides moved."""
+    a task both sides moved; `present` as in `_merged`."""
     data, tasks, projects = ds.data, ds.tasks, ds.project_entities
-    folder_tasks = folder["task"]["entities"]
+    present_tasks = present["task"]["entities"]
     for slice_ in [s for s in data.values() if isinstance(s, dict)] + [
             data[name]["task"] for name in ARCHIVES]:
         if isinstance(slice_.get("ids"), list) and isinstance(slice_.get("entities"), dict):
@@ -193,7 +214,7 @@ def _mend(ds, folder):
     default = ds.default_project_id()
     for task in tasks.values():
         _mend_task(ds, task, default)
-    changed = [i for i in tasks if tasks[i] != folder_tasks.get(i)]
+    changed = [i for i in tasks if tasks[i] != present_tasks.get(i)]
     for task_id in changed:
         for sub in ds.subtasks(tasks[task_id]):
             if tasks[task_id].get("projectId"):
@@ -202,7 +223,7 @@ def _mend(ds, folder):
         for entity in data[kind]["entities"].values():
             if entity.get("projectId") and entity["projectId"] not in projects:
                 entity["projectId"] = default
-    listed = {i for p in folder["project"]["entities"].values()
+    listed = {i for p in present["project"]["entities"].values()
               for i in (p.get("taskIds") or []) + (p.get("backlogTaskIds") or [])}
     _mend_lists(ds, listed | set(changed))
     for parent_id in {tasks[i].get("parentId") for i in changed} | {
@@ -252,6 +273,10 @@ def _mend_lists(ds, expected):
         else:
             section["taskIds"] = [i for i in section.get("taskIds") or () if i in tasks]
     sections["ids"] = [i for i in sections["ids"] if i in sections["entities"]]
+
+
+def _timer(data):
+    return [data["task"].get(key) for key in pending.LOCAL_ONLY["task"]]
 
 
 def _keep_timer(ds, live):
