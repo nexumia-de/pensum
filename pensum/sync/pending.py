@@ -54,7 +54,8 @@ def changed_parts(base, local):
             and without_local(base.get(name), name) != without_local(local.get(name), name)]
 
 
-def _own(task):
+def own(task):
+    """A task without what only follows an edit."""
     return task and {k: v for k, v in task.items() if k not in FOLLOWS}
 
 
@@ -63,6 +64,6 @@ def count(base, local):
     part (lists, planned days, …) that changed."""
     before = base.get("task", {}).get("entities") or {}
     after = local.get("task", {}).get("entities") or {}
-    tasks = sum(1 for i in set(before) | set(after) if _own(before.get(i)) != _own(after.get(i)))
+    tasks = sum(1 for i in set(before) | set(after) if own(before.get(i)) != own(after.get(i)))
     parts = {_PARTS.get(name, name) for name in changed_parts(base, local)}
     return tasks + len(parts)

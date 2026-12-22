@@ -1,6 +1,7 @@
 """Sending Day Planner's task edits to the sync folder from the sync page
 (#30, pensum.sync.writer): **Send Changes** works in a thread and then
-takes the folder's data as Day Planner's, so both show the same; the
+takes the folder's data as Day Planner's, so both show the same; edits
+made meanwhile and the running timer stay (#160, pensum.sync.merge). The
 base for the next send is kept (pensum.sync.base). An edit of a task
 Super Productivity changed too is not sent; a toast says so and its
 Undo puts the edit back (#153). Changes that can't be sent one by one
@@ -14,8 +15,7 @@ import threading
 from gi.repository import GLib
 
 from pensum.i18n import _
-from pensum.store.dataset import Dataset
-from pensum.sync import SyncError, base, reader, replace, writer
+from pensum.sync import SyncError, base, merge, reader, replace, writer
 
 log = logging.getLogger("pensum.sync")
 
@@ -69,9 +69,9 @@ def send(page, wait=False):
         except SyncError as error:
             result = error
         if wait:
-            _done(page, key, result)
+            _done(page, key, result, local)
         else:
-            GLib.idle_add(_done, page, key, result)
+            GLib.idle_add(_done, page, key, result, local)
 
     if wait:
         work()
@@ -108,7 +108,8 @@ def _stale_base(source, password, found=None):
     return base.of(snapshot)
 
 
-def _done(page, key, result):
+def _done(page, key, result, local):
+    """Back in the main loop; `local` is Day Planner's data as sent."""
     window = page.window
     page.set_busy(False)
     if isinstance(result, writer.Blocked) and result.reasons:
@@ -122,12 +123,16 @@ def _done(page, key, result):
         page._show_error(str(result))
         return GLib.SOURCE_REMOVE
     if result.count or result.dropped:
+        live = dict(window.ds.data)
+        merged, gone = merge.onto_folder(local, result.data, live)
+        result.dropped = _still_dropped(result.dropped, gone, local, live)
         window.ds.data.clear()
-        window.ds.data.update(Dataset(result.data).data)
+        window.ds.data.update(merged)
         window.changed()
         window.flush()
         sent_now(page, key, result.sync_version, bool(result.count))
-        keep_base(window, key, result.sync_version, result.clock)
+        # The folder's data, not Day Planner's: edits made meanwhile are unsent.
+        keep_base(window, key, result.sync_version, result.clock, result.data)
     page.update_status()
     if result.dropped:
         _toast_dropped(window, result)
@@ -138,6 +143,19 @@ def _done(page, key, result):
     log.info("sent %d changes, dropped %d, syncVersion %d", result.count,
              len(result.dropped), result.sync_version)
     return GLib.SOURCE_REMOVE
+
+
+def _still_dropped(dropped, gone, local, live):
+    """The edits not sent, with those made meanwhile to tasks the folder no
+    longer has (`gone`). A field edited again meanwhile already has its
+    newer value: Undo must not put the older one back."""
+    before, now = local["task"]["entities"], live["task"]["entities"]
+    found = []
+    for task_id, change in dropped:
+        old, new = before.get(task_id) or {}, now.get(task_id) or {}
+        found.append((task_id, {k: v for k, v in change.items() if old.get(k) == new.get(k)}))
+    known = {task_id for task_id, _change in dropped}
+    return found + [(task_id, {}) for task_id in gone if task_id not in known]
 
 
 def _conflict_text(dropped):
@@ -151,12 +169,13 @@ def _toast_dropped(window, result):
     """#153: edits of tasks Super Productivity changed too were not sent;
     Undo puts them back as new edits (writer.restore) for the next send."""
     message = _conflict_text(len(result.dropped))
-    if not any(task_id in window.ds.tasks for task_id, _c in result.dropped):
+    dropped = [(task_id, change) for task_id, change in result.dropped if change]
+    if not any(task_id in window.ds.tasks for task_id, _c in dropped):
         window.toast(message)
         return
 
     def undo():
-        restored = writer.restore(window.ds.data, result.dropped)
+        restored = writer.restore(window.ds.data, dropped)
         window.ds.data.clear()
         window.ds.data.update(restored)
         window.changed()

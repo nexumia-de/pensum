@@ -48,6 +48,10 @@ Productivity, or many clients.
    edit is dropped and the other edits are sent, with a toast whose Undo
    puts the edit back for the next send (#153; before, nothing was
    written and the import that followed lost every unsent edit).
+   An edit made while the send runs is not a conflict (#160, decided by
+   the firm): it is newer than what the send saw, so it stays on top of
+   the folder's data as an unsent change; only a task the desktop
+   deleted stays deleted.
 5. **Sending is an explicit action** (Send Changes on the sync page),
    not a background sync, until the first kinds have been used by the
    owner ([owner checks](../owner-checks.md)).
