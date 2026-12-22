@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:53+0100\n"
+"POT-Creation-Date: 2026-12-22 13:09+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -451,8 +451,8 @@ msgstr ""
 "schreiben)."
 
 #: pensum/sync/github.py:101 pensum/sync/github.py:182
-#: pensum/sync/github.py:199 pensum/sync/local.py:27 pensum/sync/webdav.py:74
-#: pensum/sync/webdav.py:86
+#: pensum/sync/github.py:199 pensum/sync/local.py:27 pensum/sync/replace.py:110
+#: pensum/sync/webdav.py:74 pensum/sync/webdav.py:86
 msgid "The sync folder changed while sending. Try again."
 msgstr "Der Sync-Ordner hat sich beim Senden geändert. Versuch es noch einmal."
 
@@ -494,6 +494,74 @@ msgstr "Der Ordner existiert nicht."
 msgid "A sync file can't be read: {reason}"
 msgstr "Eine Sync-Datei kann nicht gelesen werden: {reason}"
 
+#: pensum/sync/pending.py:12
+msgid "finished days"
+msgstr "abgeschlossene Tage"
+
+#: pensum/sync/pending.py:13 pensum/sync/pending.py:24
+msgid "planned days"
+msgstr "geplante Tage"
+
+#: pensum/sync/pending.py:13
+msgid "menu folders"
+msgstr "Menü-Ordner"
+
+#: pensum/sync/pending.py:14 pensum/sync/pending.py:22
+msgid "lists"
+msgstr "Listen"
+
+#: pensum/sync/pending.py:15 pensum/sync/pending.py:21
+msgid "tracked time"
+msgstr "erfasste Zeit"
+
+#: pensum/sync/pending.py:15 pensum/sync/pending.py:26
+msgid "repeating tasks"
+msgstr "wiederkehrende Aufgaben"
+
+#: pensum/sync/pending.py:16
+msgid "notes"
+msgstr "Notizen"
+
+#: pensum/sync/pending.py:16
+msgid "sections"
+msgstr "Abschnitte"
+
+#: pensum/sync/pending.py:16 pensum/sync/pending.py:25
+msgid "reminders"
+msgstr "Erinnerungen"
+
+#: pensum/sync/pending.py:17
+msgid "counters"
+msgstr "Zähler"
+
+#: pensum/sync/pending.py:17
+msgid "daily summaries"
+msgstr "Tageszusammenfassungen"
+
+#: pensum/sync/pending.py:18
+msgid "settings"
+msgstr "Einstellungen"
+
+#: pensum/sync/pending.py:23
+msgid "subtasks"
+msgstr "Unteraufgaben"
+
+#: pensum/sync/pending.py:26
+msgid "attachments"
+msgstr "Anhänge"
+
+#: pensum/sync/pending.py:28
+msgid "other data"
+msgstr "andere Daten"
+
+#: pensum/sync/pending.py:29
+msgid "other task details"
+msgstr "andere Angaben zu Aufgaben"
+
+#: pensum/sync/pending.py:30
+msgid "new or deleted tasks"
+msgstr "neue oder gelöschte Aufgaben"
+
 #: pensum/sync/reader.py:54
 msgid ""
 "The folder was written by Super Productivity 16 or older. Sync it with a "
@@ -502,7 +570,7 @@ msgstr ""
 "Der Ordner wurde von Super Productivity 16 oder älter geschrieben. "
 "Synchronisiere ihn zuerst mit einem aktuellen Super Productivity."
 
-#: pensum/sync/reader.py:57 pensum/sync/writer.py:163
+#: pensum/sync/reader.py:57 pensum/sync/replace.py:77 pensum/sync/writer.py:167
 msgid "No Super Productivity sync files in this folder."
 msgstr "In diesem Ordner liegen keine Sync-Dateien von Super Productivity."
 
@@ -527,10 +595,22 @@ msgstr "Der Schnappschuss von Surgical Sync fehlt."
 msgid "The sync file holds no data."
 msgstr "Die Sync-Datei enthält keine Daten."
 
-#: pensum/sync/reader.py:120
+#: pensum/sync/reader.py:123
 #, python-brace-format
 msgid "The synced data can't be opened: {reason}"
 msgstr "Die synchronisierten Daten lassen sich nicht öffnen: {reason}"
+
+#: pensum/sync/replace.py:81 pensum/sync/writer.py:171
+msgid "The folder was moved to split sync files; read it again."
+msgstr "Der Ordner nutzt jetzt geteilte Sync-Dateien; lies ihn noch einmal."
+
+#: pensum/sync/replace.py:83
+msgid ""
+"The sync folder has changes Day Planner has not imported. Replacing it would "
+"lose them."
+msgstr ""
+"Der Sync-Ordner hat Änderungen, die Day Planner noch nicht importiert hat. "
+"Ersetzen würde sie verlieren."
 
 #: pensum/sync/replay/__init__.py:21
 #, python-brace-format
@@ -560,35 +640,16 @@ msgstr "Der Server hat mit {code} geantwortet."
 msgid "Can't reach the server."
 msgstr "Der Server ist nicht erreichbar."
 
-#: pensum/sync/writer.py:86
-#, python-brace-format
-msgid "changes in {part}"
-msgstr "Änderungen in {part}"
-
-#: pensum/sync/writer.py:89
-msgid "tasks added or deleted"
-msgstr "hinzugefügte oder gelöschte Aufgaben"
-
-#: pensum/sync/writer.py:96
-#, python-brace-format
-msgid "a task's {fields}"
-msgstr "{fields} einer Aufgabe"
-
-#: pensum/sync/writer.py:152
+#: pensum/sync/writer.py:156
 #, python-brace-format
 msgid ""
 "Day Planner can send only changed titles, notes, done states and estimates "
-"so far. Not sendable: {reasons}. Export a backup to keep them."
+"one by one. Not sendable: {reasons}."
 msgstr ""
-"Day Planner kann bisher nur geänderte Titel, Notizen, Erledigt-Zustände und "
-"Schätzungen senden. Nicht sendbar: {reasons}. Exportiere eine Sicherung, um "
-"sie zu behalten."
+"Day Planner kann bisher nur geänderte Titel, Notizen, Erledigt-Status und "
+"Schätzungen einzeln senden. Nicht sendbar: {reasons}."
 
-#: pensum/sync/writer.py:167
-msgid "The folder was moved to split sync files; read it again."
-msgstr "Der Ordner nutzt jetzt geteilte Sync-Dateien; lies ihn noch einmal."
-
-#: pensum/sync/writer.py:172
+#: pensum/sync/writer.py:176
 msgid ""
 "The sync folder changed more than it keeps track of. Read it and import it "
 "first."
@@ -689,7 +750,7 @@ msgstr "noch {count} Tage"
 msgid "A copy of the current data is kept in the backups folder."
 msgstr "Eine Kopie der aktuellen Daten bleibt im Sicherungsordner erhalten."
 
-#: pensum/ui/backup_actions.py:64 pensum/ui/sync_page.py:178
+#: pensum/ui/backup_actions.py:64 pensum/ui/sync_page.py:197
 msgid "Replace All Tasks?"
 msgstr "Alle Aufgaben ersetzen?"
 
@@ -751,7 +812,7 @@ msgstr "Sicherung importiert"
 msgid "Import Anyway"
 msgstr "Trotzdem importieren"
 
-#: pensum/ui/backup_actions.py:113 pensum/ui/sync_page.py:182
+#: pensum/ui/backup_actions.py:113 pensum/ui/sync_page.py:198
 msgid "Replace"
 msgstr "Ersetzen"
 
@@ -773,7 +834,7 @@ msgstr "Sicherung exportiert"
 msgid "Name"
 msgstr "Name"
 
-#: pensum/ui/dialogs.py:12 pensum/ui/dialogs.py:35
+#: pensum/ui/dialogs.py:12 pensum/ui/dialogs.py:35 pensum/ui/sync_replace.py:32
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1192,7 +1253,7 @@ msgid "Journeys stay in the lists"
 msgstr "Reisen bleiben in den Listen"
 
 #: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
-#: pensum/ui/sync_send.py:130 pensum/window.py:213
+#: pensum/ui/sync_send.py:147 pensum/window.py:213
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1701,11 +1762,11 @@ msgstr "Anlegen"
 msgid "{title}, {count} open"
 msgstr "{title}, {count} offen"
 
-#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:46
+#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:48
 msgid "Projects"
 msgstr "Projekte"
 
-#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:47
+#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:49
 #: pensum/ui/tags_dialog.py:10 pensum/ui/task_page.py:134
 msgid "Tags"
 msgstr "Schlagwörter"
@@ -1807,54 +1868,54 @@ msgstr ""
 "Gearbeitet: {time} · Erledigt: {done} · Pausen: {breaks} ({pause}) · "
 "Fokusrunden: {sessions}"
 
-#: pensum/ui/sync_page.py:19
+#: pensum/ui/sync_page.py:20
 msgid "Sync Folder"
 msgstr "Sync-Ordner"
 
-#: pensum/ui/sync_page.py:28 pensum/ui/sync_page.py:29
+#: pensum/ui/sync_page.py:29 pensum/ui/sync_page.py:30
 msgid "Send Changes"
 msgstr "Änderungen senden"
 
-#: pensum/ui/sync_page.py:38
+#: pensum/ui/sync_page.py:40
 msgid ""
 "Only when encryption is switched on in Super Productivity's sync settings."
 msgstr ""
 "Nur nötig, wenn die Verschlüsselung in den Sync-Einstellungen von Super "
 "Productivity eingeschaltet ist."
 
-#: pensum/ui/sync_page.py:40
+#: pensum/ui/sync_page.py:42
 msgid "Encryption Password"
 msgstr "Verschlüsselungspasswort"
 
-#: pensum/ui/sync_page.py:43
+#: pensum/ui/sync_page.py:45
 msgid "In the Sync Folder"
 msgstr "Im Sync-Ordner"
 
-#: pensum/ui/sync_page.py:45
+#: pensum/ui/sync_page.py:47
 msgid "Open Tasks"
 msgstr "Offene Aufgaben"
 
-#: pensum/ui/sync_page.py:45
+#: pensum/ui/sync_page.py:47
 msgid "Done Tasks"
 msgstr "Erledigte Aufgaben"
 
-#: pensum/ui/sync_page.py:46
+#: pensum/ui/sync_page.py:48
 msgid "Archived Tasks"
 msgstr "Archivierte Aufgaben"
 
-#: pensum/ui/sync_page.py:48
+#: pensum/ui/sync_page.py:50
 msgid "Changes Since Last Read"
 msgstr "Änderungen seit dem letzten Lesen"
 
-#: pensum/ui/sync_page.py:66
+#: pensum/ui/sync_page.py:70
 msgid "Read Folder"
 msgstr "Ordner lesen"
 
-#: pensum/ui/sync_page.py:71
+#: pensum/ui/sync_page.py:75
 msgid "Import…"
 msgstr "Importieren…"
 
-#: pensum/ui/sync_page.py:144
+#: pensum/ui/sync_page.py:153
 msgid ""
 "Your last sent changes did not reach Super Productivity. Send Changes sends "
 "them again."
@@ -1862,20 +1923,20 @@ msgstr ""
 "Deine zuletzt gesendeten Änderungen sind nicht bei Super Productivity "
 "angekommen. „Änderungen senden“ schickt sie noch einmal."
 
-#: pensum/ui/sync_page.py:160
+#: pensum/ui/sync_page.py:169
 msgid "More than the folder keeps"
 msgstr "Mehr, als der Ordner aufbewahrt"
 
-#: pensum/ui/sync_page.py:167
+#: pensum/ui/sync_page.py:176
 #, python-brace-format
 msgid "Last synced {stamp}."
 msgstr "Zuletzt synchronisiert: {stamp}."
 
-#: pensum/ui/sync_page.py:168
+#: pensum/ui/sync_page.py:177
 msgid "Reading does not change the folder."
 msgstr "Das Lesen ändert den Ordner nicht."
 
-#: pensum/ui/sync_page.py:179
+#: pensum/ui/sync_page.py:187
 msgid ""
 "Your tasks, projects and tracked time are replaced by the ones in the sync "
 "folder. A copy of the current data is kept in the backups folder. The sync "
@@ -1885,7 +1946,21 @@ msgstr ""
 "Ordner ersetzt. Eine Kopie der aktuellen Daten bleibt im Sicherungsordner "
 "erhalten. Der Sync-Ordner wird nicht verändert."
 
+#: pensum/ui/sync_page.py:193
+msgid "1 change in Day Planner was not sent to the sync folder and is lost."
+msgstr ""
+"1 Änderung in Day Planner wurde nicht an den Sync-Ordner gesendet und geht "
+"verloren."
+
 #: pensum/ui/sync_page.py:195
+#, python-brace-format
+msgid ""
+"{count} changes in Day Planner were not sent to the sync folder and are lost."
+msgstr ""
+"{count} Änderungen in Day Planner wurden nicht an den Sync-Ordner gesendet "
+"und gehen verloren."
+
+#: pensum/ui/sync_page.py:212
 msgid "Sync folder imported"
 msgstr "Sync-Ordner importiert"
 
@@ -1910,8 +1985,8 @@ msgid ""
 "Opens GitHub's form filled in; under Repository access choose Only select "
 "repositories and the sync repository"
 msgstr ""
-"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository "
-"access“ „Only select repositories“ und das Sync-Repository"
+"Öffnet das ausgefüllte Formular auf GitHub; wähle unter „Repository access“ "
+"„Only select repositories“ und das Sync-Repository"
 
 #
 #: pensum/ui/sync_github_setup.py:37 pensum/ui/sync_github_setup.py:38
@@ -1945,28 +2020,57 @@ msgstr ""
 "Dieses Repository ist öffentlich: alle können deine Aufgaben lesen. Nimm ein "
 "privates."
 
-#: pensum/ui/sync_send.py:39
+#: pensum/ui/sync_replace.py:25
+msgid "Replace Sync Folder?"
+msgstr "Sync-Ordner ersetzen?"
+
+#: pensum/ui/sync_replace.py:26
+#, python-brace-format
+msgid ""
+"Day Planner can't send these changes one by one yet: {reasons}.\n"
+"\n"
+"Replace Sync Folder writes all of Day Planner's data to the folder; Super "
+"Productivity takes it on its next sync. Changes on the desktop that Super "
+"Productivity has not synced yet are lost. A copy of the folder's data is "
+"kept in the backups folder."
+msgstr ""
+"Day Planner kann diese Änderungen noch nicht einzeln senden: {reasons}.\n"
+"\n"
+"Sync-Ordner ersetzen schreibt alle Daten von Day Planner in den Ordner; "
+"Super Productivity übernimmt sie beim nächsten Sync. Änderungen am Desktop, "
+"die Super Productivity noch nicht synchronisiert hat, gehen verloren. Eine "
+"Kopie der Daten des Ordners bleibt im Sicherungsordner erhalten."
+
+#: pensum/ui/sync_replace.py:33
+msgid "Replace Sync Folder"
+msgstr "Sync-Ordner ersetzen"
+
+#: pensum/ui/sync_replace.py:53 pensum/ui/sync_send.py:52
 msgid "Read the folder and import it once before sending changes."
 msgstr "Lies und importiere den Ordner einmal, bevor du Änderungen sendest."
 
-#: pensum/ui/sync_send.py:100
+#: pensum/ui/sync_replace.py:108
+msgid "Sync folder replaced"
+msgstr "Sync-Ordner ersetzt"
+
+#: pensum/ui/sync_send.py:117
 msgid "No changes to send"
 msgstr "Keine Änderungen zu senden"
 
-#: pensum/ui/sync_send.py:101
+#: pensum/ui/sync_send.py:118
 msgid "1 change sent"
 msgstr "1 Änderung gesendet"
 
-#: pensum/ui/sync_send.py:102
+#: pensum/ui/sync_send.py:119
 #, python-brace-format
 msgid "{count} changes sent"
 msgstr "{count} Änderungen gesendet"
 
-#: pensum/ui/sync_send.py:111
+#: pensum/ui/sync_send.py:128
 msgid "1 conflict not sent"
 msgstr "1 Konflikt"
 
-#: pensum/ui/sync_send.py:112
+#: pensum/ui/sync_send.py:129
 #, python-brace-format
 msgid "{dropped} conflicts not sent"
 msgstr "{dropped} Konflikte"
@@ -2062,6 +2166,46 @@ msgstr "Wähle zuerst den Ordner."
 #: pensum/ui/sync_source.py:130
 msgid "Enter the server address."
 msgstr "Gib die Serveradresse ein."
+
+#: pensum/ui/sync_status.py:15 pensum/ui/sync_status.py:46
+msgid "Not imported yet"
+msgstr "Noch nicht importiert"
+
+#: pensum/ui/sync_status.py:23
+msgid "never"
+msgstr "nie"
+
+#: pensum/ui/sync_status.py:27
+msgid "just now"
+msgstr "gerade eben"
+
+#: pensum/ui/sync_status.py:29
+#, python-brace-format
+msgid "{minutes} min ago"
+msgstr "vor {minutes} min"
+
+#: pensum/ui/sync_status.py:31
+#, python-brace-format
+msgid "{hours} h ago"
+msgstr "vor {hours} h"
+
+#: pensum/ui/sync_status.py:48
+msgid "All changes sent"
+msgstr "Alle Änderungen gesendet"
+
+#: pensum/ui/sync_status.py:50
+msgid "1 change not sent"
+msgstr "1 Änderung nicht gesendet"
+
+#: pensum/ui/sync_status.py:51
+#, python-brace-format
+msgid "{count} changes not sent"
+msgstr "{count} Änderungen nicht gesendet"
+
+#: pensum/ui/sync_status.py:57
+#, python-brace-format
+msgid "Read {read}, sent {sent}"
+msgstr "Gelesen {read}, gesendet {sent}"
 
 #: pensum/ui/task_list.py:32 pensum/ui/task_list.py:33
 msgid "List Menu"

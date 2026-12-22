@@ -81,6 +81,11 @@ with the owner's own folder (make a backup export first):
       sync error, both edits shown.
 - [ ] The same with the owner's server: does it give ETags (strong
       ones)? Without, Day Planner compares the file before writing.
+- [ ] Replace Sync Folder (#130): with Super Productivity synced and
+      closed on the desktop, import on the phone, Finish Day and add a
+      task, Send Changes, confirm **Replace Sync Folder**; on the
+      desktop run Git Sync (or sync): no question, the day finished and
+      the new task shown.
 
 ## A journey that starts on a picked day (#100)
 

@@ -2,7 +2,8 @@
 this device or a GitHub repository kept by Git Sync; the form is
 pensum.ui.sync_source), show what it holds and offer it as an import.
 Reading never changes the folder (pensum.sync); the import replaces
-Pensum's data like a backup import; Send Changes is pensum.ui.sync_send."""
+Pensum's data like a backup import; Send Changes is pensum.ui.sync_send,
+the status line on top pensum.ui.sync_status."""
 import logging
 import threading
 
@@ -10,7 +11,7 @@ from gi.repository import Adw, GLib, Gtk
 
 from pensum.i18n import _
 from pensum.sync import SyncError, changes, reader, summary
-from pensum.ui import sync_source
+from pensum.ui import sync_source, sync_status
 
 log = logging.getLogger("pensum.sync")
 
@@ -33,6 +34,7 @@ class SyncPage(Adw.NavigationPage):
         self.banner = Adw.Banner()
         toolbar.add_top_bar(self.banner)
         page = Adw.PreferencesPage()
+        page.add(sync_status.build(self))
         page.add(sync_source.build_group(self))
         encryption = Adw.PreferencesGroup(
             description=_("Only when encryption is switched on in Super "
@@ -56,7 +58,9 @@ class SyncPage(Adw.NavigationPage):
         toolbar.add_bottom_bar(self._bottom_bar())
         self.set_child(toolbar)
         self._on_kind_changed()
+        self.update_status()
         self.connect("shown", lambda *_: GLib.idle_add(window._unfocus))
+        self.connect("shown", lambda *_: self.update_status())
 
     # --- layout ---------------------------------------------------------
 
@@ -75,6 +79,9 @@ class SyncPage(Adw.NavigationPage):
         bar.append(self.spinner)
         bar.append(self.import_button)
         return bar
+
+    def update_status(self):
+        sync_status.update(self)
 
     def send(self, wait=False):
         from pensum.ui import sync_send
@@ -137,9 +144,11 @@ class SyncPage(Adw.NavigationPage):
         seen = s.sync_seen_version if s.sync_seen_source == key else None
         self.changes = changes.since(result, seen)
         s.sync_seen_source, s.sync_seen_version = key, result.sync_version
+        s.sync_read_at = GLib.get_real_time() // 1000
         self.window.save_settings()
         self.snapshot, self.source_key = result, key
         self._show(result)
+        self.update_status()
         if stale:
             self._show_error(_("Your last sent changes did not reach Super "
                                "Productivity. Send Changes sends them again."))
@@ -175,11 +184,18 @@ class SyncPage(Adw.NavigationPage):
 
     def _on_import(self, *args):
         from pensum.ui.dialogs import confirm_dialog
-        confirm_dialog(self.window, _("Replace All Tasks?"),
-                       _("Your tasks, projects and tracked time are replaced by "
-                         "the ones in the sync folder. A copy of the current data "
-                         "is kept in the backups folder. The sync folder is not "
-                         "changed."), _("Replace"), self.import_now)
+        body = _("Your tasks, projects and tracked time are replaced by the ones "
+                 "in the sync folder. A copy of the current data is kept in the "
+                 "backups folder. The sync folder is not changed.")
+        # #130: an import is where unsent changes get lost.
+        unsent = sync_status.unsent(self.window, self.source_key)
+        if unsent:
+            body = (_("1 change in Day Planner was not sent to the sync folder and "
+                      "is lost.") if unsent == 1 else
+                    _("{count} changes in Day Planner were not sent to the sync "
+                      "folder and are lost.").format(count=unsent)) + " " + body
+        self.import_dialog = confirm_dialog(self.window, _("Replace All Tasks?"), body,
+                                            _("Replace"), self.import_now)
 
     def import_now(self):
         if self.snapshot is None:
@@ -192,5 +208,6 @@ class SyncPage(Adw.NavigationPage):
         window.replace_dataset(ds)
         from pensum.ui.sync_send import keep_base
         keep_base(window, self.source_key, version)
+        self.update_status()
         window.toast(_("Sync folder imported"))
         log.info("imported sync folder: %d tasks", len(ds.data["task"]["ids"]))

@@ -1,0 +1,1 @@
+Send Changes now offers Replace Sync Folder for changes it can't send one by one, such as a finished day or new tasks; the sync page shows how many changes are not sent, Import warns before it drops them, and an import no longer loses archived tasks.

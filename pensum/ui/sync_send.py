@@ -3,8 +3,10 @@
 takes the folder's data as Day Planner's, so both show the same; the
 base for the next send is kept (pensum.sync.base). An edit of a task
 Super Productivity changed too is not sent; a toast says so and its
-Undo puts the edit back (#153). With Git Sync a send that did not reach
-the desktop is sent again (pensum.sync.github). Logs counts only."""
+Undo puts the edit back (#153). Changes that can't be sent one by one
+lead to Replace Sync Folder (pensum.ui.sync_replace, #130). With Git
+Sync a send that did not reach the desktop is sent again
+(pensum.sync.github). Logs counts only."""
 import copy
 import logging
 import threading
@@ -24,6 +26,17 @@ def keep_base(window, key, sync_version):
         base.save(window.files, key, sync_version, window.ds.data)
     except OSError as error:
         log.warning("sync base not saved: %s", error)
+
+
+def sent_now(page, key, sync_version, wrote=True):
+    """Day Planner took the folder's data after writing to it: the
+    version seen and, when it wrote, the time for the status line
+    (pensum.ui.sync_status)."""
+    s = page.settings
+    s.sync_seen_source, s.sync_seen_version = key, sync_version
+    if wrote:
+        s.sync_sent_at = GLib.get_real_time() // 1000
+    page.window.save_settings()
 
 
 def send(page, wait=False):
@@ -83,6 +96,10 @@ def _done(page, key, result):
     window = page.window
     page.send_button.set_sensitive(True)
     page.spinner.set_visible(False)
+    if isinstance(result, writer.Blocked) and result.reasons:
+        from pensum.ui import sync_replace
+        sync_replace.offer(page, result.reasons)
+        return GLib.SOURCE_REMOVE
     if isinstance(result, SyncError):
         page._show_error(str(result))
         return GLib.SOURCE_REMOVE
@@ -91,9 +108,9 @@ def _done(page, key, result):
         window.ds.data.update(Dataset(result.data).data)
         window.changed()
         window.flush()
-        page.settings.sync_seen_source, page.settings.sync_seen_version = key, result.sync_version
-        window.save_settings()
+        sent_now(page, key, result.sync_version, bool(result.count))
         keep_base(window, key, result.sync_version)
+    page.update_status()
     if result.dropped:
         _toast_dropped(window, result)
     else:

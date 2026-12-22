@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: Writing to Super Productivity's sync folder
-description: How Day Planner starts to write sync data (#30) - one Day Planner and one Super Productivity, only the ops Super Productivity itself writes for the edits Day Planner sends, each kind enabled only with an end-to-end test against a real Super Productivity, nothing written when a change can't be expressed, and an edit that conflicts dropped with Undo while the others are sent.
+description: How Day Planner starts to write sync data (#30) - one Day Planner and one Super Productivity, only the ops Super Productivity itself writes for the edits Day Planner sends, each kind enabled only with an end-to-end test against a real Super Productivity, nothing written when a change can't be expressed, an edit that conflicts dropped with Undo while the others are sent, and an explicit Replace Sync Folder for the rest (#130).
 tags: [decision, sync, super-productivity]
 generated: { by: claude-code/2.1.330, at: 2026-11-22 }
 ---
@@ -9,7 +9,8 @@ generated: { by: claude-code/2.1.330, at: 2026-11-22 }
 # Status
 
 Accepted on 2026-11-22 (issue #30, "Decision needed"), decided by best
-practice as the owner asked; the owner can change it.
+practice as the owner asked; the owner can change it. Point 6 added on
+2026-12-22 (#130).
 
 # Context
 
@@ -50,6 +51,22 @@ Productivity, or many clients.
 5. **Sending is an explicit action** (Send Changes on the sync page),
    not a background sync, until the first kinds have been used by the
    owner ([owner checks](../owner-checks.md)).
+6. **Replace Sync Folder for what can't be sent one by one** (#130,
+   decided by the firm on the recommendation in the issue; the owner
+   had not answered). When Send Changes is blocked by such changes
+   (Finish Day, planned days, menu folders, new tasks, tracked time),
+   a dialog names them and offers **Replace Sync Folder**: Day Planner
+   writes its whole data as Super Productivity's own full-state
+   replacement (the file Super Productivity writes when the user picks
+   "use local" in its conflict dialog), which Super Productivity takes
+   on its next sync without asking when it has no unsynced edits. It is
+   refused while the folder has changes Day Planner has not imported;
+   the folder's previous data goes to Day Planner's backups folder.
+   The cost: desktop edits that Super Productivity has not synced yet
+   are lost there (it asks first, in its own conflict dialog). The
+   single-edit kinds of point 3 can still follow, so that a replacement
+   is rarely needed. Before, the send was blocked and the import that
+   followed lost every phone edit.
 
 # Consequences
 
@@ -58,3 +75,6 @@ Productivity, or many clients.
   the phone still needs the backup route until its op is added.
 - Each new kind of change is a small, testable step instead of a
   general client with its own conflict rules.
+- Every phone edit can reach the desktop (#130): what is not sendable
+  one by one goes with Replace Sync Folder, an explicit choice whose
+  cost the dialog names.

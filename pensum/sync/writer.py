@@ -9,7 +9,8 @@ Planner and one Super Productivity on a v2 or v3 folder.
   {id, changes}}, entityChanges: []}`; read in its sync files at
   20.0.0). Any other difference to the base (a new or deleted task,
   tracked time, a moved task, another slice) is not sent: nothing is
-  written and the reasons are told.
+  written and the reasons are told, so that Replace Sync Folder
+  (pensum.sync.replace, #130) can be offered.
 - How: the ops go to the end of `recentOps` with `sv` = the new
   `syncVersion` (previous + 1); their vector clock is the folder's
   clock with Day Planner's own counter raised, so they follow
@@ -34,18 +35,23 @@ import time
 from dataclasses import dataclass, field
 
 from pensum.i18n import _
-from pensum.sync import SyncError, changes as folder_changes, envelope, reader, replay
+from pensum.sync import SyncError, changes as folder_changes, envelope, pending, reader, replay
 
 WRITABLE = ("title", "notes", "isDone", "timeEstimate")
 FOLLOWS = ("modified", "doneOn")  # change along with the writable ones
-LOCAL_ONLY = {"task": ("currentTaskId", "lastCurrentTaskId")}
 MAX_RECENT_OPS = 2000  # FILE_BASED_SYNC_CONSTANTS.MAX_RECENT_OPS
 MAX_CLOCK_ENTRIES = 20
 ID_ALPHABET = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict"
 
 
 class Blocked(SyncError):
-    """Day Planner has changes it can't send yet, or the folder conflicts."""
+    """Day Planner has changes it can't send yet (`reasons`, in the user's
+    words: pensum.sync.replace can still write them), or the folder
+    conflicts."""
+
+    def __init__(self, message, reasons=()):
+        super().__init__(message)
+        self.reasons = list(reasons)
 
 
 @dataclass
@@ -71,29 +77,20 @@ def uuid7(now_ms=None):
 
 # --- what changed --------------------------------------------------------
 
-def _without(slice_, name):
-    if not isinstance(slice_, dict):
-        return slice_
-    return {k: v for k, v in slice_.items() if k not in LOCAL_ONLY.get(name, ())}
-
-
 def local_changes(base, local):
-    """([(task id, {field: value})], [reasons nothing can be sent])."""
-    blocked = []
-    for name in sorted(set(base) | set(local)):
-        if name == "task" or _without(base.get(name), name) == _without(local.get(name), name):
-            continue
-        blocked.append(_("changes in {part}").format(part=name))
+    """([(task id, {field: value})], [reasons nothing can be sent], in the
+    user's words (pensum.sync.pending))."""
+    blocked = [pending.part_name(name) for name in pending.changed_parts(base, local)]
     before, after = base["task"]["entities"], local["task"]["entities"]
     if set(before) != set(after):
-        blocked.append(_("tasks added or deleted"))
+        blocked.append(_(pending.TASKS_ADDED_OR_DELETED))
     changes = []
     for task_id in [i for i in local["task"]["ids"] if i in before and i in after]:
         old, new = before[task_id], after[task_id]
         fields = {k for k in set(old) | set(new) if old.get(k) != new.get(k)} - set(FOLLOWS)
         other = sorted(fields - set(WRITABLE))
         if other:
-            blocked.append(_("a task's {fields}").format(fields=", ".join(other)))
+            blocked += pending.field_names(other)
             continue
         if fields:
             change = {k: new.get(k) for k in sorted(fields)}
@@ -103,22 +100,29 @@ def local_changes(base, local):
     return changes, list(dict.fromkeys(blocked))
 
 
+def next_clock(clock, client_id):
+    """`clock` with Day Planner's counter raised, at most 20 entries (the
+    highest counters kept): it follows everything `clock` had."""
+    clock = dict(clock or {})
+    clock[client_id] = clock.get(client_id, 0) + 1
+    if len(clock) > MAX_CLOCK_ENTRIES:
+        keep = sorted((k for k in clock if k != client_id), key=lambda k: -clock[k])
+        clock = {k: clock[k] for k in keep[:MAX_CLOCK_ENTRIES - 1]} | {
+            client_id: clock[client_id]}
+    return clock
+
+
 def build_ops(changes, clock, client_id, schema_version, now_ms):
     """Compact `updateTask` ops, each after the folder's clock."""
-    clock = dict(clock or {})
     found = []
     for task_id, change in changes:
-        clock[client_id] = clock.get(client_id, 0) + 1
-        if len(clock) > MAX_CLOCK_ENTRIES:
-            keep = sorted((k for k in clock if k != client_id), key=lambda k: -clock[k])
-            clock = {k: clock[k] for k in keep[:MAX_CLOCK_ENTRIES - 1]} | {
-                client_id: clock[client_id]}
+        clock = next_clock(clock, client_id)
         found.append({"id": uuid7(now_ms), "a": "HU", "o": "UPD", "e": "TASK",
                       "p": {"actionPayload": {"task": {"id": task_id, "changes": change}},
                             "entityChanges": []},
                       "c": client_id, "v": dict(clock), "t": now_ms, "s": schema_version,
                       "d": task_id, "ds": [task_id]})
-    return found, clock
+    return found, dict(clock or {})
 
 
 def _append(payload, ops, sync_version):
@@ -150,8 +154,8 @@ def send(source, password, local, base, base_version, client_id, now_ms=None):
     dropped = []
     if blocked:
         raise Blocked(_("Day Planner can send only changed titles, notes, done "
-                        "states and estimates so far. Not sendable: {reasons}. "
-                        "Export a backup to keep them.").format(reasons="; ".join(blocked)))
+                        "states and estimates one by one. Not sendable: "
+                        "{reasons}.").format(reasons=", ".join(blocked)), blocked)
     if not changes:
         return Sent(0, base_version, base)
     name = reader.OPS_FILE

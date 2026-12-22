@@ -10,6 +10,9 @@ sources:
   - id: sp20
     title: Super Productivity 20.0.0, commit 4db0e112 (2026-11-06)
     url: https://github.com/johannesjo/super-productivity/tree/4db0e11236bc784d3184a9e252930b4bd53df823
+  - id: sp2032
+    title: Super Productivity 20.3.2, commit 6b023e11 (2026-12-06), the version the real-app test pins
+    url: https://github.com/johannesjo/super-productivity/tree/6b023e11b87c2e5087950ac203eea941e4d79ade
   - id: syncdocs
     title: Super Productivity, docs/sync-and-op-log/
     url: https://github.com/johannesjo/super-productivity/tree/590178d7b9f1214385457625efb9f6abbbe9f980/docs/sync-and-op-log
@@ -153,8 +156,11 @@ changed fields of one entity and resolves conflicts last-writer-wins.
   upload rewrites `state` with the uploader's full state after its ops
   (`_buildMergedSyncData` in `file-based-sync-adapter.service.ts`), so
   `state` is the current dataset; `recentOps` only says what changed.
-  At 20.0.0 the archives are inside `state` (19.x: next to it); both are
-  read. Login settings are stripped from `state` before upload.
+  At 20.0.0 the archives are inside `state` (19.x: next to it). At
+  20.3.2 an upload writes them next to `state` from its archive store
+  and leaves an empty copy inside; Super Productivity reads the ones next
+  to `state` first (`snapshotStateWithArchives`), and so does Pensum
+  since #130 (before, it lost the archive of such a file). Login settings are stripped from `state` before upload.
 - **v3**: `sync-ops.json` and the snapshot its `snapshotRef` names
   (then `sync-state.json`, `.bak`, each checked against `syncVersion`
   and vector clock). At 20.0.0 the snapshot is rewritten only on
@@ -257,8 +263,9 @@ reload).
   d, ds: [d], p: {actionPayload: {task: {id, changes}}, entityChanges:
   []}, c, v, t, s}`. Any other difference to the base (tasks added or
   deleted, tracked time, other task fields, other slices; the timer's
-  `currentTaskId` aside) blocks the send and names it; nothing is
-  written.
+  `currentTaskId` aside) blocks the send; nothing is written, and a
+  dialog names the changes in the user's words (`pending.py`) and offers
+  [Replace Sync Folder](#replacing-the-folders-data-130).
 - **Clock**: Day Planner has its own 8-character client id (settings);
   each op's vector clock is the folder's clock with Day Planner's counter
   raised (at most 20 entries), so it follows everything the folder had.
@@ -307,6 +314,50 @@ adds a task without having synced (so its upload is concurrent), syncs
 with no sync error, and its export and Today show Pensum's three edits
 and its own task. Unit tests: `tests/test_sync_write.py`.
 
+## Replacing the folder's data (#130)
+
+**Replace Sync Folder** ([decision](decisions/sync-writing.md),
+`pensum/sync/replace.py`, `pensum/ui/sync_replace.py`) writes Day
+Planner's whole dataset as Super Productivity 20.3.2[^sp2032] writes a
+full-state replacement itself (`_uploadSnapshot` and
+`_uploadSnapshotSplit` in `file-based-sync-adapter.service.ts`; the
+same when its user picks "use local" in a conflict):
+
+- v2: `sync-data.json` with `syncVersion` 1, `recentOps` empty, `state`
+  the dataset with the archives, the archives also next to it, and
+  `vectorClock` = `snapshotBaseClock` = the folder's clock with Day
+  Planner's counter raised. Super Productivity's gap detection
+  (`file-based-sync-gap.util.ts`) sees a replacement whose base it has
+  not loaded, downloads from 0 and takes `state`; with unsynced local
+  edits it asks in its conflict dialog instead.
+- v3: a new snapshot `sync-state__1__<random>.json`, then
+  `sync-ops.json` (no ops, `snapshotRef` with `file`) as the commit
+  point, written only if it is still the one read; the old snapshot
+  stays (Super Productivity prunes it).
+- The folder's own sync settings stay in `state`; without them Day
+  Planner's go without the device-only keys, login forms and key
+  (`stripLocalOnlySyncSettingsFromAppData`).
+- Refused while the folder's `syncVersion` is not the base's (desktop
+  changes Day Planner has not imported would be lost). The folder's
+  previous data is kept in Day Planner's backups folder; afterwards Day
+  Planner takes the folder's data, base `syncVersion` 1.
+
+The sync page has a status line on top (`pensum/ui/sync_status.py`,
+like the Domus apps): "Not imported yet", "All changes sent" or "3
+changes not sent" (tasks added, deleted or changed and other parts
+changed since the base, `pending.count`), and "Read 5 min ago, sent
+never". Import warns with the same count before it replaces unsent
+changes.
+
+Checked against a real Super Productivity (`run_sync.sh`, round 4, all
+four scenarios): Pensum finishes the day (three done tasks into the
+archive), adds a task and tracks time; Send Changes refuses with the
+changes named; Replace Sync Folder writes. Super Productivity syncs
+with no conflict dialog and no sync error, shows the new task, then
+adds its own and syncs on top; its export and the folder read by Pensum
+agree (archive, tracked time, the new tasks). Unit tests:
+`tests/test_sync_replace.py`.
+
 ## Through a Git repository
 
 The same files, kept in a GitHub repository by the Super Productivity
@@ -347,6 +398,9 @@ Probed on 2026-11-12 with a test account on `sync.super-productivity.com`
   it is only a push trigger and not needed for reading.
 
 # Not yet checked
+
+- Replace Sync Folder with the owner's folder
+  ([owner checks](owner-checks.md#sending-changes-to-the-sync-folder-30)).
 
 - Sending to the owner's own server and folder
   ([owner checks](owner-checks.md#sending-changes-to-the-sync-folder-30)).
