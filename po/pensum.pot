@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:33+0000\n"
+"POT-Creation-Date: 2026-12-22 17:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -376,7 +376,7 @@ msgstr ""
 msgid "A sync file is damaged (too short to be encrypted)."
 msgstr ""
 
-#: pensum/sync/crypto.py:110 pensum/sync/github.py:171 pensum/sync/webdav.py:67
+#: pensum/sync/crypto.py:110 pensum/sync/github.py:168 pensum/sync/webdav.py:67
 msgid "A sync file is damaged (not text)."
 msgstr ""
 
@@ -417,11 +417,11 @@ msgstr ""
 msgid "A sync file is damaged."
 msgstr ""
 
-#: pensum/sync/github.py:58
+#: pensum/sync/github.py:59
 msgid "Enter the repository as owner/name."
 msgstr ""
 
-#: pensum/sync/github.py:96 pensum/sync/github.py:234
+#: pensum/sync/github.py:96 pensum/sync/github.py:231
 msgid "GitHub refused the token."
 msgstr ""
 
@@ -431,13 +431,13 @@ msgid ""
 "needed)."
 msgstr ""
 
-#: pensum/sync/github.py:101 pensum/sync/github.py:182
-#: pensum/sync/github.py:199 pensum/sync/local.py:27 pensum/sync/replace.py:167
+#: pensum/sync/github.py:101 pensum/sync/github.py:179
+#: pensum/sync/github.py:196 pensum/sync/local.py:27 pensum/sync/replace.py:167
 #: pensum/sync/webdav.py:74 pensum/sync/webdav.py:86
 msgid "The sync folder changed while sending. Try again."
 msgstr ""
 
-#: pensum/sync/github.py:103 pensum/sync/github.py:235
+#: pensum/sync/github.py:103 pensum/sync/github.py:232
 #, python-brace-format
 msgid "GitHub answered {code}."
 msgstr ""
@@ -446,16 +446,16 @@ msgstr ""
 msgid "The server's certificate is not trusted."
 msgstr ""
 
-#: pensum/sync/github.py:107 pensum/sync/github.py:237
+#: pensum/sync/github.py:107 pensum/sync/github.py:234
 msgid "Can't reach GitHub."
 msgstr ""
 
-#: pensum/sync/github.py:109 pensum/sync/github.py:239
-#: pensum/sync/github.py:241
+#: pensum/sync/github.py:109 pensum/sync/github.py:236
+#: pensum/sync/github.py:238
 msgid "GitHub sent an answer Day Planner can't read."
 msgstr ""
 
-#: pensum/sync/github.py:148
+#: pensum/sync/github.py:145
 msgid "The repository holds too many files; keep only the sync folder in it."
 msgstr ""
 
@@ -1904,7 +1904,7 @@ msgstr ""
 msgid "Find Repositories"
 msgstr ""
 
-#: pensum/ui/sync_github_setup.py:49 pensum/ui/sync_source.py:120
+#: pensum/ui/sync_github_setup.py:49 pensum/ui/sync_source.py:117
 msgid "Enter the access token."
 msgstr ""
 
@@ -2034,7 +2034,7 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
-#: pensum/ui/sync_source.py:39 pensum/ui/sync_source.py:99
+#: pensum/ui/sync_source.py:39 pensum/ui/sync_source.py:97
 msgid "None chosen"
 msgstr ""
 
@@ -2050,29 +2050,25 @@ msgstr ""
 msgid "Access Token"
 msgstr ""
 
-#: pensum/ui/sync_source.py:46
-msgid "Folder in the Repository"
-msgstr ""
-
-#: pensum/ui/sync_source.py:49
+#: pensum/ui/sync_source.py:47
 msgid "How to Set Up Git Sync"
 msgstr ""
 
-#: pensum/ui/sync_source.py:50
+#: pensum/ui/sync_source.py:48
 msgid ""
 "On the desktop the Git Sync plugin keeps Super Productivity's folder in the "
 "repository"
 msgstr ""
 
-#: pensum/ui/sync_source.py:91
+#: pensum/ui/sync_source.py:89
 msgid "Choose the Sync Folder"
 msgstr ""
 
-#: pensum/ui/sync_source.py:112
+#: pensum/ui/sync_source.py:110
 msgid "Choose the folder first."
 msgstr ""
 
-#: pensum/ui/sync_source.py:130
+#: pensum/ui/sync_source.py:128
 msgid "Enter the server address."
 msgstr ""
 

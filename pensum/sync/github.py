@@ -3,7 +3,8 @@ Productivity plugin in nexumia-de/tabularium (docs/git-sync.md). Only
 the plugin writes the branch `main`; Day Planner reads from it and hands
 its changes over on the branch `day-planner`, one commit per send on top
 of what it read. The plugin fast-forwards `main` to that branch before
-Super Productivity syncs.
+Super Productivity syncs. The sync files are at the repository's top
+level, the only place the plugin looks.
 
 The state of both branches is read once per object and pinned, so all
 files come from one commit:
@@ -60,9 +61,8 @@ def parse_repository(text):
 
 
 class GitHub:
-    def __init__(self, repository, token, folder="", api=None, at=None):
+    def __init__(self, repository, token, api=None, at=None):
         self.repository = parse_repository(repository)
-        self.folder = "/".join(p for p in folder.strip().split("/") if p)
         self.api = (api or API).rstrip("/")
         self._token = token
         self._at = at  # a fixed commit, read-only (stale_base)
@@ -137,9 +137,6 @@ class GitHub:
         self._state = state
         return state
 
-    def _path(self, name):
-        return f"{self.folder}/{name}" if self.folder else name
-
     def _tree(self, commit):
         if commit not in self._trees:
             tree = self._call("GET", f"git/commits/{commit}")["tree"]["sha"]
@@ -161,7 +158,7 @@ class GitHub:
         commit = self.state()["view"]
         if commit is None:
             return None, ("commit", None)
-        blob = self._tree(commit).get(self._path(name))
+        blob = self._tree(commit).get(name)
         if blob is None:
             return None, ("commit", commit)
         found = self._call("GET", f"git/blobs/{blob}")
@@ -183,7 +180,7 @@ class GitHub:
         blob = self._call("POST", "git/blobs", {"content": text, "encoding": "utf-8"})
         tree = self._call("POST", "git/trees", {
             "base_tree": self._call("GET", f"git/commits/{parent}")["tree"]["sha"],
-            "tree": [{"path": self._path(name), "mode": "100644", "type": "blob",
+            "tree": [{"path": name, "mode": "100644", "type": "blob",
                       "sha": blob["sha"]}]})
         commit = self._call("POST", "git/commits", {
             "message": "Day Planner: send changes", "tree": tree["sha"],
@@ -209,7 +206,7 @@ class GitHub:
         merge_base = self.state()["stale"]
         if merge_base is None:
             return None
-        return GitHub(self.repository, self._token, self.folder, self.api, at=merge_base)
+        return GitHub(self.repository, self._token, self.api, at=merge_base)
 
 
 def list_repositories(token, api=None):
