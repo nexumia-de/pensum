@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:33+0000\n"
+"POT-Creation-Date: 2026-12-22 17:39+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -388,7 +388,7 @@ msgstr "Das Verschlüsselungspasswort ist falsch."
 msgid "A sync file is damaged (too short to be encrypted)."
 msgstr "Eine Sync-Datei ist beschädigt (zu kurz für eine Verschlüsselung)."
 
-#: pensum/sync/crypto.py:110 pensum/sync/github.py:171 pensum/sync/webdav.py:67
+#: pensum/sync/crypto.py:110 pensum/sync/github.py:168 pensum/sync/webdav.py:67
 msgid "A sync file is damaged (not text)."
 msgstr "Eine Sync-Datei ist beschädigt (kein Text)."
 
@@ -434,11 +434,11 @@ msgid "A sync file is damaged."
 msgstr "Eine Sync-Datei ist beschädigt."
 
 #
-#: pensum/sync/github.py:58
+#: pensum/sync/github.py:59
 msgid "Enter the repository as owner/name."
 msgstr "Gib das Repository als Besitzer/Name ein."
 
-#: pensum/sync/github.py:96 pensum/sync/github.py:234
+#: pensum/sync/github.py:96 pensum/sync/github.py:231
 msgid "GitHub refused the token."
 msgstr "GitHub hat das Token abgelehnt."
 
@@ -450,13 +450,13 @@ msgstr ""
 "Das Token darf das in diesem Repository nicht (nötig: Inhalte lesen und "
 "schreiben)."
 
-#: pensum/sync/github.py:101 pensum/sync/github.py:182
-#: pensum/sync/github.py:199 pensum/sync/local.py:27 pensum/sync/replace.py:167
+#: pensum/sync/github.py:101 pensum/sync/github.py:179
+#: pensum/sync/github.py:196 pensum/sync/local.py:27 pensum/sync/replace.py:167
 #: pensum/sync/webdav.py:74 pensum/sync/webdav.py:86
 msgid "The sync folder changed while sending. Try again."
 msgstr "Der Sync-Ordner hat sich beim Senden geändert. Versuch es noch einmal."
 
-#: pensum/sync/github.py:103 pensum/sync/github.py:235
+#: pensum/sync/github.py:103 pensum/sync/github.py:232
 #, python-brace-format
 msgid "GitHub answered {code}."
 msgstr "GitHub hat mit {code} geantwortet."
@@ -466,16 +466,16 @@ msgid "The server's certificate is not trusted."
 msgstr "Dem Zertifikat des Servers wird nicht vertraut."
 
 #
-#: pensum/sync/github.py:107 pensum/sync/github.py:237
+#: pensum/sync/github.py:107 pensum/sync/github.py:234
 msgid "Can't reach GitHub."
 msgstr "GitHub ist nicht erreichbar."
 
-#: pensum/sync/github.py:109 pensum/sync/github.py:239
-#: pensum/sync/github.py:241
+#: pensum/sync/github.py:109 pensum/sync/github.py:236
+#: pensum/sync/github.py:238
 msgid "GitHub sent an answer Day Planner can't read."
 msgstr "GitHub hat eine Antwort geschickt, die Day Planner nicht lesen kann."
 
-#: pensum/sync/github.py:148
+#: pensum/sync/github.py:145
 msgid "The repository holds too many files; keep only the sync folder in it."
 msgstr ""
 "Das Repository enthält zu viele Dateien; lege nur den Sync-Ordner darin ab."
@@ -2026,7 +2026,7 @@ msgid "Find Repositories"
 msgstr "Repositorys suchen"
 
 #
-#: pensum/ui/sync_github_setup.py:49 pensum/ui/sync_source.py:120
+#: pensum/ui/sync_github_setup.py:49 pensum/ui/sync_source.py:117
 msgid "Enter the access token."
 msgstr "Gib das Zugriffstoken ein."
 
@@ -2177,7 +2177,7 @@ msgstr "Ordner auf dem Server"
 msgid "Folder"
 msgstr "Ordner"
 
-#: pensum/ui/sync_source.py:39 pensum/ui/sync_source.py:99
+#: pensum/ui/sync_source.py:39 pensum/ui/sync_source.py:97
 msgid "None chosen"
 msgstr "Nichts gewählt"
 
@@ -2193,17 +2193,12 @@ msgstr "Repository (Besitzer/Name)"
 msgid "Access Token"
 msgstr "Zugriffstoken"
 
-#
-#: pensum/ui/sync_source.py:46
-msgid "Folder in the Repository"
-msgstr "Ordner im Repository"
-
-#: pensum/ui/sync_source.py:49
+#: pensum/ui/sync_source.py:47
 msgid "How to Set Up Git Sync"
 msgstr "So richtest du Git Sync ein"
 
 #
-#: pensum/ui/sync_source.py:50
+#: pensum/ui/sync_source.py:48
 msgid ""
 "On the desktop the Git Sync plugin keeps Super Productivity's folder in the "
 "repository"
@@ -2211,15 +2206,15 @@ msgstr ""
 "Auf dem Computer legt das Plugin Git Sync den Ordner von Super Productivity "
 "im Repository ab"
 
-#: pensum/ui/sync_source.py:91
+#: pensum/ui/sync_source.py:89
 msgid "Choose the Sync Folder"
 msgstr "Sync-Ordner wählen"
 
-#: pensum/ui/sync_source.py:112
+#: pensum/ui/sync_source.py:110
 msgid "Choose the folder first."
 msgstr "Wähle zuerst den Ordner."
 
-#: pensum/ui/sync_source.py:130
+#: pensum/ui/sync_source.py:128
 msgid "Enter the server address."
 msgstr "Gib die Serveradresse ein."
 

@@ -216,7 +216,8 @@ def test_concurrent_writes_and_wrong_token_are_refused(env):
         reader.read(GitHub(REPO, "wrong", api=api))
 
 
-def test_folder_in_the_repository_and_empty_repository(tmp_path):
+def test_only_the_top_level_counts_and_empty_repository(tmp_path):
+    """Git Sync looks nowhere else (tabularium, docs/protocol.md), #150."""
     origin = tmp_path / "origin.git"
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
     server, api = serve(origin, token=TOKEN, repository=REPO)
@@ -232,8 +233,18 @@ def test_folder_in_the_repository_and_empty_repository(tmp_path):
         git(work, "add", "-A")
         git(work, "commit", "-q", "-m", "sync")
         git(work, "push", "-q", "origin", "main")
-        read = reader.read(GitHub(REPO, TOKEN, "/sp/", api=api))
-        assert read.data == reader.read(LocalFolder(work / "sp")).data
+        with pytest.raises(SyncError, match="No Super Productivity sync files"):
+            reader.read(GitHub(REPO, TOKEN, api=api))
+        shutil.copy(FIXTURES / "sync" / "sync-data.json", work / "sync-data.json")
+        git(work, "add", "sync-data.json")
+        git(work, "commit", "-q", "-m", "sync at the top level")
+        git(work, "push", "-q", "origin", "main")
+        snapshot = reader.read(GitHub(REPO, TOKEN, api=api))
+        assert snapshot.data == reader.read(LocalFolder(work)).data
+        base, ds, _task = edit(snapshot)
+        writer.send(GitHub(REPO, TOKEN, api=api), None, ds.data, base,
+                    snapshot.sync_version, "PensumT1", NOW)
+        assert git(origin, "diff", "--name-only", "main", "day-planner") == "sync-data.json"
     finally:
         server.shutdown()
 
@@ -270,6 +281,54 @@ def test_sync_page_reads_and_sends_through_github(app, tmp_path, env, monkeypatc
     desktop.take_handoff()
     data = reader.read(LocalFolder(desktop.folder)).data
     assert data["task"]["entities"][task["id"]]["title"] == "Sent through GitHub"
+    window.close()
+    iterate()
+
+
+@pytest.mark.parametrize("old_folder", ["", "sp"])
+def test_sync_page_with_the_settings_of_an_older_version(app, tmp_path, env, monkeypatch,
+                                                         old_folder):
+    """Up to 0.8.1 the page had a folder in the repository (#150). Without
+    one, the unsent changes and the encryption password stay; with one, the
+    folder is ignored and the page asks for an import first."""
+    import json
+    import os
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        pytest.skip("needs a display")
+    from journey_support import iterate, window_with
+    from pensum.sync import base as sync_base, github as github_module, keyring
+    desktop, github, api = env
+    monkeypatch.setattr(github_module, "API", api)
+    old_key = f"github:{REPO}|{old_folder}"
+    secrets = {(f"github:{REPO}", ""): TOKEN, (f"encryption:{old_key}", ""): "secret"}
+    monkeypatch.setattr(keyring, "lookup", lambda server, user: secrets.get((server, user)))
+    monkeypatch.setattr(keyring, "store", lambda server, user, text:
+                        secrets.__setitem__((server, user), text))
+    snapshot = reader.read(github())
+    (tmp_path / "settings.json").write_text(json.dumps({"version": 1, "account": {
+        "sync_kind": "github", "sync_github_repo": REPO, "sync_github_folder": old_folder,
+        "sync_seen_source": old_key, "sync_seen_version": snapshot.sync_version}}))
+    _base, ds, task_id = edit(snapshot)
+    window = window_with(app, tmp_path, ds)
+    sync_base.save(window.files, old_key, snapshot.sync_version, snapshot.data, snapshot.clock)
+    window.show_sync()
+    iterate()
+    page = window.nav.get_visible_page()
+    assert page.status_row.get_title() == "1 change not sent"
+    _source, key = page._source()
+    assert page._encryption_password(key) == (None if old_folder else "secret")
+    page.send(wait=True)
+    iterate()
+    if old_folder:
+        assert page.banner.get_revealed() and "mport" in page.banner.get_title()
+        page.read(wait=True)
+        assert page.snapshot.data == snapshot.data
+    else:
+        assert not page.banner.get_revealed()
+        desktop.take_handoff()
+        sent = reader.read(LocalFolder(desktop.folder)).data
+        assert sent["task"]["entities"][task_id]["title"] == "Renamed on the phone"
+    assert "sync_github_folder" not in (tmp_path / "settings.json").read_text()
     window.close()
     iterate()
 

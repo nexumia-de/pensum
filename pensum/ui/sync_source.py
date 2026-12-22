@@ -43,8 +43,6 @@ def build_group(page):
 
     page.repo_row = Adw.EntryRow(title=_("Repository (owner/name)"), text=s.sync_github_repo)
     page.token_row = Adw.PasswordEntryRow(title=_("Access Token"))
-    page.repo_folder_row = Adw.EntryRow(title=_("Folder in the Repository"),
-                                        text=s.sync_github_folder)
     page.github_help_row = Adw.ActionRow(
         title=_("How to Set Up Git Sync"),
         subtitle=_("On the desktop the Git Sync plugin keeps Super "
@@ -55,7 +53,7 @@ def build_group(page):
         "activated", lambda *_: Gtk.UriLauncher.new(GITHUB_HELP).launch(page.window, None, None))
     create_repo, create_token = sync_github_setup.build_rows(page)
     page.github_rows = (create_repo, create_token, page.token_row, page.repo_row,
-                        page.repo_folder_row, page.github_help_row)
+                        page.github_help_row)
 
     for row in (*page.webdav_rows, page.local_row, *page.github_rows):
         group.add(row)
@@ -114,14 +112,14 @@ def source(page):
         return LocalFolder(s.sync_local_path), f"local:{s.sync_local_path}"
     if s.sync_kind == "github":
         s.sync_github_repo = parse_repository(page.repo_row.get_text())
-        s.sync_github_folder = page.repo_folder_row.get_text().strip().strip("/")
         token = page.token_row.get_text().strip()
         if not token:
             raise SyncError(_("Enter the access token."))
         page.window.save_settings()
         keyring.store(github_key(s.sync_github_repo), "", token)
-        return (GitHub(s.sync_github_repo, token, s.sync_github_folder),
-                f"github:{s.sync_github_repo}|{s.sync_github_folder}")
+        # The "|" (once followed by a folder, #150) stays: the base of the
+        # unsent changes and the encryption password are kept under this key.
+        return GitHub(s.sync_github_repo, token), f"github:{s.sync_github_repo}|"
     s.sync_url = page.url_row.get_text().strip()
     s.sync_user = page.user_row.get_text().strip()
     s.sync_folder = page.folder_row.get_text().strip()

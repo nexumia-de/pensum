@@ -31,10 +31,18 @@ the shared protocol is in its `docs/protocol.md`[^protocol].
   command (since Git Sync 0.3.0: Super Productivity from Flathub cannot
   run one). Only the plugin moves `main`.
 - Day Planner: Sync Folder → Kind **GitHub Repository**, the
-  repository `owner/name`, an optional folder in it, and a fine-grained
-  token for that one repository with Contents: read and write (in the
-  keyring under `github:<owner/name>`). `pensum/sync/github.py`, the form
+  repository `owner/name` and a fine-grained token for that one
+  repository with Contents: read and write (in the keyring under
+  `github:<owner/name>`). `pensum/sync/github.py`, the form
   in `pensum/ui/sync_source.py`.
+- The sync files are at the repository's top level, the only place the
+  plugin looks[^protocol]. Up to 0.8.1 the page offered a folder in the
+  repository, which could never work with the plugin (#150); an old
+  `sync_github_folder` setting is ignored. A folder would be a change of
+  the protocol in tabularium first. The source key stays
+  `github:<owner/name>|` with the then empty folder's `|`: `sync-base.json`
+  (what is not sent yet) and the encryption password in the keyring are
+  found by it.
 - Reading and Send Changes work as for WebDAV
   ([sync files](super-productivity-sync.md)); the files are the same,
   compression and encryption included.
@@ -98,8 +106,9 @@ alone. Day Planner then:
 - `tests/test_sync_github.py` against `tests/github_fake.py` (the API
   endpoints above on a real bare repository, git plumbing): read, send,
   chained sends, delivery, a send after delivery, a stale send sent
-  again, concurrent writes, wrong token, a folder in the repository, an
-  empty repository, the sync page, the repository list (pages, a next
+  again, concurrent writes, wrong token, sync files in a folder (not
+  found), an empty repository, the sync page, the settings of an older
+  version with and without a folder, the repository list (pages, a next
   page on another host not followed), the setup links, and finding and
   choosing the repository on the page.
 - `tests/real_app/run_sync.sh`, scenario git (with `TABULARIUM` set to a
