@@ -76,6 +76,7 @@ python.install_sources(
   'pensum/sync/github.py',
   'pensum/sync/keyring.py',
   'pensum/sync/local.py',
+  'pensum/sync/merge.py',
   'pensum/sync/pending.py',
   'pensum/sync/reader.py',
   'pensum/sync/replace.py',

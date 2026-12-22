@@ -306,13 +306,28 @@ reload).
   for lost every other unsent edit.
 - Afterwards Day Planner reads the folder and takes its data, so both
   show the same; that data is the new base.
+- **Edits made while it runs** (#160): the window stays usable, so
+  Day Planner's data may have moved on since the send began.
+  `pensum/sync/merge.py` applies what changed since on top of the
+  folder's data (three-way: data at the start of the send, folder, data
+  now): what one side changed is taken from it, changed on both the
+  phone's newer value wins, lists of ids are merged entry by entry,
+  tracked time is added up. Deleted on either side stays deleted; an
+  edit of a task the folder no longer has counts as a conflict in the
+  toast. What was added stays: a task whose list is gone goes to the
+  default list, a subtask whose parent is gone becomes a task. The
+  running timer (`currentTaskId`) is this device's and stays, unless its
+  task is gone, done or a parent now. The base is the folder's data
+  without these edits, so they count as not sent.
 
 Checked against a real Super Productivity (`run_sync.sh`, round 3,
 plain, compressed and encrypted, and split files): Pensum renames a
 task, sets its estimate and marks another done; Super Productivity
 adds a task without having synced (so its upload is concurrent), syncs
 with no sync error, and its export and Today show Pensum's three edits
-and its own task. Unit tests: `tests/test_sync_write.py`.
+and its own task. Unit tests: `tests/test_sync_write.py` and, for edits
+made during a send, `tests/test_sync_merge.py` (a local folder; edits
+during a send are not part of the real-app round).
 
 ## Replacing the folder's data (#130)
 
