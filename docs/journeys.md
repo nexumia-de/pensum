@@ -119,6 +119,9 @@ Day Planner adds no second implementation.
   with its empty state ("No moment yet"); when the engine fails before a
   first view it says "Journeys Can't Be Shown" with the reason, as the
   home does.
+  Stations and What You Build, open above it, say that the page is out of
+  date (`ui.error.gone`), as the set-up, station, Start Smaller and
+  graduation pages do (#182).
 
 ## Pages
 

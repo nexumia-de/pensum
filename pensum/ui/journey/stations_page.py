@@ -18,6 +18,7 @@ class StationsPage(JourneySubpage):
         self.clear()
         current = self.model.current()
         if not current:
+            self.text(t("ui.error.gone"))
             return
         run, journey = current[0], current[1]
         group = self.group()

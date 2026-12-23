@@ -146,6 +146,33 @@ def test_the_journey_page_says_when_the_engine_fails_before_a_first_view(app, tm
     window.close()
 
 
+@pytest.mark.parametrize("show", ["show_stations", "show_build"])
+def test_a_page_of_a_removed_journey_says_it_is_out_of_date(app, tmp_path, show):
+    """Stations and What You Build, open while the journeys' data is
+    removed (#182): the sentence the other journey pages show instead of
+    nothing, and the page's own content once the journey is back (a sync)."""
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    getattr(run_page(window), show)()
+    iterate()
+    page = window.visible_page()
+    gone, before = content.t("ui.error.gone"), labels(page)
+    assert gone not in before
+    kept = copy.deepcopy(window.journeys.records())
+    # What Preferences > Remove writes once it is confirmed.
+    window.journeys.write({key: "" for key in kept}, guard=False)
+    iterate()
+    assert window.journeys.records() == {}
+    assert window.visible_page() is page
+    assert labels(page).count(gone) == 1
+    valid(window)
+    records.write(window.ds, kept)
+    window.changed()
+    assert labels(page) == before
+    window.close()
+
+
 # --- #64: stay and skip ---------------------------------------------------
 
 def run_page(window):
