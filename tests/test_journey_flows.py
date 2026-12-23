@@ -82,6 +82,70 @@ def test_the_guard_keeps_records_it_does_not_understand(app, tmp_path):
     window.close()
 
 
+# --- #179: nothing left to show, or no first view ------------------------
+
+def test_removing_the_journeys_leaves_the_open_journey_page_empty(app, tmp_path):
+    """Preferences > Remove, confirmed while the journey's own page is
+    open: the records go, the page shows its empty state under its own
+    title, and a journey that comes back (a sync) is shown again once."""
+    from pensum.preferences import PreferencesDialog
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    page = run_page(window)
+    assert page.title.get_title() == "A gentle morning"
+    kept = copy.deepcopy(window.journeys.records())
+    preferences = PreferencesDialog(window)
+    preferences.present(window)
+    iterate()
+    preferences._on_remove()
+    iterate()
+    button(window.get_visible_dialog(), content.t("ui.settings.data.remove-now")).emit("clicked")
+    iterate()
+    assert window.journeys.records() == {}
+    assert window.visible_page() is page
+    assert page.title.get_title() == "Journey"
+    assert content.t("ui.home.empty.title") in labels(page)
+    assert not page.bottom.get_visible()
+    valid(window)
+    records.write(window.ds, kept)
+    window.changed()
+    assert page.title.get_title() == "A gentle morning"
+    assert content.t("ui.home.empty.title") not in labels(page)
+    # The build and the card, each once.
+    assert len(list(page.columns)) == 2
+    preferences.force_close()
+    window.close()
+
+
+def test_the_journey_page_says_when_the_engine_fails_before_a_first_view(app, tmp_path,
+                                                                         monkeypatch):
+    """Without a view the page tries once and then says what is wrong, as
+    the Journeys home does; it is back once the engine answers."""
+    ds = fresh()
+    started(ds)
+    window = window_with(app, tmp_path, ds)
+    page = run_page(window)
+    model, tries = window.journeys, []
+
+    def fail(*_args, **_kwargs):
+        tries.append(1)
+        raise engine.EngineError("no answer")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, "evaluate_and_diff", fail)
+        model.view = None
+        page.refresh()
+        assert len(tries) == 1
+        assert {"Journeys Can't Be Shown", "no answer"} <= set(labels(page))
+        assert page.title.get_title() == "Journey"
+        assert not page.bottom.get_visible()
+    model.refresh_now()
+    assert page.title.get_title() == "A gentle morning"
+    assert "Journeys Can't Be Shown" not in labels(page)
+    window.close()
+
+
 # --- #64: stay and skip ---------------------------------------------------
 
 def run_page(window):
