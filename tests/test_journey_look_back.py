@@ -10,9 +10,12 @@ import pytest
 if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
     pytest.skip("needs a display", allow_module_level=True)
 
+from gi.repository import Gtk  # noqa: E402
+
 from pensum import demo_journey  # noqa: E402
 from pensum.game.content import t  # noqa: E402
-from journey_support import fresh, iterate, labels, needs_engine, valid, window_with  # noqa: E402
+from journey_support import (buttons, fresh, iterate, labels, needs_engine,  # noqa: E402
+                             valid, window_with)
 
 pytestmark = needs_engine
 
@@ -87,3 +90,20 @@ def test_the_sentence_is_german_in_a_german_locale(app, tmp_path, monkeypatch):
     shown, _below = look_back(app, tmp_path, walked(range(3, 13), 12))
     assert len(said(shown)) == 1
     assert said(shown)[0].startswith("Diese Woche war dein 10. Mal: „")
+
+
+@pytest.mark.parametrize("lang", ["C.UTF-8", "de_DE.UTF-8"])
+def test_the_page_fits_the_phones_width(app, tmp_path, monkeypatch, lang):
+    """The seven scores needed 398 px, so "7" and the texts were cut off."""
+    monkeypatch.setenv("LANG", lang)
+    window = window_with(app, tmp_path, walked(range(3, 13), 12))
+    window.show_run()
+    iterate()
+    window.visible_page().show_checkin()
+    iterate()
+    page = window.visible_page()
+    assert page.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= 360
+    scores = [b for b in buttons(page) if (b.get_label() or "").isdigit()]
+    assert len(scores) == 7
+    assert all(b.measure(Gtk.Orientation.HORIZONTAL, -1)[0] >= 44 for b in scores)
+    window.close()

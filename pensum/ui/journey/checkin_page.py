@@ -55,6 +55,7 @@ class CheckinPage(JourneySubpage):
         for score in range(1, 8):
             button = Gtk.Button(label=str(score))
             button.set_size_request(44, 44)
+            button.add_css_class("pensum-score")
             button.update_property([Gtk.AccessibleProperty.LABEL],
                                    [t("ui.checkin.score", score=score)])
             button.connect("clicked", lambda _b, s=score: self._answer(s))

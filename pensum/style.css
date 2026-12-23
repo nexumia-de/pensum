@@ -29,6 +29,13 @@
   min-height: 44px;
 }
 
+/* The look back's scale: seven buttons of 44 px fit side by side at 360 px,
+   with a text button's own padding they do not. */
+.pensum-score {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 /* The journey's current station card: room inside the card. */
 .pensum-journey-card {
   padding: 12px;
