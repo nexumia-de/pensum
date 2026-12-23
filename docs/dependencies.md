@@ -71,7 +71,7 @@ remembered) and OpenSSL's libcrypto (AES-GCM for encrypted sync files,
 through ctypes). Reading WebDAV uses Python's `urllib`
 ([sync files](super-productivity-sync.md#file-envelope)).
 
-The tests need `argon2-cffi-bindings` too: CI installs the version
+The tests need `argon2-cffi-bindings` too: `scripts/check.sh` installs the version
 pinned in `tests/requirements.txt` from PyPI (Ubuntu 24.04 has no
 package), with `python3-cffi` from Ubuntu.
 

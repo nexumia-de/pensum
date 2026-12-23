@@ -14,11 +14,12 @@ package-lock.json
 __pycache__/
 _build/
 .pytest_cache/
-# Shared package checked out by CI (tests.yml)
+# Shared package at the pinned commit (scripts/check.sh, tests.yml)
 /.phosh-toolkit/
+# Git Sync checked out by CI (tests.yml)
 /.tabularium/
 
-# QuestArc engine fetched by CI (tests.yml)
+# QuestArc engine at the pinned release (scripts/check.sh)
 /.questarc/
 /questarc.tar.gz
 # Real-app test output (tests/real_app/run.sh)
