@@ -59,12 +59,15 @@ def quick(answers):
     return answer
 
 
-def keep(journey):
+def keep(journey, view=None):
     """(record changes, problems) for a journey file, after the engine's
-    journey checker; no changes when it has an error."""
+    journey checker; no changes when it has an error. With the game `view`
+    a journey that is walked or was walked is not replaced."""
     from pensum.game import engine
-    answer = engine.run({"keepJourney": {"journey": journey,
-                                         "builtIn": [j.get("id") for j in content.builtin()]}})
+    request = {"journey": journey, "builtIn": [j.get("id") for j in content.builtin()]}
+    if view:
+        request["view"] = view
+    answer = engine.run({"keepJourney": request})
     if not isinstance(answer, dict) or "changes" not in answer:
         raise engine.EngineError("this QuestArc engine keeps no journeys")
     return answer["changes"], answer.get("problems") or []

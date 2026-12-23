@@ -154,3 +154,36 @@ def test_a_journey_file_goes_out_and_comes_back_and_stays_while_walked(app, tmp_
     assert kept(window)
     valid(window)
     window.close()
+
+
+def test_importing_a_changed_copy_does_not_replace_a_journey_being_walked(app, tmp_path,
+                                                                          monkeypatch):
+    """Export, edit and import again: what is walked stays as it was."""
+    from pensum.ui.journey import own_file
+    from pensum.ui.journey.start_page import StartPage
+    window = window_with(app, tmp_path, fresh())
+    made = own.quick({"name": "Read", "action": "read", "anchor": "getting up",
+                      "measure": "minutes", "steps": [2, 5, 10],
+                      "schedule": {"type": "daily"}})["journey"]
+    path = tmp_path / "read.json"
+    path.write_text(own.file_text(made), encoding="utf-8")
+    assert own_file.read(window, str(path))
+    changed = dict(made, stages=made["stages"][1:])
+    path.write_text(own.file_text(changed), encoding="utf-8")
+    assert own_file.read(window, str(path))  # not walked yet: replaced
+    assert kept(window) == {own.KEY + made["id"]: changed}
+    window.show_journey()
+    window.nav.push(StartPage(window, made["id"]))
+    iterate()
+    window.visible_page()._main()
+    iterate()
+    assert window.journeys.active()["journeyId"] == made["id"]
+
+    path.write_text(own.file_text(made), encoding="utf-8")
+    told = []
+    monkeypatch.setattr(window, "toast", told.append)
+    assert not own_file.read(window, str(path))
+    assert kept(window) == {own.KEY + made["id"]: changed}
+    assert len(told) == 1 and "walk" in told[0]
+    valid(window)
+    window.close()

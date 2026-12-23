@@ -57,7 +57,9 @@ reach it as records.
 ## A journey file
 
 **Import a Journey File** on the Choose page keeps a story-format-3
-file the same way (`own_file.py`). An own journey's start page has (`start_about.py`)
+file the same way (`own_file.py`). A file with the id of an own journey
+replaces it, but not one that is walked or was walked: `keepJourney`
+gets the game view and refuses. An own journey's start page has (`start_about.py`)
 **Export as a File**, which writes the record as QuestArc reads it, and
 **Remove This Journey** with Undo: `forgetJourney` withdraws the record
 only while no run uses the journey, so what was walked stays readable.
