@@ -32,6 +32,8 @@ def import_backup(window):
             file = dialog.open_finish(result)
         except GLib.Error:
             return  # cancelled
+        if window.closed:
+            return  # nobody to ask
         confirm(window, file.get_path())
 
     dialog.open(window, None, chosen)
@@ -123,12 +125,13 @@ def export_backup(window):
             file = dialog.save_finish(result)
         except GLib.Error:
             return
-        window.timer.book()
+        holder = window.holder()
+        holder.flush()
         try:
-            window.files.export_file(file.get_path(), window.ds)
+            holder.files.export_file(file.get_path(), holder.ds)
         except OSError as error:
-            window.toast(_("Can't export: {reason}").format(reason=error.strerror))
+            holder.toast(_("Can't export: {reason}").format(reason=error.strerror))
             return
-        window.toast(_("Backup exported"))
+        holder.toast(_("Backup exported"))
 
     dialog.save(window, None, chosen)

@@ -30,6 +30,7 @@ class JourneyModel:
         self._source = None
         self._running = False
         self._again = False
+        self._stopped = False
         self._paused_seen = {}
         # Each evaluation gets a number; a result older than the one shown
         # (a background run that finished late) is dropped, and so is one
@@ -85,8 +86,21 @@ class JourneyModel:
 
     # --- evaluation ----------------------------------------------------
 
+    def stop(self):
+        """The window closes: no evaluation starts any more, and the result
+        of one that runs is dropped. The next window evaluates anew; only a
+        pause of the bound rule is seen by comparing with the last look, so
+        one an evaluation had still to notice is recorded now."""
+        if self.view and (self._source is not None or self._running):
+            self._record_repeat_pause(self.view)
+        self._stopped = True
+        self._clear()
+        self.listeners.clear()
+
     def schedule(self):
         """After a change in the dataset: evaluate soon."""
+        if self._stopped:
+            return
         if not self.available or not self.in_use():
             had_view = self.view is not None
             self._clear()

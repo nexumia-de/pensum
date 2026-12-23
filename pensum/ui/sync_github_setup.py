@@ -69,7 +69,7 @@ def find_repositories(page, wait=False):
 
 
 def _found(page, result):
-    if closing.closed(page):
+    if closing.closed(page) or page.window.closed:
         return GLib.SOURCE_REMOVE  # no form any more to fill in
     page.find_button.set_sensitive(True)
     if isinstance(result, SyncError):

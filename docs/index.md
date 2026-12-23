@@ -57,7 +57,7 @@ Change history: one file per entry in [log.d/](log.d/), entries until
 
 # Development
 
-* [Closed pages](closed-pages.md) - How closed pages, dialogs and replaced task rows are freed, what a new page has to observe, why the sync page waits for its answer.
+* [Closed pages](closed-pages.md) - How closed pages, dialogs, windows and replaced task rows are freed, what a new page has to observe, where an answer goes that comes after the window was closed.
 * [Owner checks](owner-checks.md) - What only the owner can check or do (phone, own data, accounts, other projects), per issue; nothing in it has been run by an agent.
 * [Bundled dependencies](dependencies.md) - Only phosh-toolkit's shared package; Super Productivity's default values as data.
 * [Release channels](release-channels.md) - Stable from tags, nightly from main, screenshots from the demo dataset.

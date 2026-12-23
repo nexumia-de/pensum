@@ -1,6 +1,7 @@
 """The sidebar: Today, the projects and the tags with their open task
 counts, the main menu and the buttons that add a project or a tag."""
 from gi.repository import Adw, Gio, Gtk, Pango
+from phosh_toolkit.widgets import weakly
 
 from pensum import NAME
 from pensum.store.dataset import Context
@@ -64,13 +65,13 @@ class Sidebar(Adw.Bin):
         toolbar.add_bottom_bar(bar)
         for name, kind in (("new-project", "project"), ("new-tag", "tag")):
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", self._on_new, kind)
+            action.connect("activate", weakly(self._on_new), kind)
             window.add_action(action)
 
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.listbox.add_css_class("navigation-sidebar")
-        self.listbox.set_header_func(self._header)
-        self.listbox.connect("row-activated", self._on_activated)
+        self.listbox.set_header_func(weakly(self._header))
+        self.listbox.connect("row-activated", weakly(self._on_activated))
         toolbar.set_content(Gtk.ScrolledWindow(
             child=self.listbox, hscrollbar_policy=Gtk.PolicyType.NEVER))
         self._contexts = []

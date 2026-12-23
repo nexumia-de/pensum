@@ -7,6 +7,7 @@ from gi.repository import Adw, Gtk
 
 from pensum.game.content import t
 from pensum.i18n import _
+from pensum.ui.handlers import calls
 
 
 class TodayInvite(Gtk.Box):
@@ -24,7 +25,7 @@ class TodayInvite(Gtk.Box):
         words.append(self.text)
         self.choose = Gtk.Button(label=t("ui.home.choose"), halign=Gtk.Align.START,
                                  css_classes=["suggested-action", "pensum-bar-button"])
-        self.choose.connect("clicked", lambda *_: self._on_choose())
+        self.choose.connect("clicked", calls(self._on_choose))
         words.append(self.choose)
         self.append(words)
         self.close = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.START,
@@ -32,7 +33,7 @@ class TodayInvite(Gtk.Box):
                                 css_classes=["flat", "circular", "pensum-touch"])
         self.close.update_property([Gtk.AccessibleProperty.LABEL],
                                    [_("Hide Journeys on Today")])
-        self.close.connect("clicked", lambda *_: self._on_close())
+        self.close.connect("clicked", calls(self._on_close))
         self.append(self.close)
         window.journeys.listeners.append(self.refresh)
 

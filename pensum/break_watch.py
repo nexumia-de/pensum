@@ -10,11 +10,22 @@ import logging
 from gi.repository import Gio, GLib
 
 from pensum.i18n import _
-from pensum.store import breaks, dates
+from pensum.store import breaks, dates, tracking
 
 log = logging.getLogger(__name__)
 TICK_SECONDS = 60
 NOTIFICATION = "take-a-break"
+
+
+def _act(app, method):
+    """A button of the notification, which may outlive its window: then
+    only the stored task is left to stop."""
+    if app.break_watch is not None:
+        getattr(app.break_watch, method)()
+        return
+    app.withdraw_notification(NOTIFICATION)
+    if method == "take_break":
+        app.reminders.change(lambda ds: tracking.set_current(ds, None))
 
 
 class BreakWatch:
@@ -33,14 +44,16 @@ class BreakWatch:
             for name, method in (("take-a-break", "take_break"), ("snooze-break", "snooze")):
                 if app.lookup_action(name) is None:
                     action = Gio.SimpleAction.new(name, None)
-                    action.connect("activate", lambda *_a, m=method, a=app:
-                                   getattr(a.break_watch, m)())
+                    action.connect("activate", lambda *_a, m=method, a=app: _act(a, m))
                     app.add_action(action)
 
     def stop(self):
         if self._source is not None:
             GLib.source_remove(self._source)
             self._source = None
+        app = self.window.get_application()
+        if app is not None and app.break_watch is self:
+            app.break_watch = None  # it would keep the closed window
 
     def _on_tick(self):
         self.check(dates.now_ms())

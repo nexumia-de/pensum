@@ -10,7 +10,7 @@ jobs:
   flatpak:
     permissions:
       contents: write
-    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@36a1749d9ea9509a7a331c189d01909cecd7279f # v0.23.0
+    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@344ba83d7db6b9cd05443d5c57ecd9b1d138ca7b # v0.25.0
     with:
       manifest: de.nexumia.Pensum.yml
       # Tags publish Pensum, every push to main publishes Pensum (Nightly);

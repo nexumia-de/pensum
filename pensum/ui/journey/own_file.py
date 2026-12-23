@@ -44,6 +44,8 @@ def import_journey(window, done=None):
             file = dialog.open_finish(result)
         except GLib.Error:
             return  # cancelled
+        if window.closed:
+            return  # nothing to show it in
         read(window, file.get_path(), done)
 
     dialog.open(window, None, chosen)

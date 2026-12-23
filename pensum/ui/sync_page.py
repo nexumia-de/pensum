@@ -166,6 +166,8 @@ class SyncPage(Adw.NavigationPage):
     def _done(self, key, result, stale=False):
         self.snapshot = None if isinstance(result, SyncError) else result
         self.set_busy(False)
+        if self.window.closed:
+            return GLib.SOURCE_REMOVE  # nobody saw it; the next read counts anew
         if isinstance(result, SyncError):
             self.result.set_visible(False)
             self._show_error(str(result))

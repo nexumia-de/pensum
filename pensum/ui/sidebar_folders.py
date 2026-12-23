@@ -42,16 +42,17 @@ def toggle(window, row):
 
 def install(window):
     """The `folder.*` actions on the window and `win.new-*-folder`."""
+    window = window.weak_ref()  # the group is the window's (docs/closed-pages.md)
     group = Gio.SimpleActionGroup()
     for name, callback in (("rename", _rename), ("delete", _delete)):
         action = Gio.SimpleAction.new(name, GLib.VariantType.new("s"))
-        action.connect("activate", lambda _a, v, run=callback: run(window, v.get_string()))
+        action.connect("activate", lambda _a, v, run=callback: run(window(), v.get_string()))
         group.add_action(action)
-    window.insert_action_group("folder", group)
+    window().insert_action_group("folder", group)
     for name, kind in (("new-project-folder", "project"), ("new-tag-folder", "tag")):
         action = Gio.SimpleAction.new(name, None)
-        action.connect("activate", lambda *_a, k=kind: _new(window, k))
-        window.add_action(action)
+        action.connect("activate", lambda *_a, k=kind: _new(window(), k))
+        window().add_action(action)
 
 
 def _kind_of(window, folder_id):

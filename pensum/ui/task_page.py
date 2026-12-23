@@ -166,6 +166,10 @@ class TaskPage(Adw.NavigationPage):
         self.connect("hidden", lambda *_, notes=self.notes: notes.save())
         self.refresh(initial=True)
 
+    def keep_typed(self):
+        """The window saves now (closing): with the notes typed last."""
+        self.notes.save()
+
     @property
     def task(self):
         return self.window.ds.task(self.task_id)

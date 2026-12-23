@@ -1,14 +1,17 @@
 ---
 type: Concept
-title: Closed pages are freed
-description: How Day Planner lets go of closed pages, dialogs and replaced task rows with the toolkit's closing.Closer, what a new page has to observe, and what keeps the sync page until its answer came.
+title: Closed pages and windows are freed
+description: How Day Planner lets go of closed pages, dialogs, windows and replaced task rows with the toolkit's closing.Closer, what a new page has to observe, what keeps the sync page until its answer came, and where an answer goes that comes after the window was closed.
 tags: [memory, navigation, gtk, pygobject]
 resource: ../pensum/window.py
-generated: { by: claude-code, at: 2026-12-23T15:45:00Z }
+generated: { by: claude-code, at: 2026-12-23T20:30:00Z }
 sources:
   - id: pensum-176
     resource: https://github.com/nexumia-de/pensum/issues/176
     title: Pensum, free closed pages and dialogs
+  - id: pensum-186
+    resource: https://github.com/nexumia-de/pensum/issues/186
+    title: Pensum, a closed window stays in memory while the app runs on
 ---
 
 # How they go
@@ -24,12 +27,41 @@ Why closed pages stayed in memory until the app quit, and how
   those with `widgets.weakly()` or, where the signal's arguments are not
   wanted, `pensum.ui.handlers.calls(method, *args)`: the task row and its
   drag handles, the notes, the attachments, a list's section, the Valley's
-  picture, the planner's and the journey page's actions. The rows and
+  picture, the planner's and the journey page's actions, the sidebar, the
+  add field, the strip and the invitation on Today, the pinned notes. The rows and
   sections of a list go the same way each time a change builds them anew.
 * **The task row's menu** is on the row only while it is open: GTK crashes
   when a row is freed with a popover still on it.
 * **The game view's listeners** (`pensum.ui.journey.base.listen`) hold
   their page weakly and remove themselves once it is closed.
+
+# Closed windows
+
+Day Planner runs on without a window for its reminders, so each window
+closed is freed too (`closer.free_window()`).[^pensum-186] What held it
+besides the widgets above: the day's timer, the application's
+`break_watch`, the journeys' listeners, and the actions of the window and
+the list. The list or the Valley, whichever is not shown at the moment, is
+not in the window; `Window._on_close` hands it to the closer.
+
+**On closing** the window records a pause of the bound rule that no
+evaluation has seen yet (`JourneyModel.stop`), takes the notes typed last,
+books the time and saves. From then on `window.closed` is true and an
+evaluation still running is dropped.
+
+**Its data is not the current one any more**: the reminder watcher works on
+the file, and another window may be open. An answer that may come after the
+close (a send, a replacement, a file chooser) therefore writes to
+`window.holder()`: the window itself while it is open, else the one opened
+since, else the file (`pensum/after_close.py`). What only a user could go
+on with is dropped: what a read of the folder found, a blocked send's
+question, an import. An edit that was not sent because of a conflict is
+gone from the data, so the next window says it, with the Undo
+(`Stored.tell_later`, `Application.untold`; lost when the app quits
+before). `Window.changed()` still saves what a click right
+before closing had to do, until the watcher takes over a moment later.
+**Take a Break** in a notification that outlived its window stops the
+stored task.
 
 # For a new page
 
@@ -39,6 +71,8 @@ Why closed pages stayed in memory until the app quit, and how
   hold the page or its own widget, nor may a handler inside a part the
   page keeps as a plain object (`TaskPart`, `BuildPart`): Python's
   collector does not see those cycles.
+* An answer that writes data or settings takes `window.holder()`, not the
+  window.
 * Add the page to `tests/test_closed_pages_ui.py`.
 
 # The sync page waits
@@ -63,6 +97,11 @@ A test that goes on with a page after an import takes it from
 `journey_support.kept_page()`: the import leads back to the start, and the
 page would lose its content.
 
+`tests/test_closed_windows_ui.py` opens and closes the application's window
+twice in ten uses (lists, Valley, pages, phone width, a running focus
+session, an Undo) and finds nothing left; the answers above come late, with
+no window and with another one.[^pensum-186]
+
 Memory of the process from the 5th to the 30th time, demo data, Ubuntu
 24.04, one run each, all in one process one after another:
 
@@ -71,6 +110,7 @@ Memory of the process from the 5th to the 30th time, demo data, Ubuntu
 | A task's page opened and closed | 260 → 330 MB | 248 → 254 MB |
 | A place's page opened and closed | 338 → 352 MB | 255 → 260 MB |
 | Today built anew after a change | 355 → 362 MB | 262 → 262 MB |
+| The window opened and closed (#186, measured apart) | 263 → 361 MB | 248 → 251 MB |
 
 Not shown: the sync page's Replace and Choose the Repository dialogs (plain
 dialogs as the tested ones), the memory on the phone, the GTK of the GNOME runtime (the
@@ -78,3 +118,4 @@ tests ran with GTK 4.14.5 and libadwaita 1.5.0), the file choosers of the
 portal.
 
 [^pensum-176]: nexumia-de/pensum#176.
+[^pensum-186]: nexumia-de/pensum#186.
