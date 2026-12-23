@@ -14,6 +14,7 @@ import threading
 
 from gi.repository import GLib
 
+from pensum import after_close
 from pensum.i18n import _
 from pensum.sync import SyncError, base, merge, reader, replace, writer
 
@@ -30,9 +31,9 @@ def keep_base(window, key, sync_version, clock, data=None):
 
 def sent_now(page, window, key, sync_version, wrote=True):
     """Day Planner took the folder's data after writing to it (`window`
-    has it now, Window.holder): the
-    version seen and, when it wrote, the time for the status line
-    (pensum.ui.sync_status). What the page read before is outdated."""
+    has it now, Window.holder): the version seen and, when it wrote, the
+    time for the status line (pensum.ui.sync_status). What the page read
+    before is outdated."""
     s = window.settings
     s.sync_seen_source, s.sync_seen_version = key, sync_version
     if wrote:
@@ -172,7 +173,11 @@ def _conflict_text(dropped):
 
 def _toast_dropped(window, result):
     """#153: edits of tasks Super Productivity changed too were not sent;
-    Undo puts them back as new edits (writer.restore) for the next send."""
+    Undo puts them back as new edits (writer.restore) for the next send.
+    Without a window the next one says so."""
+    if isinstance(window, after_close.Stored):
+        window.tell_later(lambda opened: _toast_dropped(opened, result))
+        return
     message = _conflict_text(len(result.dropped))
     dropped = [(task_id, change) for task_id, change in result.dropped if change]
     if not any(task_id in window.ds.tasks for task_id, _c in dropped):

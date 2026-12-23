@@ -43,6 +43,7 @@ class Application(Adw.Application):
         self.files = None
         self.settings_store = None
         self.whats_new = None
+        self.untold = []  # what the next window says (pensum.after_close)
         for name, callback in (("about", self._on_about),
                                ("preferences", self._on_preferences),
                                ("import-backup", self._on_import),
@@ -123,6 +124,8 @@ class Application(Adw.Application):
             if NIGHTLY:
                 window.add_css_class("devel")
         window.present()
+        while self.untold:
+            self.untold.pop(0)(window)
         self.whats_new.announce(window.toasts.add_toast)
 
     def do_shutdown(self):

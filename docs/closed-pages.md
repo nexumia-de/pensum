@@ -55,7 +55,10 @@ close (a send, a replacement, a file chooser) therefore writes to
 `window.holder()`: the window itself while it is open, else the one opened
 since, else the file (`pensum/after_close.py`). What only a user could go
 on with is dropped: what a read of the folder found, a blocked send's
-question, an import. `Window.changed()` still saves what a click right
+question, an import. An edit that was not sent because of a conflict is
+gone from the data, so the next window says it, with the Undo
+(`Stored.tell_later`, `Application.untold`; lost when the app quits
+before). `Window.changed()` still saves what a click right
 before closing had to do, until the watcher takes over a moment later.
 **Take a Break** in a notification that outlived its window stops the
 stored task.

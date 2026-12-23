@@ -310,6 +310,48 @@ def test_a_send_that_was_blocked_after_closing_asks_nobody(app, synced, monkeypa
     assert not complaints(capfd)
 
 
+def test_a_conflict_found_after_closing_is_told_by_the_next_window(
+        app, run, synced, monkeypatch, capfd):
+    """The folder's version is taken, as always; without a window nobody
+    would learn that the own edit is gone, nor could take it back."""
+    from pensum.sync import base, writer
+    window = synced
+    sent = next(t["id"] for t in window.ds.tasks.values() if not t.get("isDone"))
+    call, theirs = writer.send, window.ds.tasks[sent]["title"]
+
+    def conflict(*args, **kwargs):
+        result = call(*args, **kwargs)
+        result.data["task"]["entities"][sent]["title"] = theirs
+        result.dropped = [(sent, {"title": "Mine"})]
+        return result
+    monkeypatch.setattr(writer, "send", conflict)
+    answer = slowly(monkeypatch, writer, "send")
+    version, key = window.settings.sync_seen_version, window.settings.sync_seen_source
+    tasks.update(window.ds, sent, title="Mine")
+    window.nav.get_visible_page().send()
+    close(window)
+    wait(0.3)
+    answer.set()
+    run_until(lambda: base.load(app.files, key).sync_version == version + 1)
+    assert app.files.load().tasks[sent]["title"] == theirs
+
+    shown, toast = [], type(window).toast
+
+    def spy(self, message, button=None):
+        shown.append((message, button))
+        return toast(self, message, button)
+    monkeypatch.setattr(type(window), "toast", spy)
+    again = run()
+    message, button = shown[0]
+    assert message == "1 conflict not sent"
+    button[1]()     # Undo
+    assert again.ds.tasks[sent]["title"] == "Mine"
+    assert app.files.load().tasks[sent]["title"] == "Mine"
+    app.activate()
+    assert len(shown) == 1      # told once
+    assert not complaints(capfd)
+
+
 # --- file choosers --------------------------------------------------------
 
 @pytest.fixture
