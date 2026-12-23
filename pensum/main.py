@@ -11,6 +11,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from pensum import (APP_ID, NAME, NIGHTLY, REPO_SLUG, REPO_URL,  # noqa: E402
                     SUPPORT_URL, VERSION_LABEL)
+from pensum.game.content import locale
 from pensum.i18n import _
 
 log = logging.getLogger("pensum")
@@ -75,11 +76,14 @@ class Application(Adw.Application):
             action = Gio.SimpleAction.new(name, GLib.VariantType("s"))
             action.connect("activate", callback)
             self.add_action(action)
+        # The toolkit's own texts (What's New, Report a Problem, the Style
+        # row) in the language of Day Planner's: docs/translations.md.
+        from phosh_toolkit import feedback, i18n
+        i18n.use(locale())
         # "Report a Problem…" (app.report-problem): phosh-toolkit's
         # docs/feedback.md. The token goes to the
         # keyring through the Secret portal; the dialog makes its own
         # keyring and HTTP client (Day Planner has neither for it).
-        from phosh_toolkit import feedback
         feedback.install(self, repo=REPO_SLUG, app_name=NAME, version=VERSION_LABEL)
         self.set_accels_for_action("app.quit", ["<Control>q"])
         self.set_accels_for_action("app.preferences", ["<Control>comma"])

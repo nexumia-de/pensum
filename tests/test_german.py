@@ -9,6 +9,7 @@ if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
     pytest.skip("needs a display", allow_module_level=True)
 
 from gi.repository import Gio  # noqa: E402
+from phosh_toolkit import i18n  # noqa: E402
 
 from pensum import demo  # noqa: E402
 from pensum.store.dataset import Context  # noqa: E402
@@ -25,6 +26,16 @@ def window(app, tmp_path, german):
     shown = window_with(app, tmp_path, demo.create())
     yield shown
     shown.close()
+
+
+@pytest.fixture
+def german_start(app, german):
+    """A start with a German locale: another Application, as the shared one
+    started in English. The toolkit keeps the language for the process."""
+    from pensum.main import Application
+    Application()
+    yield
+    i18n.use("")
 
 
 def check(shown, german, english):
@@ -125,6 +136,28 @@ def test_preferences_are_german(window):
                            "Neuer Tag beginnt um", "Datendatei", "Automatische Sicherungen"],
           ["Preferences", "General", "Appearance", "Reminders", "Next Day Starts At",
            "Data File", "Automatic Backups"])
+    dialog.close()
+
+
+def test_the_toolkits_texts_are_german(window, german_start):
+    """What's New, Report a Problem and the Style row (#177)."""
+    from pensum.preferences import PreferencesDialog
+    window.present()
+    for action, title, german_texts, english_texts in (
+            ("whats-new", "Neuigkeiten", [], ["What's New"]),
+            ("report-problem", "Ein Problem melden", ["Art", "Titel", "Auf GitHub öffnen"],
+             ["Kind", "Title", "Open on GitHub"])):
+        window.get_application().activate_action(action, None)
+        iterate()
+        dialog = window.get_visible_dialog()
+        assert dialog.get_title() == title
+        check(labels(dialog), german_texts, english_texts)
+        dialog.force_close()
+        iterate()
+    dialog = PreferencesDialog(window)
+    dialog.present(window)
+    iterate()
+    check(labels(dialog), ["Stil", "Wie das System"], ["Style", "Follow System"])
     dialog.close()
 
 

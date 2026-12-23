@@ -4,16 +4,18 @@ title: Translations
 description: How Day Planner's own texts are translated - gettext with the domain pensum, marked with _() and N_(), po/de.po, read from the source tree in development and compiled by meson for the Flatpak; what is German so far and what is still English.
 tags: [translations, gettext, german, i18n]
 resource: ../pensum/i18n.py
-generated: { by: claude-code/2.1.326, at: 2026-11-20 }
+generated: { by: claude-code/2.1.357, at: 2026-12-23 }
 ---
 
 # Translations
 
-Day Planner shows texts from two sources. **QuestArc's texts** (the
+Day Planner shows texts from three sources. **QuestArc's texts** (the
 journeys, their pages' words) come from QuestArc in English and German
 through the engine's `texts` request ([journeys](journeys.md)).
 **Day Planner's own texts** are translated here with gettext (#79).
-Both follow the same locale: `LC_ALL`, `LC_MESSAGES`, `LANG`.
+**The toolkit's texts** come from phosh-toolkit
+([below](#phosh-toolkits-texts)). All follow the same locale:
+`LC_ALL`, `LC_MESSAGES`, `LANG`.
 
 ## How it works
 
@@ -42,6 +44,22 @@ msgmerge --update po/de.po po/pensum.pot
 
 A test checks that every text of the template has a German
 translation (`tests/test_game.py`).
+
+## phosh-toolkit's texts
+
+The toast and the dialog of What's New, the dialog of Report a Problem
+and the Style row come from `phosh_toolkit`, which brings its own German
+texts ([translations](../../phosh-toolkit/docs/translations.md)). They are
+not in `po/`. `pensum/main.py` calls `phosh_toolkit.i18n.use(locale())`
+once at the start, with the `locale()` that `pensum/i18n.py` uses (#177).
+The toolkit keeps the language for the whole process: a test that sets
+German ends with `i18n.use("")`.
+
+The month in the date of What's New comes from the process locale. Run
+from the source tree on 2026-12-23: "22. Dezember 2026" with de_DE.UTF-8
+installed, "22. December 2026" without it. In the Flatpak the locale
+comes from the runtime's `org.gnome.Platform.Locale`, which Flatpak
+installs for the system's languages; not looked at there yet.
 
 ## Wording
 
@@ -75,9 +93,10 @@ page „Repeat“) until it is translated.
   validators, `tests/test_metadata.py` and the release script; making
   them gettext templates is a separate change), dates and months
   written by `strftime` (they follow the process locale, not the
-  catalogue), the toast and the dialog of What's New and its release
-  notes (phosh-toolkit's texts and the metainfo's), the duration units "h" and "m", and the names the user
-  gave projects, tags and tasks.
+  catalogue), the release notes in What's New and in the About dialog
+  (the metainfo's), the issue that Report a Problem makes (the project
+  reads it in English), the duration units "h" and "m", and the names
+  the user gave projects, tags and tasks.
 
 ## Found on the way
 
