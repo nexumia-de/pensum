@@ -1,6 +1,7 @@
 """The weekly look back (QuestArc docs/behaviour.md, screen 6; design
-rule 9): the last due days and the run, the answers so far week by week,
-and one question, the validated automaticity item with the user's habit
+rule 9): the last due days and the run, the milestone reached this week
+in one sentence (game rules §10), the answers so far week by week, and
+one question, the validated automaticity item with the user's habit
 filled in, answered 1–7 or skipped for the week. The same page asks
 about the habit a finished journey left (`run_id`), every four weeks
 after eight weeks ("Look back")."""
@@ -27,10 +28,12 @@ class CheckinPage(JourneySubpage):
             run, _journey, stage, habit = found
             if habit.get("fourWeekly"):
                 self.set_title(t("ui.checkin.title-4"))
-            marks, runs, answers = habit.get("lastDays"), habit.get("run"), habit.get("answers")
+            followed, answers = habit, habit.get("answers")
         else:
-            run, _journey, index, station, stage = model.current()
-            marks, runs, answers = station.get("lastDays"), station.get("run"), run.get("answers")
+            run, _journey, _index, station, stage = model.current()
+            followed, answers = station, run.get("answers")
+        marks, runs = followed.get("lastDays"), followed.get("run")
+        name = habit_name(stage, run.get("anchor"))
         self.run_id, self.stage_id = run["runId"], stage["id"]
         self.week = iso_week(model.view["todayStr"])
         if marks:
@@ -40,14 +43,19 @@ class CheckinPage(JourneySubpage):
                 group.add(Gtk.Label(label=t("ui.card.run", current=runs["current"],
                                             best=runs["best"], total=runs["total"]),
                                     xalign=0, wrap=True, css_classes=["caption", "dimmed"]))
+        # The engine gives it only in the week it was reached; nothing else
+        # announces it: no list, no next number.
+        if followed.get("milestone") is not None:
+            self.text(t("ui.checkin.milestone", n=followed["milestone"], habit=name))
         if answers:
             self.group().add(answers_box(answers))
-        self.text(t("ui.checkin.question", habit=habit_name(stage, run.get("anchor"))), "title-4")
+        self.text(t("ui.checkin.question", habit=name), "title-4")
         group = self.group()
         scale = Gtk.Box(spacing=4, homogeneous=True, margin_top=6)
         for score in range(1, 8):
             button = Gtk.Button(label=str(score))
             button.set_size_request(44, 44)
+            button.add_css_class("pensum-score")
             button.update_property([Gtk.AccessibleProperty.LABEL],
                                    [t("ui.checkin.score", score=score)])
             button.connect("clicked", lambda _b, s=score: self._answer(s))

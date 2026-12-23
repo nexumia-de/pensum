@@ -89,7 +89,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | 4 Banners: reminder suggestion and fade | covered | `banners.py`, `reminder_banner.py` |
 | 5 Station details (skipped, undo skip, left, pair field, plan for the obstacle) | covered | `station_page.py` |
 | 6 Weekly look back (last days, answers row, the habit's, every four weeks) | covered | `checkin_page.py`, `answers_row.py` |
-| 6 Weekly look back: the 10th, 25th, 50th … time reached this week, in one sentence (`milestone`, `ui.checkin.milestone`, 4.5.0) | missing (#165) | `checkin_page.py` |
+| 6 Weekly look back: the 10th, 25th, 50th … time reached this week, in one sentence (`milestone`, `ui.checkin.milestone`, 4.5.0) | covered | `checkin_page.py` |
 | 7 Shelf (habits with last days and run, Let It Graduate, graduated habits, Bring It Back, brought back) | covered | `shelf_page.py` |
 | 7 Shelf: **Set up the task** for a habit whose task no longer repeats | covered | `shelf_page.py`, `setup_page.py` |
 | 8 Settings: remove QuestArc's data | covered | `pensum/preferences.py` |
@@ -127,7 +127,6 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 
 ## Still open
 
-The milestone sentence of the weekly look back (QuestArc 4.5.0, #165).
 What QuestArc 4.6.0 has only in its standalone app (stop a habit,
 replace the earlier task) is not counted here. Left for the owner: Day Planner's own
 reminders on the phone and a journey walked in Super Productivity's
