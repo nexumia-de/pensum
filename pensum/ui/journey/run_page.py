@@ -101,8 +101,22 @@ class RunPage(Adw.NavigationPage):
         self.main_button.set_label(label or "")
         self.bottom.set_visible(bool(label))
 
+    def _show_state(self, box, icon, title, description):
+        """No journey to show: only a state page, under the page's own title."""
+        self._menu(None)
+        self._set_main(None, None)
+        self.title.set_title(_("Journey"))
+        box.append(Adw.StatusPage(icon_name=icon, title=title, description=description,
+                                  vexpand=True))
+
     def refresh(self):
         model = self.model
+        # A first view, only while there is one to get: an evaluation calls
+        # the listeners, this page among them, so asking again without
+        # records or after a failure would never end (#179). Before the page
+        # is cleared, because the listener may draw it already.
+        if model.view is None and model.available and model.in_use() and not model.error:
+            model.refresh_now()
         while (child := self.columns.get_first_child()) is not None:
             self.columns.remove(child)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True,
@@ -110,10 +124,10 @@ class RunPage(Adw.NavigationPage):
         self.title.set_subtitle("")
         self.columns.append(box)
         self.build = None
-        if model.view is None:
-            model.refresh_now()
-            if model.view is None:
-                return
+        if model.view is None and model.error and model.in_use():
+            self._show_state(box, "dialog-warning-symbolic", _("Journeys Can't Be Shown"),
+                             model.error)
+            return
         current = model.current()
         read_only = model.read_only()
         if read_only:
@@ -123,11 +137,8 @@ class RunPage(Adw.NavigationPage):
             box.append(read_only_page.status_page(read_only))
             return
         if not current:
-            self._menu(None)
-            self._set_main(None, None)
-            box.append(Adw.StatusPage(icon_name="mark-location-symbolic",
-                                      title=t("ui.home.empty.title"),
-                                      description=t("ui.home.empty.text"), vexpand=True))
+            self._show_state(box, "mark-location-symbolic", t("ui.home.empty.title"),
+                             t("ui.home.empty.text"))
             return
         run, journey, index, station, stage = current
         self.title.set_title(t(journey["title"]))
