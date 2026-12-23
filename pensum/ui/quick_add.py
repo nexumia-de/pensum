@@ -2,10 +2,12 @@
 short syntax, shows the syntax while the empty field has the focus, and
 says where a task went that the list does not show."""
 from gi.repository import Adw, GLib, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum.i18n import _
 from pensum.store import dates, short_syntax, tasks
 from pensum.ui import scroll
+from pensum.ui.handlers import calls
 
 
 def hint(ds):
@@ -49,17 +51,17 @@ class QuickAdd(Gtk.Box):
         row = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry(hexpand=True, placeholder_text=_("Add Task"))
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Add Task")])
-        self.entry.connect("activate", self._on_add)
-        self.entry.connect("changed", lambda *_: self._update_hint())
+        self.entry.connect("activate", weakly(self._on_add))
+        self.entry.connect("changed", calls(self._update_hint))
         focus = Gtk.EventControllerFocus()
-        focus.connect("notify::contains-focus", lambda *_: self._update_hint())
+        focus.connect("notify::contains-focus", calls(self._update_hint))
         self.entry.add_controller(focus)
         self._focus = focus
         row.append(self.entry)
         button = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("Add Task"))
         button.add_css_class("suggested-action")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("Add Task")])
-        button.connect("clicked", lambda *_: self._on_add(self.entry))
+        button.connect("clicked", calls(self._add_typed))
         row.append(button)
         self.append(row)
         # The short syntax, findable without a long placeholder: only while
@@ -81,6 +83,9 @@ class QuickAdd(Gtk.Box):
     def _update_hint(self):
         self.hint.set_visible(self._focus.contains_focus()
                               and not self.entry.get_text())
+
+    def _add_typed(self):
+        self._on_add(self.entry)
 
     def _on_add(self, entry):
         title = entry.get_text().strip()

@@ -8,25 +8,26 @@ from pensum.store.dataset import Context
 
 def install(page):
     """The `list.*` actions on a task list page."""
+    page = page.weak_ref()  # the group is the page's (docs/closed-pages.md)
     group = Gio.SimpleActionGroup()
     for name, callback in (("add-section", _on_add_section), ("rename", _on_rename),
                            ("archive", _on_archive), ("delete", _on_delete)):
         action = Gio.SimpleAction.new(name, None)
-        action.connect("activate", lambda *_, run=callback: run(page))
+        action.connect("activate", lambda *_, run=callback: run(page()))
         group.add_action(action)
     # The list's worklog (#22).
     worklog = Gio.SimpleAction.new("worklog", None)
-    worklog.connect("activate", lambda *_: _on_worklog(page))
+    worklog.connect("activate", lambda *_: _on_worklog(page()))
     group.add_action(worklog)
     # A project's notes (#24).
     notes = Gio.SimpleAction.new("notes", None)
-    notes.connect("activate", lambda *_: _on_notes(page))
+    notes.connect("activate", lambda *_: _on_notes(page()))
     group.add_action(notes)
     # Move the list into a folder of the menu (#27); "" is no folder.
     action = Gio.SimpleAction.new("to-folder", GLib.VariantType.new("s"))
-    action.connect("activate", lambda _a, value: _on_to_folder(page, value.get_string()))
+    action.connect("activate", lambda _a, value: _on_to_folder(page(), value.get_string()))
     group.add_action(action)
-    page.insert_action_group("list", group)
+    page().insert_action_group("list", group)
 
 
 def model(page):

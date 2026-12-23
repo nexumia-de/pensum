@@ -28,15 +28,16 @@ def keep_base(window, key, sync_version, clock, data=None):
         log.warning("sync base not saved: %s", error)
 
 
-def sent_now(page, key, sync_version, wrote=True):
-    """Day Planner took the folder's data after writing to it: the
+def sent_now(page, window, key, sync_version, wrote=True):
+    """Day Planner took the folder's data after writing to it (`window`
+    has it now, Window.holder): the
     version seen and, when it wrote, the time for the status line
     (pensum.ui.sync_status). What the page read before is outdated."""
-    s = page.settings
+    s = window.settings
     s.sync_seen_source, s.sync_seen_version = key, sync_version
     if wrote:
         s.sync_sent_at = GLib.get_real_time() // 1000
-    page.window.save_settings()
+    window.save_settings()
     page.forget_read()
 
 
@@ -109,10 +110,13 @@ def _stale_base(source, password, found=None):
 
 
 def _done(page, key, result, local):
-    """Back in the main loop; `local` is Day Planner's data as sent."""
-    window = page.window
+    """Back in the main loop; `local` is Day Planner's data as sent. The
+    page's window may be closed by now."""
+    window = page.window.holder()
     page.set_busy(False)
     if isinstance(result, writer.Blocked) and result.reasons:
+        if page.window.closed:
+            return GLib.SOURCE_REMOVE  # nothing was sent; nobody to ask
         from pensum.ui import sync_replace
         if result.import_first:
             sync_replace.import_first(page, result.reasons)
@@ -128,10 +132,10 @@ def _done(page, key, result, local):
         result.dropped = _still_dropped(result.dropped, gone, local, live)
         window.ds.data.clear()
         window.ds.data.update(merged)
-        window.undos.folder_taken(local, result.data)
+        window.folder_taken(local, result.data)
         window.changed()
         window.flush()
-        sent_now(page, key, result.sync_version, bool(result.count))
+        sent_now(page, window, key, result.sync_version, bool(result.count))
         # The folder's data, not Day Planner's: edits made meanwhile are unsent.
         keep_base(window, key, result.sync_version, result.clock, result.data)
     page.update_status()

@@ -104,7 +104,7 @@ def _back_up(directory, data):
 
 def _done(page, key, result):
     from pensum.ui.sync_send import keep_base, sent_now
-    window = page.window
+    window = page.window.holder()  # it may be closed by now
     page.set_busy(False)
     if isinstance(result, SyncError):
         page._show_error(str(result))
@@ -116,7 +116,7 @@ def _done(page, key, result):
         config["sync"] = copy.deepcopy(result.data["globalConfig"]["sync"])
     window.changed()
     window.flush()
-    sent_now(page, key, result.sync_version)
+    sent_now(page, window, key, result.sync_version)
     keep_base(window, key, result.sync_version, result.clock, result.data)
     page.update_status()
     window.toast(_("Sync folder replaced"))

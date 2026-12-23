@@ -68,7 +68,8 @@ values are transcribed, no code is copied.
   default). Without a window the watcher reads and writes the data
   file, and creates the repeat instances of a new day, so a habit's
   reminder comes on a day Day Planner was not opened. A closed window
-  stops its own timers and never writes again.
+  stops its own timers, never writes its old data again and is freed
+  ([closed windows](closed-pages.md#closed-windows)).
 - **Start with the session** (`pensum/background.py`): inside the
   Flatpak the Background portal is asked once for background running
   and autostart as `pensum --gapplication-service` (no window). Outside

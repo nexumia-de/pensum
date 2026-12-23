@@ -5,6 +5,7 @@ It is where the habit's task is ticked off, so a tick grows its flower
 here (`tick.Growth`). A tap opens the journey. Fixed height and no
 wrapping, so the first task stays in view at 360 × 720."""
 from gi.repository import Gtk, Pango
+from phosh_toolkit.widgets import weakly
 
 from pensum.game import content
 from pensum.game.content import t
@@ -58,7 +59,7 @@ class TodayStrip(Gtk.Button):
         self.picture = Gtk.DrawingArea(content_width=WIDTH, content_height=HEIGHT,
                                        valign=Gtk.Align.CENTER,
                                        accessible_role=Gtk.AccessibleRole.PRESENTATION)
-        self.picture.set_draw_func(self._draw)
+        self.picture.set_draw_func(weakly(self._draw))
         box.append(self.picture)
         words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2,
                         valign=Gtk.Align.CENTER, hexpand=True)

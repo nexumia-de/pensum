@@ -16,6 +16,7 @@ pythondir = python.get_install_dir()
 python.install_sources(
   'pensum/__init__.py',
   'pensum/__main__.py',
+  'pensum/after_close.py',
   'pensum/background.py',
   'pensum/break_watch.py',
   'pensum/day_text.py',
@@ -32,6 +33,7 @@ python.install_sources(
   'pensum/settings.py',
   'pensum/timer.py',
   'pensum/window.py',
+  'pensum/window_pages.py',
   subdir: 'pensum',
 )
 # Folder modules, one file per job.

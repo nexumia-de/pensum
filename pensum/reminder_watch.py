@@ -30,18 +30,19 @@ class ReminderWatch:
 
     # --- data ----------------------------------------------------------------
 
-    def _window(self):
+    def window(self):
+        """The open window, or None."""
         return next((w for w in self.app.get_windows() if hasattr(w, "ds")
-                     and not getattr(w, "closed", False)), None)
+                     and not w.closed), None)
 
     def _dataset(self):
-        window = self._window()
+        window = self.window()
         return window.ds if window else self.app.files.load()
 
     def change(self, make):
         """Run `make(ds)` on the window's dataset, or on the file when no
         window is open, and save."""
-        window = self._window()
+        window = self.window()
         if window:
             make(window.ds)
             window.changed()
@@ -59,7 +60,7 @@ class ReminderWatch:
             GLib.source_remove(self._source)
             self._source = None
         ds = self._dataset()
-        if self._window() is None:
+        if self.window() is None:
             ds = self._start_day(ds)
         now = dates.now_ms()
         for task_id in reminders.due(ds, now):
@@ -138,7 +139,7 @@ class ReminderWatch:
         """The notification itself: the reminder is put away and the task shown."""
         self._withdraw(task_id)
         self.app.activate()
-        window = self._window()
+        window = self.window()
         if window and task_id in window.ds.tasks:
             reminders.dismiss(window.ds, task_id)
             window.changed()

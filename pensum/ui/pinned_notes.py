@@ -4,6 +4,7 @@ from gi.repository import Adw, GLib, Gtk
 
 from pensum.i18n import _
 from pensum.store import notes
+from pensum.ui.handlers import calls
 
 
 class PinnedNotes(Gtk.ListBox):
@@ -19,7 +20,7 @@ class PinnedNotes(Gtk.ListBox):
             row = Adw.ActionRow(title=GLib.markup_escape_text(notes.title(note) or _("Empty Note")),
                                 activatable=True)
             row.add_prefix(Gtk.Image(icon_name="view-pin-symbolic"))
-            row.connect("activated", lambda _r, i=note["id"]: self._open(i))
+            row.connect("activated", calls(self._open, note["id"]))
             self.append(row)
         self.set_visible(bool(found))
 

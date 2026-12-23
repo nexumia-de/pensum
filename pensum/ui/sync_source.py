@@ -94,10 +94,11 @@ def choose_folder(page):
             folder = dialog.select_folder_finish(result)
         except GLib.Error:
             return  # cancelled
-        page.settings.sync_local_path = folder.get_path() or ""
-        page.window.save_settings()
+        window = page.window.holder()
+        window.settings.sync_local_path = folder.get_path() or ""
+        window.save_settings()
         if not closing.closed(page):
-            page.local_row.set_subtitle(page.settings.sync_local_path or _("None chosen"))
+            page.local_row.set_subtitle(window.settings.sync_local_path or _("None chosen"))
 
     dialog.select_folder(page.window, None, chosen)
 

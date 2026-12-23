@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.23.0` (commit `36a1749`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.25.0` (commit `344ba83`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 | `questarc-engine` | release archive `v4.6.0` (sha256 `e74fbc1e…`) | engine AGPL-3.0-or-later (same author); journeys in `content/journeys/` CC BY-SA 4.0 | `LICENSE` → `…/questarc-engine/`, `content/LICENSE` → `…/questarc-journeys/` |
 
 | `python3-build-tools` | wheels: setuptools 84.2.1, setuptools-scm 10.3.4, vcs-versioning 2.6.0, packaging 26.4, scikit-build-core 1.2.1, pathspec 1.1.1 | MIT; packaging Apache-2.0 OR BSD-2-Clause; scikit-build-core Apache-2.0; pathspec MPL-2.0 | each wheel's `dist-info/licenses/` → `…/python3-build-tools/<wheel>/`; the modules themselves are removed after the build (pure-Python build tools, not shipped) |
@@ -36,7 +36,8 @@ Only `lib/phosh_toolkit/` is installed; Pensum uses `settings`
 Problem…", [below](#report-a-problem)) and, since `v0.21.0`, `whats_new`
 with `whats_new_dialog` and `release_notes`
 ([release notes in the app](release-channels.md#release-notes-in-the-app)),
-since `v0.22.0` also `closing` and `widgets` ([closed pages](closed-pages.md)),
+since `v0.22.0` also `closing` (its `free_window()` since `v0.25.0`) and `widgets`
+([closed pages](closed-pages.md)),
 since `v0.23.0` `i18n` ([translations](translations.md#phosh-toolkits-texts))
 ([shared code](../../phosh-toolkit/docs/shared-connection.md#used-by)).
 

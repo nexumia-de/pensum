@@ -21,6 +21,7 @@ from pensum.ui.journey.growing_card import growing_card
 from pensum.ui.journey.habits import habit_banners
 from pensum.ui.journey.today_step import TodayStep, todays_tasks
 from pensum.ui.journey.valley import MAX_WIDTH, ValleyScene
+from pensum.ui.handlers import calls
 from pensum.i18n import _
 
 PLACE_UNITS = 120  # layout units per place: six fill a phone's 720
@@ -71,12 +72,7 @@ class JourneyPage(Adw.NavigationPage):
         self.new_button = None
         self._build_menu()
         self.model.listeners.append(self.refresh)
-        self.connect("destroy", lambda *_: self._forget())
         self.refresh()
-
-    def _forget(self):
-        if self.refresh in self.model.listeners:
-            self.model.listeners.remove(self.refresh)
 
     def _build_menu(self):
         from gi.repository import Gio
@@ -87,7 +83,7 @@ class JourneyPage(Adw.NavigationPage):
         actions = Gio.SimpleActionGroup()
         for name, callback in (("shelf", self.show_shelf), ("motivates", self.show_motivates)):
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", lambda *_a, c=callback: c())
+            action.connect("activate", calls(callback))
             actions.add_action(action)
         self.insert_action_group("journey", actions)
 
