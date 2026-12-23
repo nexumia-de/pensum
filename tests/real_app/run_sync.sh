@@ -32,12 +32,16 @@ mkdir -p "$out/dav"
 dav_pid=$!
 gh_pid=
 trap 'kill $dav_pid $gh_pid 2>/dev/null || true' EXIT INT TERM
-i=0
-until curl -s -o /dev/null -u test:test http://127.0.0.1:2345/; do
-  i=$((i + 1))
-  [ $i -lt 30 ] || { echo "FAIL: the WebDAV server did not start"; cat "$out/webdav.log"; exit 1; }
-  sleep 1
-done
+# wait_for NAME URL LOG: until the server started in the background answers.
+wait_for() {
+  i=0
+  until curl -s -o /dev/null "$2"; do
+    i=$((i + 1))
+    [ $i -lt 30 ] || { echo "FAIL: the $1 did not start"; cat "$3"; exit 1; }
+    sleep 1
+  done
+}
+wait_for "WebDAV server" http://127.0.0.1:2345/ "$out/webdav.log"
 export PENSUM_DAV_URL=http://127.0.0.1:2345/ PENSUM_DAV_ROOT="$out/dav"
 
 # scenario NAME SPLIT COMPRESS PASSWORD
@@ -74,6 +78,7 @@ if [ -n "${TABULARIUM:-}" ]; then
   mkdir -p "$out/dav/git"
   "$python" "$here/../github_fake.py" "$out/git-origin.git" 2346 test > "$out/github.log" 2>&1 &
   gh_pid=$!
+  wait_for "GitHub stand-in" "$PENSUM_GITHUB_API" "$out/github.log"
   mkdir -p "$out/git"
   for round in 1 2 3 4; do
     took=
