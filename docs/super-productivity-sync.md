@@ -306,6 +306,9 @@ reload).
   for lost every other unsent edit.
 - Afterwards Day Planner reads the folder and takes its data, so both
   show the same; that data is the new base.
+- **Closing or quitting while it runs** (#188): Day Planner ends only
+  after the answer was stored
+  ([closed windows](closed-pages.md#closed-windows)).
 - **Edits made while it runs** (#160): the window stays usable, so
   Day Planner's data may have moved on since the send began.
   `pensum/sync/merge.py` applies what changed since on top of the

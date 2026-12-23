@@ -1,0 +1,2 @@
+* **Fix** (#188): closing or quitting Day Planner during Send Changes or Replace Sync Folder ends the application only after the answer was stored (`pensum/under_way.py`, [closed windows](../closed-pages.md#closed-windows)). Before, the folder had the changes and the next send started from an old base. Pinned by `tests/test_send_while_closing_ui.py`, with a local folder; not tried with a real server or on the phone.
+* **Update** (#188): a conflict nobody could be told waits in `sync-untold.json` for the next window, no longer in memory (`pensum/sync/untold.py`).

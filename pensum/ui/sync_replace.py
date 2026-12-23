@@ -7,7 +7,6 @@ to it in a thread. What was written is the base for the next send; edits
 made meanwhile stay as unsent changes. Logs counts only."""
 import copy
 import logging
-import threading
 from datetime import datetime, timedelta
 
 from gi.repository import Adw, GLib
@@ -82,15 +81,15 @@ def run(page, wait=False):
                                      keep=lambda data: _back_up(window.files.backups, data))
         except SyncError as error:
             result = error
-        if wait:
-            _done(page, key, result)
-        else:
-            GLib.idle_add(_done, page, key, result)
+        return result
+
+    def done(result):
+        _done(page, key, result)
 
     if wait:
-        work()
+        done(work())
     else:
-        threading.Thread(target=work, daemon=True).start()
+        window.get_application().under_way.run(work, done)
 
 
 def _back_up(directory, data):

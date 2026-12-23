@@ -40,10 +40,5 @@ class Stored:
     def folder_taken(self, start, folder):
         """No Undo is waiting (pensum.ui.undo)."""
 
-    def tell_later(self, show):
-        """`show(window)` once the next window is open: for what the user
-        has to know and can still take back."""
-        self._app.untold.append(show)
-
     def toast(self, message, button=None):
         """Nobody sees it."""
