@@ -1,0 +1,1 @@
+* **Fix** (#172): `tests/real_app/run_sync.sh` waits until the GitHub stand-in answers, as it does for the WebDAV server. Before, scenario git failed with "Git Sync prepare: unreachable" when the stand-in started slower than Git Sync's first request ([sync test](../dev-environment.md#sync-test)).

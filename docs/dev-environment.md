@@ -40,6 +40,13 @@ run pytest as [below](#run-test-screenshot). Shared description:
 [check command](../../phosh-toolkit/docs/check-command.md). Not in it:
 the `real-app` job ([below](#real-app-test)) and the Flatpak workflow.
 
+The tests run through the pinned toolkit's `scripts/test-session.sh`: a
+session bus, a virtual display and an empty `XDG_RUNTIME_DIR` of their
+own, so the check does not touch the document portal of the desktop or
+Phosh session it is started from. Do not run them under
+`dbus-run-session` alone
+([why](../../phosh-toolkit/docs/check-command.md#the-session-of-the-tests)).
+
 Hosts: Ubuntu's package mirrors, `github.com` with
 `objects.githubusercontent.com` (the engine), `pypi.org` and
 `files.pythonhosted.org`.
@@ -102,7 +109,7 @@ Read it, never copy code from it; values are transcribed as data
 ```sh
 export PYTHONPATH=$PWD/../phosh-toolkit/lib
 PENSUM_DEMO=1 PHOSH_TOOLKIT_TEST_KEYRING=memory /usr/bin/python3.12 -m pensum
-dbus-run-session -- xvfb-run -a /usr/bin/python3.12 -m pytest
+../phosh-toolkit/scripts/test-session.sh /usr/bin/python3.12 -m pytest
 ../phosh-toolkit/scripts/screenshot.sh -i de.nexumia.Pensum -d 4 -e PENSUM_DEMO=1 -e PHOSH_TOOLKIT_TEST_KEYRING=memory -e PYTHONPATH=$PWD:$PYTHONPATH -o shot.png -- /usr/bin/python3.12 -m pensum
 ```
 
@@ -185,7 +192,8 @@ the pinned version locally instead, as CI does: the image's
 digest in `tests/real_app/Dockerfile`) behind any static server that
 answers unknown paths with `index.html`, on `http://localhost:8080/`,
 and set `PENSUM_SP_URL` to it. The tests that store a password in the
-keyring need a session bus: run pytest under `dbus-run-session --`.
+keyring need a session bus: run pytest with the toolkit's
+`scripts/test-session.sh` ([above](#check)).
 
 `tests/real_app/run_sync.sh` checks reading a sync folder against a real
 Super Productivity ([what it checks](super-productivity-sync.md#checked-against-a-real-super-productivity)):
