@@ -1,0 +1,1 @@
+* **Fix** (#179): removing QuestArc's data with the journey's page open no longer recurses without end, nor does an engine that fails before a first view: the page shows its empty state or the error ([journeys](../journeys.md), "Without a view"). Pinned by two tests in `tests/test_journey_flows.py`, the removal through the preferences dialog.

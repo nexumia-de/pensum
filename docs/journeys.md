@@ -109,6 +109,13 @@ Day Planner adds no second implementation.
   "destroy" handler never ran: the set-up page stayed subscribed after
   its task was created and showed the journey after every change in the
   task lists.
+- **Without a view** (#179): an evaluation calls the listeners, so a
+  page asks for a first view only while there are records and the last
+  try did not fail; otherwise it would call itself without end. After
+  Remove QuestArc's data the journey's page (`run_page.py`) stays open
+  with its empty state ("No moment yet"); when the engine fails before a
+  first view it says "Journeys Can't Be Shown" with the reason, as the
+  home does.
 
 ## Pages
 
