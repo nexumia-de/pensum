@@ -32,7 +32,8 @@ class JourneyModel:
         self._again = False
         self._paused_seen = {}
         # Each evaluation gets a number; a result older than the one shown
-        # (a background run that finished late) is dropped.
+        # (a background run that finished late) is dropped, and so is one
+        # from before the records went.
         self._generation = 0
         self._shown = 0
         self.listeners = []
@@ -87,12 +88,22 @@ class JourneyModel:
     def schedule(self):
         """After a change in the dataset: evaluate soon."""
         if not self.available or not self.in_use():
-            if self.view is not None:
-                self.view = None
+            had_view = self.view is not None
+            self._clear()
+            if had_view:
                 self._notify()
             return
         if self._source is None:
             self._source = GLib.timeout_add(DELAY_MS, self._start)
+
+    def _clear(self):
+        """No records, so no view: an evaluation still waiting is called off
+        and the result of one already running is dropped (#181)."""
+        self.view = None
+        self._shown = self._generation
+        if self._source is not None:
+            GLib.source_remove(self._source)
+            self._source = None
 
     def _start(self):
         self._source = None
@@ -127,7 +138,7 @@ class JourneyModel:
         """Evaluate in the foreground (after the user's own journey actions
         and in tests)."""
         if not self.available or not self.in_use():
-            self.view = None
+            self._clear()
             self._notify()
             return
         self._generation += 1
