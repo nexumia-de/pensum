@@ -43,16 +43,19 @@ def frozen_state(tmp_path):
 
 
 @pytest.fixture(scope="session")
-def application():
+def application(tmp_path_factory):
     """One application for all UI tests, in every test module: a second
-    one with the same id can't register on the session bus."""
+    one with the same id can't register on the session bus. It keeps the
+    data directory of its start (whats-new.json), so that one is private."""
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw
     from pensum.main import Application
     application = Application()
-    application.register(None)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("XDG_DATA_HOME", str(tmp_path_factory.mktemp("app-data")))
+        application.register(None)
     Adw.init()
     yield application
 

@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.20.0` (commit `c63e23f`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.21.0` (commit `f4227c0`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 | `questarc-engine` | release archive `v4.6.0` (sha256 `e74fbc1e…`) | engine AGPL-3.0-or-later (same author); journeys in `content/journeys/` CC BY-SA 4.0 | `LICENSE` → `…/questarc-engine/`, `content/LICENSE` → `…/questarc-journeys/` |
 
 | `python3-build-tools` | wheels: setuptools 84.2.1, setuptools-scm 10.3.4, vcs-versioning 2.6.0, packaging 26.4, scikit-build-core 1.2.1, pathspec 1.1.1 | MIT; packaging Apache-2.0 OR BSD-2-Clause; scikit-build-core Apache-2.0; pathspec MPL-2.0 | each wheel's `dist-info/licenses/` → `…/python3-build-tools/<wheel>/`; the modules themselves are removed after the build (pure-Python build tools, not shipped) |
@@ -32,8 +32,10 @@ requires; Pensum calls `argon2_hash` of the bindings directly, so
 wheels' files on 2026-11-12. `x-checker-data` asks PyPI's JSON API.
 
 Only `lib/phosh_toolkit/` is installed; Pensum uses `settings`
-(`JsonStore`, `app_dir`), `style` (light/dark) and `feedback` ("Report a
-Problem…", [below](#report-a-problem))
+(`JsonStore`, `app_dir`), `style` (light/dark), `feedback` ("Report a
+Problem…", [below](#report-a-problem)) and, since `v0.21.0`, `whats_new`
+with `whats_new_dialog` and `release_notes`
+([release notes in the app](release-channels.md#release-notes-in-the-app))
 ([shared code](../../phosh-toolkit/docs/shared-connection.md#used-by)).
 
 QuestArc's engine ([journeys](journeys.md)): Only `engine.mjs`, `engine-cli.mjs` and `content/` are installed, to
