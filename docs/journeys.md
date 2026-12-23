@@ -160,7 +160,9 @@ navigation view so a swipe goes back:
   {date}." while the station's `acceptedDay` is after today, because an
   existing task's instance of today stays in Today and does not count
   yet), continue and finished,
-  station details, weekly look back (1–7 or skip), shelf (a habit whose
+  station details, weekly look back (1–7 or skip; the
+  milestone reached in the last seven days in one sentence, the only place
+  that says it), shelf (a habit whose
   task no longer repeats gets **Set up the task**, the same set-up page
   for that habit), how it motivates you. The full list against QuestArc:
   [QuestArc coverage](questarc-coverage.md).
