@@ -85,5 +85,5 @@ fi
 # instead of being skipped.
 PYTHONPATH=$toolkit/lib PHOSH_TOOLKIT_TEST_KEYRING=memory \
   PENSUM_QUESTARC_DIR=$PWD/$questarc PENSUM_REQUIRE_ENGINE=1 \
-  dbus-run-session -- xvfb-run -a "$python" -m pytest -v "$@"
+  "$toolkit/scripts/test-session.sh" "$python" -m pytest -v "$@"
 echo "check: passed."
