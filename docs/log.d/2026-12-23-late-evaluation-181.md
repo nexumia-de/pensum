@@ -1,0 +1,1 @@
+* **Fix** (#181): an evaluation that was waiting or running when the journeys' records went no longer brings the removed journey back on screen ([journeys](../journeys.md), "Updates"). Pinned by `tests/test_journey_late_result.py`, which holds the background evaluation back; not run on the phone.

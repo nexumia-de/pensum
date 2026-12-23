@@ -64,7 +64,10 @@ Day Planner adds no second implementation.
 - **Updates:** after each change the window asks the model
   (`pensum/ui/journey/model.py`) to evaluate after 300 ms in a thread;
   the request is made on the main thread, a late result from an older
-  request is dropped. Without any QuestArc record the engine never runs.
+  request is dropped. Without any QuestArc record the engine never runs;
+  when the records go (Remove QuestArc's data, a sync), a waiting
+  evaluation is called off and the result of a running one is dropped,
+  so the removed journey does not come back on screen (#181).
 - **When the journey comes forward:** only when a completion of the
   current station's own task reaches the station, where a choice waits
   (`event.station-reached`), or is the first after a gap
