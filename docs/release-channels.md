@@ -56,7 +56,7 @@ places:
 Fragments are therefore one sentence of at most 120 characters per
 entry; the *Changelog* check fails longer ones. With `PENSUM_DEMO=1` the
 app data directory is a new temporary one, so screenshots never show the
-toast. The menu entry is translated; toast, dialog and notes are English
+toast. Menu entry, toast and dialog are translated; the notes are English
 ([translations](translations.md#what-is-german)).
 
 # Screenshots

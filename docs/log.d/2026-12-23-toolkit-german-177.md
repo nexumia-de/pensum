@@ -1,0 +1,2 @@
+* **Update** (#177): What's New, Report a Problem and the Style row are German in the German app: `pensum/main.py` tells `phosh_toolkit.i18n` the locale. Pinned by `test_the_toolkits_texts_are_german`. The release notes stay English ([translations](../translations.md#phosh-toolkits-texts)).
+* **Update** (#177): the toolkit pin is `v0.23.0` (`36a1749`) in the manifest, the reusable workflows and the pre-commit hooks. [Dependencies](../dependencies.md).
