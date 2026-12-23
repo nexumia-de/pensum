@@ -137,6 +137,30 @@ def test_a_window_closed_at_once_is_freed(app, run, capfd):
     assert not complaints(capfd)
 
 
+@pytest.mark.parametrize("to_lists", [True, False], ids=["to the lists", "to a list"])
+def test_the_split_view_outlives_libadwaitas_callback(run, capfd, to_lists):
+    """On the phone, closed right after switching between the lists and a
+    list (#190): libadwaita's idle callback writes into the split view
+    without a reference to it. An idle source added right after that one
+    runs right after it. The write itself shows only in valgrind or as a
+    crash later on."""
+    window = run()
+    narrow(window)
+    if to_lists:
+        today(window)
+    wait(0.4)
+    assert window.split.get_show_content() == to_lists
+    events = []
+    window.split.weak_ref(lambda: events.append("freed"))
+    window.show_lists() if to_lists else today(window)
+    GLib.idle_add(lambda: events.append("callback"), priority=GLib.PRIORITY_DEFAULT_IDLE)
+    window.close()
+    del window
+    run_until(lambda: len(events) == 2)
+    assert events == ["callback", "freed"]
+    assert not complaints(capfd)
+
+
 # --- what is saved --------------------------------------------------------
 
 def test_notes_typed_right_before_closing_are_saved(app, run):
