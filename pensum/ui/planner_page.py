@@ -3,6 +3,7 @@ tasks and the estimate left per day; a task moves to another day from
 its menu (pensum/store/planner.py). Tapping a task opens it."""
 
 from gi.repository import Adw, Gio, GLib, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum.day_text import day_label
 from pensum.duration import format_short
@@ -27,7 +28,7 @@ class PlannerPage(Adw.NavigationPage):
         self.set_child(toolbar)
         self.groups = []
         action = Gio.SimpleAction.new("move-to-day", GLib.VariantType.new("(ss)"))
-        action.connect("activate", self._on_move)
+        action.connect("activate", weakly(self._on_move))
         group = Gio.SimpleActionGroup()
         group.add_action(action)
         self.insert_action_group("planner", group)

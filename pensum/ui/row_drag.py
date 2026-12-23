@@ -2,6 +2,8 @@
 list takes its place. A pointer drags at once; a finger drags after a long
 press, because until then a drag scrolls the list. While a drag is near
 the upper or lower edge of the list, the list scrolls."""
+import weakref
+
 from gi.repository import Gdk, GLib, GObject, Graphene, Gtk
 
 from pensum.store import order, sections
@@ -15,18 +17,29 @@ _dragged = None
 _scroll = {"speed": 0, "scroller": None, "tick": 0}
 
 
+def _of(widget, handler):
+    """`handler` with `widget` as its last argument, for the widget's own
+    controllers: they must not keep it alive (docs/closed-pages.md)."""
+    ref = weakref.ref(widget)
+
+    def call(*args):
+        alive = ref()
+        return handler(*args, alive) if alive is not None else None
+    return call
+
+
 def attach(row):
     """Make a task row a drag source and a place to drop another one."""
     source = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
-    source.connect("prepare", _on_prepare, row)
-    source.connect("drag-begin", _on_begin, row)
-    source.connect("drag-end", _on_end, row)
+    source.connect("prepare", _of(row, _on_prepare))
+    source.connect("drag-begin", _of(row, _on_begin))
+    source.connect("drag-end", _of(row, _on_end))
     row.add_controller(source)
     target = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE)
-    target.connect("enter", _on_motion, row)
-    target.connect("motion", _on_motion, row)
-    target.connect("leave", _on_leave, row)
-    target.connect("drop", _on_drop, row)
+    target.connect("enter", _of(row, _on_motion))
+    target.connect("motion", _of(row, _on_motion))
+    target.connect("leave", _of(row, _on_leave))
+    target.connect("drop", _of(row, _on_drop))
     row.add_controller(target)
 
 
@@ -58,9 +71,9 @@ def drop(dragged, row):
 def attach_section(header, group):
     """A section's header takes a dropped task as the section's first."""
     target = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE)
-    target.connect("enter", lambda *_: _section_action(group))
-    target.connect("motion", lambda *_: _section_action(group))
-    target.connect("drop", lambda *_: _on_section_drop(group))
+    target.connect("enter", _of(group, _on_section_motion))
+    target.connect("motion", _of(group, _on_section_motion))
+    target.connect("drop", _of(group, _on_section_drop))
     header.add_controller(target)
 
 
@@ -79,11 +92,11 @@ def drop_on_section(dragged, group):
     return True
 
 
-def _section_action(group):
+def _on_section_motion(_target, _x, _y, group):
     return Gdk.DragAction.MOVE if can_drop_on_section(_dragged, group) else 0
 
 
-def _on_section_drop(group):
+def _on_section_drop(_target, _value, _x, _y, group):
     dragged = _dragged
     if not can_drop_on_section(dragged, group):
         return False

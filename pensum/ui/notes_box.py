@@ -3,10 +3,12 @@ field that edits the source and one tap back. The stored note is what was
 typed: showing a note writes nothing, a ticked checkbox changes its one
 character, and the editor saves only what the user changed."""
 from gi.repository import Adw, GLib, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum import markdown
 from pensum.i18n import _
 from pensum.store import tasks
+from pensum.ui.handlers import calls
 from pensum.ui.notes_view import NotesView
 
 
@@ -23,10 +25,10 @@ class NotesBox(Adw.PreferencesGroup):
         self.switch = Gtk.Button(valign=Gtk.Align.CENTER)
         self.switch.add_css_class("flat")
         self.switch.add_css_class("pensum-touch")
-        self.switch.connect("clicked", lambda *_: self.set_editing(not self.editing))
+        self.switch.connect("clicked", calls(self._on_switch))
         self.set_header_suffix(self.switch)
 
-        self.view = NotesView(self._on_toggle)
+        self.view = NotesView(weakly(self._on_toggle))
         view_frame = Gtk.Frame(child=self.view)
         view_frame.add_css_class("view")
         self.text = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=12,
@@ -40,7 +42,8 @@ class NotesBox(Adw.PreferencesGroup):
         self.stack.add_named(view_frame, "view")
         self.stack.add_named(text_frame, "edit")
         self.add(self.stack)
-        self._changed = self.text.get_buffer().connect("changed", self._on_changed)
+        self._changed = self.text.get_buffer().connect(
+            "changed", weakly(self._on_changed))
 
     @property
     def formatted(self):
@@ -93,6 +96,9 @@ class NotesBox(Adw.PreferencesGroup):
         self.switch.update_property([Gtk.AccessibleProperty.LABEL], [tip])
         if editing and focus:
             self.text.grab_focus()
+
+    def _on_switch(self):
+        self.set_editing(not self.editing)
 
     def _on_toggle(self, line):
         source = self._source()

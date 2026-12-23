@@ -10,6 +10,7 @@ import pytest
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import GLib, Gtk  # noqa: E402
+from phosh_toolkit import closing  # noqa: E402
 
 from pensum import settings  # noqa: E402
 from pensum.game import content, engine, records  # noqa: E402
@@ -70,6 +71,13 @@ def window_with(app, tmp_path, ds):
     iterate()
     window.journeys.refresh_now()
     return window
+
+
+def kept_page(window):
+    """The page on top, for a test that goes on with it after an import,
+    which leads back to the start: a closed page loses its content
+    (docs/closed-pages.md)."""
+    return closing.keep(window.nav.get_visible_page())
 
 
 def fresh():

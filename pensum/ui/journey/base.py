@@ -1,7 +1,34 @@
 """What every page pushed from the journey page shares: a header, a
 scrolling preferences page and an optional main action in the bottom
 bar, and a redraw when the game view changes."""
+import weakref
+
 from gi.repository import Adw, Gtk
+from phosh_toolkit import closing
+from phosh_toolkit.widgets import weakly
+
+
+def stack_of(window):
+    """The pages on the window's navigation stack, the lowest first."""
+    stack = window.nav.get_navigation_stack()
+    return [stack.get_item(i) for i in range(stack.get_n_items())]
+
+
+def listen(page, callback):
+    """Call the page's method `callback` when the game view changes, while
+    the page is on the navigation stack: a popped one would keep reacting (a
+    set-up page would show the journey after every change in the task
+    lists). The listener removes itself then, and does not keep the page
+    alive until the next change (docs/closed-pages.md)."""
+    ref, call, listeners = weakref.ref(page), weakly(callback), page.window.journeys.listeners
+
+    def on_change():
+        alive = ref()
+        if alive is None or closing.closed(alive) or alive not in stack_of(alive.window):
+            listeners.remove(on_change)
+            return
+        call()
+    listeners.append(on_change)
 
 
 class JourneySubpage(Adw.NavigationPage):
@@ -34,21 +61,10 @@ class JourneySubpage(Adw.NavigationPage):
         self._groups = []
 
     def listen(self, callback):
-        """Call `callback` when the game view changes, only while this page
-        is on the navigation stack. A popped page is never destroyed while
-        the model holds its callback, so the listener removes itself; a
-        stale page would otherwise keep reacting (a set-up page would show
-        the journey after every change in the task lists)."""
-        def on_change():
-            if self not in self._stack():
-                self.model.listeners.remove(on_change)
-                return
-            callback()
-        self.model.listeners.append(on_change)
+        listen(self, callback)
 
     def _stack(self):
-        stack = self.window.nav.get_navigation_stack()
-        return [stack.get_item(i) for i in range(stack.get_n_items())]
+        return stack_of(self.window)
 
     def run_page(self):
         """The journey's own page below this one on the stack."""

@@ -59,5 +59,5 @@ class QuickPreviewPage(JourneySubpage):
         start = StartPage(self.window, self.journey["id"], self.anchor_id)
         stack = nav.get_navigation_stack()
         pages = [stack.get_item(i) for i in range(stack.get_n_items())]
-        nav.replace([p for p in pages if not isinstance(p, (QuickPage, QuickPreviewPage))]
-                    + [start])
+        self.window.closer.replace(nav, [
+            p for p in pages if not isinstance(p, (QuickPage, QuickPreviewPage))] + [start])

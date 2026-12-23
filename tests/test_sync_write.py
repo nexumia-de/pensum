@@ -353,7 +353,7 @@ def test_sync_page_sends_changes(app, tmp_path):
     import os
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     from pensum.sync import base
     folder = tmp_path / "sync"
     shutil.copytree(FIXTURES / "sync", folder)
@@ -362,7 +362,7 @@ def test_sync_page_sends_changes(app, tmp_path):
     window.settings.sync_local_path = str(folder)
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.send(wait=True)  # nothing imported yet
     assert page.banner.get_revealed() and "import it once" in page.banner.get_title()
     page.read(wait=True)
@@ -389,7 +389,7 @@ def test_sync_page_sends_the_other_edits_when_one_conflicts(app, tmp_path):
     import os
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     from pensum.sync import base
     folder = tmp_path / "sync"
     shutil.copytree(FIXTURES / "sync", folder)
@@ -398,7 +398,7 @@ def test_sync_page_sends_the_other_edits_when_one_conflicts(app, tmp_path):
     window.settings.sync_local_path = str(folder)
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.read(wait=True)
     page.import_now()
     version = page.settings.sync_seen_version

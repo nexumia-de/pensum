@@ -372,7 +372,7 @@ def test_sync_page_offers_replace_and_replaces(app, tmp_path):
     line says all is sent."""
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     from pensum.store import autobackup
     from pensum.sync import base
     from pensum.ui import sync_replace
@@ -383,7 +383,7 @@ def test_sync_page_offers_replace_and_replaces(app, tmp_path):
     window.settings.sync_local_path = str(folder)
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     assert page.status_row.get_title() == "Not imported yet"
     page.read(wait=True)
     page.import_now()
@@ -425,7 +425,7 @@ def test_sync_page_offers_replace_and_replaces(app, tmp_path):
 def test_import_warns_about_unsent_changes(app, tmp_path):
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     folder = tmp_path / "sync"
     shutil.copytree(FIXTURES / "sync", folder)
     window = window_with(app, tmp_path, fresh())
@@ -433,7 +433,7 @@ def test_import_warns_about_unsent_changes(app, tmp_path):
     window.settings.sync_local_path = str(folder)
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.read(wait=True)
     page._on_import()
     assert "not sent" not in page.import_dialog.get_body()
@@ -455,14 +455,14 @@ def page(app, tmp_path):
     """The sync page after an import from a local folder (tmp_path/sync)."""
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     shutil.copytree(FIXTURES / "sync", tmp_path / "sync")
     window = window_with(app, tmp_path, fresh())
     window.settings.sync_kind = "local"
     window.settings.sync_local_path = str(tmp_path / "sync")
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.read(wait=True)
     page.import_now()
     yield page

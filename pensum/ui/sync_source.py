@@ -3,6 +3,7 @@ read, a WebDAV server, a folder on this device or a GitHub repository kept
 by Git Sync (pensum.sync.github), and the source object for it. Passwords
 and the token live in the keyring only."""
 from gi.repository import Adw, GLib, Gtk
+from phosh_toolkit import closing
 
 from pensum.i18n import _
 from pensum.sync import SyncError, keyring
@@ -94,8 +95,9 @@ def choose_folder(page):
         except GLib.Error:
             return  # cancelled
         page.settings.sync_local_path = folder.get_path() or ""
-        page.local_row.set_subtitle(page.settings.sync_local_path or _("None chosen"))
         page.window.save_settings()
+        if not closing.closed(page):
+            page.local_row.set_subtitle(page.settings.sync_local_path or _("None chosen"))
 
     dialog.select_folder(page.window, None, chosen)
 

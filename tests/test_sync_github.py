@@ -253,14 +253,14 @@ def test_sync_page_reads_and_sends_through_github(app, tmp_path, env, monkeypatc
     import os
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     from pensum.sync import github as github_module
     desktop, github, api = env
     monkeypatch.setattr(github_module, "API", api)
     window = window_with(app, tmp_path, fresh())
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.kind_row.set_selected(2)
     assert page.repo_row.get_visible() and not page.url_row.get_visible()
     page.repo_row.set_text(REPO)

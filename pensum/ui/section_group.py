@@ -1,6 +1,7 @@
 """One section of a list: a header that collapses and expands it, with its
 menu (rename, delete), and the section's tasks below."""
 from gi.repository import Gio, Gtk, Pango
+from phosh_toolkit.widgets import weakly
 
 from pensum.i18n import _
 from pensum.store import sections
@@ -37,7 +38,7 @@ class SectionGroup(Gtk.Box):
         self.toggle.set_tooltip_text(tip)
         self.toggle.update_property([Gtk.AccessibleProperty.LABEL], [tip])
         self.toggle.update_state([Gtk.AccessibleState.EXPANDED], [int(expanded)])
-        self.toggle.connect("clicked", self._on_toggle, not expanded)
+        self.toggle.connect("clicked", weakly(self._on_toggle), not expanded)
         header.append(self.toggle)
 
         menu = Gio.Menu()
@@ -46,7 +47,7 @@ class SectionGroup(Gtk.Box):
         group = Gio.SimpleActionGroup()
         for name, callback in (("rename", self._on_rename), ("delete", self._on_delete)):
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", callback)
+            action.connect("activate", weakly(callback))
             group.add_action(action)
         self.insert_action_group("section", group)
         button = Gtk.MenuButton(icon_name="view-more-symbolic", menu_model=menu,

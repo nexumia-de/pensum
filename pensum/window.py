@@ -11,6 +11,7 @@ back to where it came from."""
 import logging
 
 from gi.repository import Adw, Gio, GLib, Gtk
+from phosh_toolkit import closing
 
 from pensum import NAME
 from pensum.i18n import _
@@ -68,6 +69,9 @@ class Window(Adw.ApplicationWindow):
         self.nav.add(self.main_page)
         self.tracker_bar = TrackerBar(self)
         self.nav.connect("notify::visible-page", lambda *_: self.tracker_bar.refresh())
+        # Closed pages and dialogs are freed (docs/closed-pages.md, #176).
+        self.closer = closing.Closer("pensum")
+        self.closer.follow(self, self.nav)
         content = Adw.ToolbarView(content=self.nav)
         content.add_bottom_bar(self.tracker_bar)
         self.toasts = Adw.ToastOverlay(child=content)

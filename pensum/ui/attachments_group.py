@@ -3,9 +3,11 @@ path; links, pictures and files open through the portal, a note is shown
 as text, a command is listed but never run. **Add Link** appends one,
 the remove button takes one away with Undo (pensum/store/attachments.py)."""
 from gi.repository import Adw, Gio, GLib, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum.i18n import _
 from pensum.store import attachments
+from pensum.ui.handlers import calls
 
 ICONS = {"LINK": "web-browser-symbolic", "IMG": "image-x-generic-symbolic",
          "FILE": "text-x-generic-symbolic", "NOTE": "accessories-text-editor-symbolic",
@@ -18,7 +20,7 @@ class AttachmentsGroup(Adw.PreferencesGroup):
         self.window = window
         self.task_id = task_id
         self.entry = Adw.EntryRow(title=_("Add Link"), show_apply_button=True)
-        self.entry.connect("apply", self._on_add)
+        self.entry.connect("apply", weakly(self._on_add))
         self._rows = []
         self.add(self.entry)
         self.refresh()
@@ -37,11 +39,11 @@ class AttachmentsGroup(Adw.PreferencesGroup):
             if item.get("type") == "COMMAND":
                 row.set_subtitle(_("A command; Day Planner does not run commands"))
             if attachments.can_open(item):
-                row.connect("activated", lambda _r, i=item: self._open(i))
+                row.connect("activated", calls(self._open, item))
             remove = Gtk.Button(icon_name="list-remove-symbolic", valign=Gtk.Align.CENTER,
                                 css_classes=["flat"], tooltip_text=_("Remove Attachment"))
             remove.update_property([Gtk.AccessibleProperty.LABEL], [_("Remove Attachment")])
-            remove.connect("clicked", lambda _b, i=item["id"]: self._remove(i))
+            remove.connect("clicked", calls(self._remove, item["id"]))
             row.add_suffix(remove)
             self.add(row)
             self._rows.append(row)

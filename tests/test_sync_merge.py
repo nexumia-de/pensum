@@ -304,7 +304,7 @@ def test_whatever_both_sides_did_the_data_is_valid(start, seed):
 def page(app, tmp_path):
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         pytest.skip("needs a display")
-    from journey_support import fresh, iterate, window_with
+    from journey_support import fresh, iterate, kept_page, window_with
     folder = tmp_path / "sync"
     shutil.copytree(FIXTURES / "sync", folder)
     window = window_with(app, tmp_path, fresh())
@@ -312,7 +312,7 @@ def page(app, tmp_path):
     window.settings.sync_local_path = str(folder)
     window.show_sync()
     iterate()
-    page = window.nav.get_visible_page()
+    page = kept_page(window)
     page.read(wait=True)
     page.import_now()
     page.folder = LocalFolder(folder)

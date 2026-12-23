@@ -16,9 +16,11 @@ offers Undo."""
 import math
 
 from gi.repository import Adw, Gtk
+from phosh_toolkit import closing
 
 from pensum.game import content, moments, records
 from pensum.game.content import t
+from pensum.ui.handlers import calls
 from pensum.ui.journey import art
 from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.moment_rows import MAX_WORDS, MomentRows, limit
@@ -71,7 +73,7 @@ class ChangeMomentPage(JourneySubpage):
         for row in (self.rows.routine, self.rows.time, self.name_row):
             row.connect("entry-activated", lambda *_: self._commit())
             focus = Gtk.EventControllerFocus()
-            focus.connect("leave", lambda *_: self._commit())
+            focus.connect("leave", calls(self._commit))
             row.add_controller(focus)
         # Going back writes what was typed last.
         self.connect("hiding", lambda *_: self._commit())
@@ -193,7 +195,11 @@ class ChangeMomentPage(JourneySubpage):
 
     def _commit(self):
         """Write the words, time and name when they changed. Without words
-        or a time nothing is written and the fields go back to what stands."""
+        or a time nothing is written and the fields go back to what stands.
+        A closed page wrote them when it was hiding; its fields leave the
+        focus once more when they are taken away."""
+        if closing.closed(self):
+            return
         typed = self._typed()
         if typed == self._saved:
             return
