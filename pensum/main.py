@@ -13,6 +13,7 @@ from pensum import (APP_ID, NAME, NIGHTLY, REPO_SLUG, REPO_URL,  # noqa: E402
                     SUPPORT_URL, VERSION_LABEL)
 from pensum.game.content import locale
 from pensum.i18n import _
+from pensum.under_way import UnderWay  # noqa: E402
 
 log = logging.getLogger("pensum")
 
@@ -43,7 +44,7 @@ class Application(Adw.Application):
         self.files = None
         self.settings_store = None
         self.whats_new = None
-        self.untold = []  # what the next window says (pensum.after_close)
+        self.under_way = UnderWay(self)  # keeps a send alive
         for name, callback in (("about", self._on_about),
                                ("preferences", self._on_preferences),
                                ("import-backup", self._on_import),
@@ -117,15 +118,18 @@ class Application(Adw.Application):
         self.reminders.check()
 
     def do_activate(self):
+        from pensum.sync import untold
+        from pensum.ui.sync_send import tell_dropped
         from pensum.window import Window
+        self.under_way.stay()
         window = self.props.active_window
         if window is None:
             window = Window(self, self.files, self.settings_store)
             if NIGHTLY:
                 window.add_css_class("devel")
         window.present()
-        while self.untold:
-            self.untold.pop(0)(window)
+        if dropped := untold.take(self.files):
+            tell_dropped(window, dropped)
         self.whats_new.announce(window.toasts.add_toast)
 
     def do_shutdown(self):
@@ -204,7 +208,7 @@ class Application(Adw.Application):
             backup_actions.export_backup(self._window())
 
     def _on_quit(self, *_):
-        self.quit()
+        self.under_way.quit()
 
     def _on_preferences(self, *_):
         window = self._window()

@@ -69,7 +69,8 @@ values are transcribed, no code is copied.
   file, and creates the repeat instances of a new day, so a habit's
   reminder comes on a day Day Planner was not opened. A closed window
   stops its own timers, never writes its old data again and is freed
-  ([closed windows](closed-pages.md#closed-windows)).
+  ([closed windows](closed-pages.md#closed-windows)). A write to the sync
+  folder keeps the application alive too, until its answer was stored.
 - **Start with the session** (`pensum/background.py`): inside the
   Flatpak the Background portal is asked once for background running
   and autostart as `pensum --gapplication-service` (no window). Outside

@@ -12,6 +12,9 @@ sources:
   - id: pensum-186
     resource: https://github.com/nexumia-de/pensum/issues/186
     title: Pensum, a closed window stays in memory while the app runs on
+  - id: pensum-188
+    resource: https://github.com/nexumia-de/pensum/issues/188
+    title: Pensum, closing the window during a send ends the app
 ---
 
 # How they go
@@ -56,12 +59,24 @@ close (a send, a replacement, a file chooser) therefore writes to
 since, else the file (`pensum/after_close.py`). What only a user could go
 on with is dropped: what a read of the folder found, a blocked send's
 question, an import. An edit that was not sent because of a conflict is
-gone from the data, so the next window says it, with the Undo
-(`Stored.tell_later`, `Application.untold`; lost when the app quits
-before). `Window.changed()` still saves what a click right
-before closing had to do, until the watcher takes over a moment later.
+gone from the data, so the next window says it, with the Undo; until then
+it waits in `sync-untold.json` next to the data file
+(`pensum/sync/untold.py`), also when the app ends before.
+`Window.changed()` still saves what a click right before closing had to do,
+until the watcher takes over a moment later.
 **Take a Break** in a notification that outlived its window stops the
 stored task.
+
+**The app waits for a write to the sync folder** (`pensum/under_way.py`):[^pensum-188]
+Send Changes and Replace Sync Folder run through `app.under_way.run()`,
+which holds the application until the answer was stored, whatever fails.
+Without it an app that no reminder keeps ended with its window; the
+folder had the changes and the next send started from an old base. **Quit**
+closes the window at once and ends the app after the answer; opening Day
+Planner again before that takes the quit back. A request without an answer
+ends by its own timeout (30 s); a folder that hangs in another way is given
+up after 5 minutes. Reading the folder is not waited for, it changes
+nothing.
 
 # For a new page
 
@@ -72,7 +87,8 @@ stored task.
   page keeps as a plain object (`TaskPart`, `BuildPart`): Python's
   collector does not see those cycles.
 * An answer that writes data or settings takes `window.holder()`, not the
-  window.
+  window. If losing the answer would do harm, the work goes through
+  `app.under_way.run()`.
 * Add the page to `tests/test_closed_pages_ui.py`.
 
 # The sync page waits
@@ -102,6 +118,10 @@ twice in ten uses (lists, Valley, pages, phone width, a running focus
 session, an Undo) and finds nothing left; the answers above come late, with
 no window and with another one.[^pensum-186]
 
+`tests/test_send_while_closing_ui.py` runs the application in a process of
+its own (`tests/closing_app.py`), closes or quits it during a slow send or
+replacement of a local folder and reads the disk after it ended.[^pensum-188]
+
 Memory of the process from the 5th to the 30th time, demo data, Ubuntu
 24.04, one run each, all in one process one after another:
 
@@ -115,7 +135,9 @@ Memory of the process from the 5th to the 30th time, demo data, Ubuntu
 Not shown: the sync page's Replace and Choose the Repository dialogs (plain
 dialogs as the tested ones), the memory on the phone, the GTK of the GNOME runtime (the
 tests ran with GTK 4.14.5 and libadwaita 1.5.0), the file choosers of the
-portal.
+portal, a send to a real server while the app closes, and whether the phone
+lets the app finish it in the background.
 
 [^pensum-176]: nexumia-de/pensum#176.
 [^pensum-186]: nexumia-de/pensum#186.
+[^pensum-188]: nexumia-de/pensum#188.

@@ -10,13 +10,12 @@ Sync a send that did not reach the desktop is sent again
 (pensum.sync.github). Logs counts only."""
 import copy
 import logging
-import threading
 
 from gi.repository import GLib
 
 from pensum import after_close
 from pensum.i18n import _
-from pensum.sync import SyncError, base, merge, reader, replace, writer
+from pensum.sync import SyncError, base, merge, reader, replace, untold, writer
 
 log = logging.getLogger("pensum.sync")
 
@@ -70,15 +69,15 @@ def send(page, wait=False):
             result = _replaceable(error, source, password, found)
         except SyncError as error:
             result = error
-        if wait:
-            _done(page, key, result, local)
-        else:
-            GLib.idle_add(_done, page, key, result, local)
+        return result
+
+    def done(result):
+        _done(page, key, result, local)
 
     if wait:
-        work()
+        done(work())
     else:
-        threading.Thread(target=work, daemon=True).start()
+        window.get_application().under_way.run(work, done)
 
 
 def _replaceable(blocked, source, password, found):
@@ -141,7 +140,7 @@ def _done(page, key, result, local):
         keep_base(window, key, result.sync_version, result.clock, result.data)
     page.update_status()
     if result.dropped:
-        _toast_dropped(window, result)
+        tell_dropped(window, result.dropped)
     else:
         window.toast(_("No changes to send") if not result.count else
                      _("1 change sent") if result.count == 1 else
@@ -171,21 +170,21 @@ def _conflict_text(dropped):
         _("{dropped} conflicts not sent").format(dropped=dropped)
 
 
-def _toast_dropped(window, result):
+def tell_dropped(window, dropped):
     """#153: edits of tasks Super Productivity changed too were not sent;
     Undo puts them back as new edits (writer.restore) for the next send.
-    Without a window the next one says so."""
+    Without a window the next one says so (pensum.sync.untold)."""
     if isinstance(window, after_close.Stored):
-        window.tell_later(lambda opened: _toast_dropped(opened, result))
+        untold.add(window.files, dropped)
         return
-    message = _conflict_text(len(result.dropped))
-    dropped = [(task_id, change) for task_id, change in result.dropped if change]
-    if not any(task_id in window.ds.tasks for task_id, _c in dropped):
+    message = _conflict_text(len(dropped))
+    edits = [(task_id, change) for task_id, change in dropped if change]
+    if not any(task_id in window.ds.tasks for task_id, _c in edits):
         window.toast(message)
         return
 
     def undo():
-        restored = writer.restore(window.ds.data, dropped)
+        restored = writer.restore(window.ds.data, edits)
         window.ds.data.clear()
         window.ds.data.update(restored)
         window.changed()

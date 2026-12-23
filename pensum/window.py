@@ -225,6 +225,12 @@ class Window(WindowPages, Adw.ApplicationWindow):
         GLib.idle_add(self._after_close)
         return False
 
+    def close_now(self):
+        """Close also while a dialog is open, which would take close() for
+        itself."""
+        self._on_close()
+        self.destroy()
+
     def _after_close(self):
         self._handed_over = True
         self._app.reminders.check()
