@@ -80,6 +80,7 @@ class BuildPage(JourneySubpage):
         current = self.model.current()
         run = current[0] if current else None
         if not run or not run.get("build"):
+            self.text(t("ui.error.gone"))
             return
         build, journey = run["build"], current[1]
         suggested = (journey.get("build") or {}).get("ladder")

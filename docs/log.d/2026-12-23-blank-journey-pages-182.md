@@ -1,0 +1,1 @@
+* **Fix** (#182): Stations and What You Build say that the page is out of date when the journeys' data is removed while they are open, instead of staying blank ([journeys](../journeys.md), "Without a view"). Pinned by `test_a_page_of_a_removed_journey_says_it_is_out_of_date` in `tests/test_journey_flows.py`.
