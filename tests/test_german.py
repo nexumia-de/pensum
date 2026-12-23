@@ -64,8 +64,9 @@ def test_the_lists_and_the_menus_are_german(window):
     from pensum.ui import sidebar
     check(menu_labels(sidebar.main_menu()),
           ["Sicherung importieren…", "Sicherung exportieren…", "Sync-Ordner lesen…",
-           "Archivierte Projekte", "Einstellungen"],
-          ["Import Backup…", "Export Backup…", "Archived Projects", "Preferences"])
+           "Archivierte Projekte", "Einstellungen", "Neuigkeiten"],
+          ["Import Backup…", "Export Backup…", "Archived Projects", "Preferences",
+           "What's New"])
     check(menu_labels(sidebar.add_menu()), ["Neues Projekt…", "Neues Schlagwort…"],
           ["New Project…", "New Tag…"])
 

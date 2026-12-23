@@ -100,3 +100,9 @@ Left:
 - [x] If the journey starts today instead: reopen #100 and say whether
       the row's date changed when the day was tapped.
       (phone 2026-12-01: not needed, the journey started tomorrow)
+
+## What's New after an update (#174)
+
+- [ ] On the phone, after the next update with a new feature that follows
+      the one adding What's New: the first start shows "Updated to …"
+      once, its button opens the notes, and the next start shows none.

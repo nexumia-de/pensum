@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:39+0000\n"
+"POT-Creation-Date: 2026-12-23 10:31+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -163,7 +163,7 @@ msgstr "Sonntag"
 msgid "Monday to Friday"
 msgstr "Montag bis Freitag"
 
-#: pensum/main.py:205
+#: pensum/main.py:218
 msgid ""
 "Tasks and time tracking for the phone. Reads and writes Super Productivity's "
 "backup files. Not affiliated with the Super Productivity project."
@@ -172,7 +172,7 @@ msgstr ""
 "Sicherungsdateien von Super Productivity. Steht in keiner Verbindung zum "
 "Projekt Super Productivity."
 
-#: pensum/main.py:209
+#: pensum/main.py:224
 msgid "Support Development"
 msgstr "Entwicklung unterstützen"
 
@@ -256,7 +256,7 @@ msgid "Automatic Backups"
 msgstr "Automatische Sicherungen"
 
 #: pensum/preferences.py:65 pensum/ui/journey/page.py:35
-#: pensum/ui/journey/page.py:124 pensum/ui/sidebar.py:136
+#: pensum/ui/journey/page.py:124 pensum/ui/sidebar.py:137
 msgid "Journeys"
 msgstr "Reisen"
 
@@ -339,7 +339,7 @@ msgid "The file can't be read: {reason}"
 msgstr "Die Datei kann nicht gelesen werden: {reason}"
 
 #: pensum/store/dataset.py:80 pensum/ui/planner_page.py:15
-#: pensum/ui/sidebar.py:131 pensum/ui/task_list.py:23 pensum/ui/task_page.py:69
+#: pensum/ui/sidebar.py:132 pensum/ui/task_list.py:23 pensum/ui/task_page.py:69
 #: pensum/ui/task_page.py:290 pensum/ui/time_dialog.py:46
 msgid "Today"
 msgstr "Heute"
@@ -697,7 +697,7 @@ msgstr "Archiviere ein Projekt über das Menü seiner Liste"
 
 #: pensum/ui/archived_page.py:37 pensum/ui/search_page.py:52
 #: pensum/ui/section_group.py:18 pensum/ui/section_group.py:94
-#: pensum/ui/sidebar.py:148 pensum/ui/tags_dialog.py:28
+#: pensum/ui/sidebar.py:149 pensum/ui/tags_dialog.py:28
 #: pensum/ui/task_page.py:234 pensum/ui/task_page.py:244
 #: pensum/ui/task_page.py:440 pensum/ui/task_row.py:146
 #: pensum/ui/task_row.py:218 pensum/ui/task_row.py:232
@@ -971,7 +971,7 @@ msgid "Your Own"
 msgstr "Deine eigenen"
 
 #: pensum/ui/journey/choose_page.py:36 pensum/ui/journey/quick_page.py:22
-#: pensum/ui/journey/quick_preview.py:32
+#: pensum/ui/journey/quick_preview.py:33
 msgid "Your Own Habit"
 msgstr "Eigene Gewohnheit"
 
@@ -1184,12 +1184,12 @@ msgstr "Sag, was du tun möchtest und wonach, und gib der Reise einen Namen."
 msgid "Choose at least one weekday."
 msgstr "Wähle mindestens einen Wochentag."
 
-#: pensum/ui/journey/quick_preview.py:22 pensum/ui/journey/quick_preview.py:47
+#: pensum/ui/journey/quick_preview.py:23 pensum/ui/journey/quick_preview.py:48
 #, python-brace-format
 msgid "This journey cannot be kept: {reason}"
 msgstr "Diese Reise kann nicht behalten werden: {reason}"
 
-#: pensum/ui/journey/quick_preview.py:50
+#: pensum/ui/journey/quick_preview.py:51
 msgid "Keep This Journey"
 msgstr "Diese Reise behalten"
 
@@ -1279,7 +1279,7 @@ msgid "Journeys stay in the lists"
 msgstr "Reisen bleiben in den Listen"
 
 #: pensum/ui/journey/today_invite.py:55 pensum/ui/repeat_page.py:277
-#: pensum/ui/sync_send.py:165 pensum/window.py:213
+#: pensum/ui/sync_send.py:185 pensum/ui/undo.py:26
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1662,7 +1662,7 @@ msgstr "Schreibe die Uhrzeit so: 14:30"
 msgid "Stopped repeating"
 msgstr "Wiederholung beendet"
 
-#: pensum/ui/search_page.py:12 pensum/ui/sidebar.py:55 pensum/ui/sidebar.py:57
+#: pensum/ui/search_page.py:12 pensum/ui/sidebar.py:56 pensum/ui/sidebar.py:58
 msgid "Search"
 msgstr "Suche"
 
@@ -1741,58 +1741,62 @@ msgid "Report a Problem…"
 msgstr "Ein Problem melden…"
 
 #: pensum/ui/sidebar.py:25
+msgid "What's New"
+msgstr "Neuigkeiten"
+
+#: pensum/ui/sidebar.py:26
 #, python-brace-format
 msgid "About {name}"
 msgstr "Über {name}"
 
-#: pensum/ui/sidebar.py:32
+#: pensum/ui/sidebar.py:33
 msgid "New Project…"
 msgstr "Neues Projekt…"
 
-#: pensum/ui/sidebar.py:33
+#: pensum/ui/sidebar.py:34
 msgid "New Tag…"
 msgstr "Neues Schlagwort…"
 
 #
-#: pensum/ui/sidebar.py:35
+#: pensum/ui/sidebar.py:36
 msgid "New Project Folder…"
 msgstr "Neuer Projektordner…"
 
 #
-#: pensum/ui/sidebar.py:36
+#: pensum/ui/sidebar.py:37
 msgid "New Tag Folder…"
 msgstr "Neuer Schlagwortordner…"
 
-#: pensum/ui/sidebar.py:49 pensum/ui/sidebar.py:50
+#: pensum/ui/sidebar.py:50 pensum/ui/sidebar.py:51
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: pensum/ui/sidebar.py:60 pensum/ui/sidebar.py:61
+#: pensum/ui/sidebar.py:61 pensum/ui/sidebar.py:62
 msgid "Add List"
 msgstr "Liste hinzufügen"
 
-#: pensum/ui/sidebar.py:82
+#: pensum/ui/sidebar.py:83
 msgid "New Project"
 msgstr "Neues Projekt"
 
-#: pensum/ui/sidebar.py:82 pensum/ui/tags_dialog.py:32
+#: pensum/ui/sidebar.py:83 pensum/ui/tags_dialog.py:32
 msgid "New Tag"
 msgstr "Neues Schlagwort"
 
-#: pensum/ui/sidebar.py:90 pensum/ui/sidebar_folders.py:71
+#: pensum/ui/sidebar.py:91 pensum/ui/sidebar_folders.py:71
 msgid "Create"
 msgstr "Anlegen"
 
-#: pensum/ui/sidebar.py:106
+#: pensum/ui/sidebar.py:107
 #, python-brace-format
 msgid "{title}, {count} open"
 msgstr "{title}, {count} offen"
 
-#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:49
+#: pensum/ui/sidebar.py:119 pensum/ui/sync_page.py:49
 msgid "Projects"
 msgstr "Projekte"
 
-#: pensum/ui/sidebar.py:118 pensum/ui/sync_page.py:50
+#: pensum/ui/sidebar.py:119 pensum/ui/sync_page.py:50
 #: pensum/ui/tags_dialog.py:10 pensum/ui/task_page.py:134
 msgid "Tags"
 msgstr "Schlagwörter"
@@ -2109,24 +2113,24 @@ msgstr "Lies und importiere den Ordner einmal, bevor du Änderungen sendest."
 msgid "Sync folder replaced"
 msgstr "Sync-Ordner ersetzt"
 
-#: pensum/ui/sync_send.py:135
+#: pensum/ui/sync_send.py:141
 msgid "No changes to send"
 msgstr "Keine Änderungen zu senden"
 
-#: pensum/ui/sync_send.py:136
+#: pensum/ui/sync_send.py:142
 msgid "1 change sent"
 msgstr "1 Änderung gesendet"
 
-#: pensum/ui/sync_send.py:137
+#: pensum/ui/sync_send.py:143
 #, python-brace-format
 msgid "{count} changes sent"
 msgstr "{count} Änderungen gesendet"
 
-#: pensum/ui/sync_send.py:146
+#: pensum/ui/sync_send.py:165
 msgid "1 conflict not sent"
 msgstr "1 Konflikt"
 
-#: pensum/ui/sync_send.py:147
+#: pensum/ui/sync_send.py:166
 #, python-brace-format
 msgid "{dropped} conflicts not sent"
 msgstr "{dropped} Konflikte"
@@ -2582,6 +2586,6 @@ msgstr "Keine Zeit erfasst"
 msgid "Time sheet exported"
 msgstr "Stundenzettel exportiert"
 
-#: pensum/window.py:111
+#: pensum/window.py:113
 msgid "Can't save the tasks"
 msgstr "Die Aufgaben können nicht gespeichert werden"

@@ -1159,7 +1159,7 @@ def test_report_a_problem_is_in_the_menu_and_about_links_the_form(app, monkeypat
         section = menu.get_item_link(i, "section")
         for j in range(section.get_n_items()):
             targets.append(section.get_item_attribute_value(j, "action").get_string())
-    assert targets.index("app.report-problem") < targets.index("app.about")
+    assert targets[-3:] == ["app.report-problem", "app.whats-new", "app.about"]
 
     shown = []
     monkeypatch.setattr(Adw.AboutDialog, "present", lambda self, *_: shown.append(self))

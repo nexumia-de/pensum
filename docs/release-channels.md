@@ -35,6 +35,30 @@ The first release, 0.1.0, is in the metainfo already: push the tag
 `v0.1.0` after merging the first pull request, then add the repository
 to phosh-apps.
 
+# Release notes in the app
+
+The app reads them from its installed metainfo (toolkit `whats_new` and
+`release_notes`; from the source tree the file in `data/`), at three
+places:
+
+- **Toast** "Updated to 0.9" with the button *What's New*, once, on the
+  first start after an update that brought a feature
+  ([rules](../../phosh-toolkit/docs/shared-connection.md#after-an-update-whats_new)).
+  The last version is kept in `whats-new.json` in the app's data
+  directory (`de.nexumia.Pensum/`, not next to the tasks in `pensum/`).
+  The first version with this shows no toast: it knows no earlier
+  version yet. A start without a window (reminders with the session)
+  does not use the toast up.
+- **What's New** in the main menu (`app.whats-new`): the missed
+  releases, else the last five.
+- **About** dialog: the newest release.
+
+Fragments are therefore one sentence of at most 120 characters per
+entry; the *Changelog* check fails longer ones. With `PENSUM_DEMO=1` the
+app data directory is a new temporary one, so screenshots never show the
+toast. The menu entry is translated; toast, dialog and notes are English
+([translations](translations.md#what-is-german)).
+
 # Screenshots
 
 `release.toml` lists them; CI takes each at 360×720 and 1000×700,

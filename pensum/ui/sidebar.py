@@ -22,6 +22,7 @@ def main_menu():
     rest.append(_("Archived Projects"), "app.show-archived")
     rest.append(_("Preferences"), "app.preferences")
     rest.append(_("Report a Problem…"), "app.report-problem")
+    rest.append(_("What's New"), "app.whats-new")
     rest.append(_("About {name}").format(name=NAME), "app.about")
     menu.append_section(None, rest)
     return menu

@@ -75,7 +75,8 @@ page „Repeat“) until it is translated.
   validators, `tests/test_metadata.py` and the release script; making
   them gettext templates is a separate change), dates and months
   written by `strftime` (they follow the process locale, not the
-  catalogue), the duration units "h" and "m", and the names the user
+  catalogue), the toast and the dialog of What's New and its release
+  notes (phosh-toolkit's texts and the metainfo's), the duration units "h" and "m", and the names the user
   gave projects, tags and tasks.
 
 ## Found on the way

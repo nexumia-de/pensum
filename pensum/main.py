@@ -15,14 +15,21 @@ from pensum.i18n import _
 
 log = logging.getLogger("pensum")
 
+# The release notes of a run from the source tree; the installed app reads
+# its installed metainfo.
+SOURCE_METAINFO = (Path(__file__).resolve().parent.parent / "data"
+                   / "de.nexumia.Pensum.metainfo.xml")
+
 
 def demo_files():
     """PENSUM_DEMO=1: the made-up dataset of pensum.demo in a temporary
-    directory, with temporary settings (screenshots)."""
+    directory, with temporary settings and app data, so that no toast after
+    an update gets into a screenshot."""
     from pensum import demo
     from pensum.store.files import Files
     directory = Path(tempfile.mkdtemp(prefix="pensum-demo-"))
     os.environ["XDG_CONFIG_HOME"] = str(directory / "config")
+    os.environ["XDG_DATA_HOME"] = str(directory / "app-data")
     files = Files(directory / "data")
     files.save(demo.create())
     return files
@@ -34,6 +41,7 @@ class Application(Adw.Application):
                          flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.files = None
         self.settings_store = None
+        self.whats_new = None
         for name, callback in (("about", self._on_about),
                                ("preferences", self._on_preferences),
                                ("import-backup", self._on_import),
@@ -93,8 +101,12 @@ class Application(Adw.Application):
         from pensum.store.files import Files
         self.files = demo_files() if os.environ.get("PENSUM_DEMO") else Files()
         self.settings_store = settings.Store()
-        from phosh_toolkit import style
+        from phosh_toolkit import style, whats_new
         style.apply(self.settings_store.load().style)
+        # app.whats-new: what the last updates brought; do_activate shows a
+        # toast after an update (docs/release-channels.md). Here and not in
+        # __init__, after a demo run got app data of its own.
+        self.whats_new = whats_new.install(self, source=SOURCE_METAINFO)
         from pensum.reminder_watch import ReminderWatch
         self.reminders = ReminderWatch(self)
         self.reminders.check()
@@ -107,6 +119,7 @@ class Application(Adw.Application):
             if NIGHTLY:
                 window.add_css_class("devel")
         window.present()
+        self.whats_new.announce(window.toasts.add_toast)
 
     def do_shutdown(self):
         window = self.props.active_window
@@ -193,7 +206,7 @@ class Application(Adw.Application):
             PreferencesDialog(window).present(window)
 
     def _on_about(self, *args):
-        from phosh_toolkit import feedback
+        from phosh_toolkit import feedback, release_notes
         dialog = Adw.AboutDialog(
             application_name=NAME,
             application_icon=APP_ID,
@@ -206,6 +219,8 @@ class Application(Adw.Application):
                        "Super Productivity's backup files. Not affiliated with "
                        "the Super Productivity project."),
         )
+        # "What's New": the notes of the newest release.
+        release_notes.add_to(dialog, APP_ID, SOURCE_METAINFO)
         dialog.add_link(_("Support Development"), SUPPORT_URL)
         dialog.present(self._window())
 
