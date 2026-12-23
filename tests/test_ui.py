@@ -1,6 +1,6 @@
 """The pages through the real widgets: lists, adding and finishing tasks,
 the task page with subtasks and timer, list menus and preferences. Needs
-a display (CI runs pytest under xvfb-run)."""
+a display (scripts/check.sh runs pytest under xvfb-run)."""
 import json
 import os
 import re

@@ -3,7 +3,7 @@ type: Playbook
 title: Development environment
 description: Hosts, host packages, and how to run, test, screenshot and build Pensum.
 tags: [development, environment, testing, flatpak]
-generated: { by: claude-code/2.1.318, at: 2026-11-12T17:00:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T04:00:00Z }
 ---
 
 # Hosts
@@ -18,6 +18,31 @@ After `bash ../phosh-toolkit/setup.sh`: `python3-pytest xvfb
 python3-gi-cairo` (the journey path draws with Cairo) and
 `gir1.2-rsvg-2.0` (QuestArc's pictures, [journeys](journeys.md#pictures)). The cloud image's
 default `python3` has no `gi`; use `/usr/bin/python3.12`.
+
+`scripts/check.sh` installs what the tests need by itself.
+
+# Check
+
+Before every push, the command CI's `test` job runs:
+
+```sh
+scripts/check.sh
+```
+
+It installs missing apt packages and `tests/requirements.txt`, fetches
+phosh-toolkit into `.phosh-toolkit/` and QuestArc's engine into
+`.questarc/` as the Flatpak manifest pins them (both ignored by Git),
+validates the metadata and runs all tests, about three minutes on a
+cloud host. Arguments go to pytest (`scripts/check.sh
+tests/test_ui.py`). Values of `PYTHONPATH` and `PENSUM_QUESTARC_DIR` set
+outside do not count here; to test against another toolkit or engine,
+run pytest as [below](#run-test-screenshot). Shared description:
+[check command](../../phosh-toolkit/docs/check-command.md). Not in it:
+the `real-app` job ([below](#real-app-test)) and the Flatpak workflow.
+
+Hosts: Ubuntu's package mirrors, `github.com` with
+`objects.githubusercontent.com` (the engine), `pypi.org` and
+`files.pythonhosted.org`.
 
 # QuestArc's engine (journeys)
 

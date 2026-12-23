@@ -302,8 +302,8 @@ texts change between releases (4.6.0 capitalised them like headers), so
 tests look a button up by its text key (`content.t`), not by its words.
 Without it the page says "Journeys Are Not Installed". On the cloud host gjs comes from Ubuntu's
 package or from the GNOME runtime through bwrap ([development environment](dev-environment.md)).
-Tests that need the engine are skipped without it; CI fetches the
-archive the manifest pins, installs gjs and sets
+Tests that need the engine are skipped without it; `scripts/check.sh`, which
+CI runs, fetches the archive the manifest pins, installs gjs and sets
 `PENSUM_REQUIRE_ENGINE=1`, so they must pass there. Screenshots: the
 demo dataset (`PENSUM_DEMO=1`) has "First Things First" in the game at
 its second station with one gap (two on a weekend, so it is still on its way),

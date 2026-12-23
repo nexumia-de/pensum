@@ -41,10 +41,9 @@ Super Productivity. Automatic desktop backups of Super Productivity
 ```sh
 export PYTHONPATH=$PWD/../phosh-toolkit/lib
 PENSUM_DEMO=1 python3 -m pensum
-dbus-run-session -- xvfb-run -a python3 -m pytest
 ```
 
-Details: [docs/dev-environment.md](docs/dev-environment.md). Knowledge
+Before every push run `scripts/check.sh`, the command CI runs. Details: [docs/dev-environment.md](docs/dev-environment.md). Knowledge
 bundle: [docs/index.md](docs/index.md).
 
 ## Support
