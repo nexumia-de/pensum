@@ -5,6 +5,7 @@ and start it again afterwards. A finished session is logged in
 `metric.focusSessions`, and the end of a session or a break is told by a
 notification, so it also reaches a phone whose screen is off."""
 from gi.repository import Adw, Gio, GLib, Gtk
+from phosh_toolkit import closing
 
 from pensum.duration import format_clock
 from pensum.i18n import _
@@ -180,7 +181,7 @@ class FocusPage(Adw.NavigationPage):
             app.send_notification("focus", note)
 
     def _on_second(self):
-        if self.session is None:
+        if self.session is None or closing.closed(self):
             self._source = None
             return GLib.SOURCE_REMOVE
         self.tick()

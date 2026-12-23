@@ -174,6 +174,7 @@ python.install_sources(
   'pensum/ui/backup_actions.py',
   'pensum/ui/dialogs.py',
   'pensum/ui/focus_page.py',
+  'pensum/ui/handlers.py',
   'pensum/ui/list_menu.py',
   'pensum/ui/notes_box.py',
   'pensum/ui/notes_page.py',

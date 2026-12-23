@@ -7,6 +7,7 @@ keyring by pensum.ui.sync_source."""
 import threading
 
 from gi.repository import Adw, GLib, Gtk
+from phosh_toolkit import closing
 
 from pensum.i18n import _
 from pensum.sync import SyncError, github
@@ -68,6 +69,8 @@ def find_repositories(page, wait=False):
 
 
 def _found(page, result):
+    if closing.closed(page):
+        return GLib.SOURCE_REMOVE  # no form any more to fill in
     page.find_button.set_sensitive(True)
     if isinstance(result, SyncError):
         page._show_error(str(result))

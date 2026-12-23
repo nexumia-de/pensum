@@ -22,6 +22,9 @@ class SyncPage(Adw.NavigationPage):
         self.settings = window.settings
         self.snapshot = None
         self.source_key = ""
+        self.busy = False  # the folder is being read or written to
+        # The last dialog of each kind that acts on this page.
+        self.import_dialog = self.replace_dialog = self.repo_dialog = None
         self.stale = False  # Git Sync: the last send did not reach the desktop
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -84,8 +87,19 @@ class SyncPage(Adw.NavigationPage):
     def update_status(self):
         sync_status.update(self)
 
+    @property
+    def waiting(self):
+        """Closed or not, the page is kept until the folder's answer came
+        and its question is answered: a send still has to store what the
+        folder holds now, and an import or a replacement reads the page
+        (phosh_toolkit.closing, docs/closed-pages.md)."""
+        dialogs = (self.import_dialog, self.replace_dialog, self.repo_dialog)
+        return self.busy or any(d is not None and d.get_parent() is not None
+                                for d in dialogs)
+
     def set_busy(self, busy):
         """One access to the folder at a time."""
+        self.busy = busy
         self.read_button.set_sensitive(not busy)
         self.send_button.set_sensitive(not busy)
         self.import_button.set_sensitive(not busy and self.snapshot is not None)

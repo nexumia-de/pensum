@@ -2,11 +2,13 @@
 time and subtask summary, a button to start or stop its timer, and the
 row menu that moves it."""
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum import duration
 from pensum.day_text import day_label
 from pensum.i18n import N_, _
 from pensum.ui import row_drag
+from pensum.ui.handlers import calls
 
 
 PRIORITY_NAMES = {1: N_("Low priority"), 2: N_("Medium priority"), 3: N_("High priority")}
@@ -58,6 +60,14 @@ MOVES = ((N_("Move to Top"), "top", -10_000), (N_("Move Up"), "up", -1),
          (N_("Move Down"), "down", 1), (N_("Move to Bottom"), "bottom", 10_000))
 
 
+def _take_off(popover, _row):
+    """Once its menu closed. The menu's action runs after that and may take
+    the row away: the idle callback holds `_row` until then."""
+    if popover.get_parent() is not None and not popover.get_visible():
+        popover.unparent()
+    return GLib.SOURCE_REMOVE
+
+
 class TaskRow(Adw.ActionRow):
     def __init__(self, window, task_id, context_label=None, context=None):
         """`context` is the list the row is in; None for a subtask row."""
@@ -72,12 +82,12 @@ class TaskRow(Adw.ActionRow):
         self._add_move_menu()
         self.check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
         self.check.add_css_class("selection-mode")
-        self._check_handler = self.check.connect("toggled", self._on_done)
+        self._check_handler = self.check.connect("toggled", weakly(self._on_done))
         self.add_prefix(self.check)
         self.play = Gtk.Button(valign=Gtk.Align.CENTER)
         self.play.add_css_class("flat")
         self.play.add_css_class("circular")
-        self.play.connect("clicked", self._on_play)
+        self.play.connect("clicked", weakly(self._on_play))
         self.add_suffix(self.play)
         self.connect("activated", lambda *_: window.show_task(task_id))
         self.refresh()
@@ -90,13 +100,13 @@ class TaskRow(Adw.ActionRow):
         self.move_actions = []
         for label, name, offset in MOVES:
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", lambda *_, o=offset: self.move(o))
+            action.connect("activate", calls(self.move, offset))
             group.add_action(action)
             self.move_actions.append(action)
             menu.append(_(label), f"row.{name}")
         self._add_section_menu(group, menu)
         self.backlog_action = Gio.SimpleAction.new("backlog", None)
-        self.backlog_action.connect("activate", self._on_backlog)
+        self.backlog_action.connect("activate", weakly(self._on_backlog))
         group.add_action(self.backlog_action)
         if self.context is not None and self.context.kind == "project":
             section = Gio.Menu()
@@ -104,30 +114,35 @@ class TaskRow(Adw.ActionRow):
             menu.append_section(None, section)
         self.insert_action_group("row", group)
         self.popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=True)
-        self.popover.set_parent(self)
-        self.connect("destroy", lambda *_: self.popover.unparent())
+        # On the row only while it is open (show_menu): GTK does not take a
+        # popover off a row that is freed, and one left there crashes. The
+        # list may be filled anew while the menu is open.
+        self.popover.connect("closed", lambda popover: GLib.idle_add(
+            _take_off, popover, popover.get_parent()))
+        self.connect("destroy", lambda *_, popover=self.popover:
+                     popover.get_parent() is not None and popover.unparent())
         # A long press makes the row ready: dragging it then reorders
         # (row_drag), letting go without moving opens the menu.
         self.held = False
         press = Gtk.GestureLongPress(touch_only=False)
-        press.connect("pressed", self._on_held)
+        press.connect("pressed", weakly(self._on_held))
         self.add_controller(press)
         release = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
-        release.connect("pressed", lambda *_: self._set_held(False))
-        release.connect("released", self._on_release)
-        release.connect("cancel", lambda *_: self._set_held(False))
+        release.connect("pressed", calls(self._set_held, False))
+        release.connect("released", weakly(self._on_release))
+        release.connect("cancel", calls(self._set_held, False))
         self.add_controller(release)
         click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        click.connect("pressed", self._on_secondary)
+        click.connect("pressed", weakly(self._on_secondary))
         self.add_controller(click)
         keys = Gtk.ShortcutController()
         for key, offset in (("<Alt>Up", -1), ("<Alt>Down", 1)):
             keys.add_shortcut(Gtk.Shortcut.new(
                 Gtk.ShortcutTrigger.parse_string(key),
-                Gtk.CallbackAction.new(lambda *_, o=offset: self.move(o) or True)))
+                Gtk.CallbackAction.new(calls(self._move_by_key, offset))))
         keys.add_shortcut(Gtk.Shortcut.new(
             Gtk.ShortcutTrigger.parse_string("Menu|<Shift>F10"),
-            Gtk.CallbackAction.new(lambda *_: self.show_menu() or True)))
+            Gtk.CallbackAction.new(calls(self._menu_by_key))))
         self.add_controller(keys)
         row_drag.attach(self)
 
@@ -139,7 +154,7 @@ class TaskRow(Adw.ActionRow):
         if not found or not order.sectionable(ds, self.task_id, self.context):
             return
         action = Gio.SimpleAction.new("section", GLib.VariantType("s"))
-        action.connect("activate", lambda _a, value: self.to_section(value.unpack() or None))
+        action.connect("activate", weakly(self._on_section))
         group.add_action(action)
         submenu = Gio.Menu()
         for title, section_id in [(_("No Section"), "")] + [
@@ -148,6 +163,9 @@ class TaskRow(Adw.ActionRow):
             item.set_action_and_target_value("row.section", GLib.Variant("s", section_id))
             submenu.append_item(item)
         menu.append_submenu(_("Move to Section"), submenu)
+
+    def _on_section(self, _action, value):
+        self.to_section(value.unpack() or None)
 
     def to_section(self, section_id):
         from pensum.store import order
@@ -179,6 +197,8 @@ class TaskRow(Adw.ActionRow):
 
     def show_menu(self, x=None, y=None):
         """The row menu at a point of the row; from the keyboard, at the row."""
+        if self.popover.get_parent() is None:
+            self.popover.set_parent(self)
         if x is None:
             self.popover.set_pointing_to(None)
         else:
@@ -200,6 +220,14 @@ class TaskRow(Adw.ActionRow):
         if order.move(self.window.ds, self.task_id, self.context, offset):
             self.window.changed()
             self.window.focus_task_row(self.task_id)
+
+    def _move_by_key(self, offset):
+        self.move(offset)
+        return True
+
+    def _menu_by_key(self):
+        self.show_menu()
+        return True
 
     def show_as_subtask(self):
         """Indented under its parent's row in a list, so it reads as part

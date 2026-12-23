@@ -5,6 +5,7 @@ builds another of the same kind and there is nothing to choose; else
 place. Only a choice other than the suggestion is written, with the
 start, through the engine's `chooseBuild`."""
 from gi.repository import Adw, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum.game import content, engine
 from pensum.game.content import t
@@ -65,7 +66,7 @@ class BuildPart:
                                 subtitle=t("ui.build.suggested") if name == self.suggested else "")
             row.add_prefix(check)
             row.add_suffix(self._first_version(ladder))
-            check.connect("toggled", lambda c, n=name: c.get_active() and self._choose(n))
+            check.connect("toggled", weakly(self._on_toggled), name)
             self.expander.add_row(row)
         self.group.add(self.expander)
         self._rows.append(self.expander)
@@ -75,6 +76,10 @@ class BuildPart:
     def _first_version(ladder):
         return art.picture_area(ladder["versions"][0]["art"], 60, card=True,
                                 hue=ladder.get("hue"), height=40, part=ladder.get("row"))
+
+    def _on_toggled(self, check, name):
+        if check.get_active():
+            self._choose(name)
 
     def _choose(self, name):
         self.chosen = name

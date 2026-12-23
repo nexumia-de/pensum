@@ -163,7 +163,7 @@ class TaskPage(Adw.NavigationPage):
         delete.connect("clicked", self._on_delete)
         danger.add(delete)
         page.add(danger)
-        self.connect("hidden", lambda *_: self.notes.save())
+        self.connect("hidden", lambda *_, notes=self.notes: notes.save())
         self.refresh(initial=True)
 
     @property

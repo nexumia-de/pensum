@@ -14,6 +14,7 @@ import gi
 
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, GLib, Gtk, Pango, PangoCairo  # noqa: E402
+from phosh_toolkit.widgets import weakly  # noqa: E402
 
 from pensum.game import content  # noqa: E402
 from pensum.game.content import t  # noqa: E402
@@ -72,7 +73,7 @@ class _Picture(Gtk.DrawingArea):
                          content_height=layout["height"])
         self.layout = layout
         self.set_draw_func(draw)
-        self.connect("resize", self._on_resize)
+        self.connect("resize", weakly(self._on_resize))
 
     def _on_resize(self, _area, width, _height):
         wanted = round(width * self.layout["height"] / self.layout["width"])
@@ -95,7 +96,7 @@ class ValleyScene(Gtk.Overlay):
         self.flowers = growing_flowers
         # The moment of the tick (`tick.Growth`): new flowers grow in.
         self.growth = growth
-        self.picture = _Picture(layout, self._draw)
+        self.picture = _Picture(layout, weakly(self._draw))
         if growth:
             growth.attach(self.picture)
         self.set_child(self.picture)
@@ -114,7 +115,7 @@ class ValleyScene(Gtk.Overlay):
                 button.connect("clicked", lambda _b, n=i: on_open(n))
                 self.taps.put(button, 0, 0)
                 self.buttons.append(button)
-        self.picture.connect("resize", self._place_taps)
+        self.picture.connect("resize", weakly(self._place_taps))
 
     def _place_taps(self, _area, width, height):
         scale = width / self.layout["width"]

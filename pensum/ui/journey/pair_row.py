@@ -18,14 +18,16 @@ def pair_group(page, run, stage_id, current, on_preview=None):
     row.add_css_class("pensum-journey-pair")
     saved = [current or ""]
 
-    def save(*_):
+    # The handlers take the row from their signal: one that held it would
+    # keep it, and with it the page, for good (docs/closed-pages.md).
+    def save(row):
         text = row.get_text()[:LIMIT]
         if text.strip() == saved[0].strip():
             return
         saved[0] = text
         page.model.action("pairStage", run["runId"], stage_id, text)
 
-    def changed(*_):
+    def changed(row):
         if len(row.get_text()) > LIMIT:
             row.set_text(row.get_text()[:LIMIT])
             return
@@ -35,7 +37,7 @@ def pair_group(page, run, stage_id, current, on_preview=None):
     row.connect("entry-activated", save)
     row.connect("changed", changed)
     focus = Gtk.EventControllerFocus()
-    focus.connect("leave", save)
+    focus.connect("leave", lambda focus: save(focus.get_widget()))
     row.add_controller(focus)
     group.add(row)
     return row

@@ -7,6 +7,8 @@ ending."""
 from gi.repository import Adw, Gio, Gtk
 
 from pensum.game.content import t
+from pensum.ui.handlers import calls
+from pensum.ui.journey.base import listen
 from pensum.ui.journey.notice import notice
 from pensum.ui.journey import place_piece
 from pensum.ui.journey import read_only as read_only_page
@@ -65,16 +67,11 @@ class RunPage(Adw.NavigationPage):
                                ("pause", self._on_pause), ("resume", self._on_resume),
                                ("end", self._on_end)):
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", lambda *_a, c=callback: c())
+            action.connect("activate", calls(callback))
             self._actions.add_action(action)
         self.insert_action_group("journey", self._actions)
-        self.model.listeners.append(self.refresh)
-        self.connect("destroy", lambda *_: self._forget())
         self.refresh()
-
-    def _forget(self):
-        if self.refresh in self.model.listeners:
-            self.model.listeners.remove(self.refresh)
+        listen(self, self.refresh)
 
     # --- showing -------------------------------------------------------
 

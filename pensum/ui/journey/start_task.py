@@ -6,6 +6,7 @@ be followed instead. The binding is written after the start, so a run
 always exists before its task; should it fail, the Journeys home offers
 Set Up the Task."""
 from gi.repository import Adw, Gtk
+from phosh_toolkit.widgets import weakly
 
 from pensum.game import stages
 from pensum.game.content import t
@@ -37,19 +38,23 @@ class TaskPart:
         if not existing:
             return
         first = Gtk.CheckButton(active=True, valign=Gtk.Align.CENTER)
-        first.connect("toggled", lambda c: c.get_active() and setattr(self, "cfg", None))
+        first.connect("toggled", weakly(self._on_toggled), None)
         new.add_prefix(first)
         new.set_activatable_widget(first)
         self.expander = Adw.ExpanderRow(title=_("Follow a Task I Have…"),
                                         subtitle=t("ui.pick.supported"), subtitle_lines=0)
         for cfg in existing:
             check = Gtk.CheckButton(group=first, valign=Gtk.Align.CENTER)
-            check.connect("toggled", lambda c, f=cfg: c.get_active() and setattr(self, "cfg", f))
+            check.connect("toggled", weakly(self._on_toggled), cfg)
             row = Adw.ActionRow(title=cfg.get("title") or t("ui.pick.untitled"),
                                 subtitle=describe(cfg), activatable_widget=check)
             row.add_prefix(check)
             self.expander.add_row(row)
         group.add(self.expander)
+
+    def _on_toggled(self, check, cfg):
+        if check.get_active():
+            self.cfg = cfg
 
     def bind(self, run_id, start_day):
         """Create or follow the task for the new run's first station."""

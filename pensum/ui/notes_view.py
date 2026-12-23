@@ -39,7 +39,7 @@ def _with_prefix(prefix, label):
 class NotesView(Gtk.Box):
     def __init__(self, on_toggle):
         """`on_toggle(line)` runs when the checkbox of a source line is
-        ticked or unticked."""
+        ticked or unticked; it must not keep the view alive (handlers.py)."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6,
                          margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
         self.on_toggle = on_toggle
@@ -78,7 +78,8 @@ class NotesView(Gtk.Box):
             label = _label(block.markup, *(["dimmed"] if block.checked else []))
             label.set_valign(Gtk.Align.CENTER)
             check.update_property([Gtk.AccessibleProperty.LABEL], [label.get_text()])
-            check.connect("toggled", lambda *_: self.on_toggle(block.line))
+            on_toggle = self.on_toggle
+            check.connect("toggled", lambda *_: on_toggle(block.line))
             self.checks.append(check)
             widget = _with_prefix(check, label)
         else:
