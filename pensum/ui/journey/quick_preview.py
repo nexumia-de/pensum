@@ -12,9 +12,10 @@ from pensum.ui.journey.base import JourneySubpage
 
 def keep(window, journey):
     """Keep a journey file as the user's own; True when it was written.
-    An error of the journey checker is told and nothing is written."""
+    An error of the journey checker, or a file that would replace a
+    journey being walked, is told and nothing is written."""
     try:
-        changes, problems = own.keep(journey)
+        changes, problems = own.keep(journey, window.journeys.view)
     except engine.EngineError:
         window.toast(content.t("ui.error.write"))
         return False

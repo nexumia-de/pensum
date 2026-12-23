@@ -800,7 +800,8 @@ def test_walk_into_a_journey(app, tmp_path):
     assert page.get_tag() == "journey"
     # The welcome: no mode to choose and nothing written (pensum#61).
     assert window.journeys.records() == {}
-    assert page.main_button.get_label() == "Choose a journey"
+    from pensum.game import content
+    assert page.main_button.get_label() == content.t("ui.home.choose")
     page.main_button.emit("clicked")
     iterate()
     choose = visible(window)

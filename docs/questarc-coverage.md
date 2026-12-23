@@ -1,24 +1,24 @@
 ---
 type: Concept
 title: QuestArc coverage in Day Planner
-description: Every user-facing feature, action, engine request and text family of QuestArc 4.3.1 and the quick form on QuestArc's main branch (plugin and shared screens), and whether Day Planner's journey pages cover it, partly cover it or miss it, with the file and the open issue.
+description: Every user-facing feature, action, engine request and text family of QuestArc 4.6.0 (plugin and shared screens), and whether Day Planner's journey pages cover it, partly cover it or miss it, with the file and the open issue.
 tags: [journeys, questarc, coverage]
 resource: ../pensum/ui/journey/
 generated: { by: claude-code/2.1.318, at: 2026-11-16 }
 sources:
-  - "[^behaviour]: QuestArc docs/behaviour.md at quest-arc 653641e (after v4.3.1)"
+  - "[^behaviour]: QuestArc docs/behaviour.md at quest-arc 653641e (after v4.3.1); what changed up to 4.6.0 from the changelog and the engine's diff"
   - "[^rules]: QuestArc docs/game-rules.md at quest-arc 3d59bb5"
-  - "[^actions]: QuestArc packages/engine/src/actions.ts and cli-gjs.ts, release 4.3.1; quick.ts and own-journeys.ts at 653641e"
+  - "[^actions]: QuestArc packages/engine/src/actions.ts and cli-gjs.ts, quick.ts and own-journeys.ts, release 4.6.0"
   - "[^ui]: QuestArc packages/ui/src/ui (screens, journey, banners, habit-banners, reminder) at 3d59bb5"
-  - "[^changelog]: QuestArc CHANGELOG.md up to 4.3.1"
+  - "[^changelog]: QuestArc CHANGELOG.md up to 4.6.0"
 ---
 
 # QuestArc coverage in Day Planner
 
 What a QuestArc user can do in Super Productivity's plugin (the shared
 screens of `packages/ui`[^ui], [behaviour](https://github.com/nexumia-de/quest-arc/blob/main/docs/behaviour.md)[^behaviour],
-game rules[^rules], changelog up to 4.3.1[^changelog]) and where Day
-Planner covers it. Day Planner pins QuestArc 4.3.1's engine and writes
+game rules[^rules], changelog up to 4.6.0[^changelog]) and where Day
+Planner covers it. Day Planner pins QuestArc 4.6.0's engine and writes
 records only through its actions[^actions] ([journeys](journeys.md)).
 
 Status: **covered**, **partly** (what is missing is said), **missing**,
@@ -73,7 +73,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | 2 Choose a journey, preview | covered: the preview is the top of the start page (#118) | `choose_page.py`, `start_about.py` |
 | 3 Start: moment, reason, start day | covered | `start_page.py` |
 | 3 Start: **Pick a date** (today or later) | covered | `start_page.py` |
-| 3 Start: **Tomorrow, {date}** between Today and Next Monday, left out when it is next Monday or the 1st (QuestArc#183) | covered; the row appears with the first QuestArc release that has `ui.start.tomorrow` | `start_page.py`, `pensum/game/sentences.py` (`tomorrow`) |
+| 3 Start: **Tomorrow, {date}** between Today and Next Monday, left out when it is next Monday or the 1st (QuestArc#183) | covered (QuestArc 4.6.0, #114) | `start_page.py`, `pensum/game/sentences.py` (`tomorrow`) |
 | 3 Start: **Tie the new step to** (chain) | covered | `start_page.py` |
 | 3 Start: plan check (optional) | covered | `plan_check.py` |
 | 3 Start: what you build, **Change**; "builds another of the same kind" | covered | `start_build.py` |
@@ -89,6 +89,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | 4 Banners: reminder suggestion and fade | covered | `banners.py`, `reminder_banner.py` |
 | 5 Station details (skipped, undo skip, left, pair field, plan for the obstacle) | covered | `station_page.py` |
 | 6 Weekly look back (last days, answers row, the habit's, every four weeks) | covered | `checkin_page.py`, `answers_row.py` |
+| 6 Weekly look back: the 10th, 25th, 50th … time reached this week, in one sentence (`milestone`, `ui.checkin.milestone`, 4.5.0) | missing (#165) | `checkin_page.py` |
 | 7 Shelf (habits with last days and run, Let It Graduate, graduated habits, Bring It Back, brought back) | covered | `shelf_page.py` |
 | 7 Shelf: **Set up the task** for a habit whose task no longer repeats | covered | `shelf_page.py`, `setup_page.py` |
 | 8 Settings: remove QuestArc's data | covered | `pensum/preferences.py` |
@@ -110,7 +111,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | H reminders: suggested, faded | covered | `reminder_banner.py`; the reminder itself is Day Planner's ([reminders](reminders.md)) |
 | G problems: engine missing or failing | covered | `page.py` |
 | G problems: a page out of date | covered | pages return to the journey or say "gone" (`ui.error.gone`) |
-| G problems: "This journey was updated; you continue at …" | n/a | in behaviour.md, but no text or screen in QuestArc 4.3.1 |
+| G problems: "This journey was updated; you continue at …" | n/a | in behaviour.md, but no text or screen in QuestArc 4.6.0 |
 | Messages after a completion (one text per event) | covered | `pensum/game/sentences.py` |
 | Strip on Today | covered | `today_strip.py` (Day Planner's "build at a glance") |
 | Plugin's context menu "Use for current station", side panel, settings entry | n/a | Super Productivity only |
@@ -126,8 +127,8 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 
 ## Still open
 
-Nothing of QuestArc 4.3.1. The own habits (quick form, journey files)
-are built but hidden until a QuestArc release carries them
-([own journeys](own-journeys.md#open)). Left for the owner: Day Planner's own
+The milestone sentence of the weekly look back (QuestArc 4.5.0, #165).
+What QuestArc 4.6.0 has only in its standalone app (stop a habit,
+replace the earlier task) is not counted here. Left for the owner: Day Planner's own
 reminders on the phone and a journey walked in Super Productivity's
 plugin and continued here ([owner checks](owner-checks.md), #13, #64).
