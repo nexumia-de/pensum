@@ -11,7 +11,7 @@ sources:
     title: Super Productivity 20.0.0, commit 4db0e112 (2026-11-06)
     url: https://github.com/johannesjo/super-productivity/tree/4db0e11236bc784d3184a9e252930b4bd53df823
   - id: sp2032
-    title: Super Productivity 20.3.2, commit 6b023e11 (2026-12-06), the version the real-app test pins
+    title: Super Productivity 20.3.2, commit 6b023e11 (2026-12-06)
     url: https://github.com/johannesjo/super-productivity/tree/6b023e11b87c2e5087950ac203eea941e4d79ade
   - id: syncdocs
     title: Super Productivity, docs/sync-and-op-log/

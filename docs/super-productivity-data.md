@@ -425,10 +425,10 @@ e2e backups; Super Productivity accepts that.
 # Checked against a real Super Productivity
 
 CI (job `real-app`, [how to run it](dev-environment.md#real-app-test))
-imports Pensum's exports into Super Productivity **20.0.0** (Docker
-image pinned in `tests/real_app/Dockerfile`; first run by hand against
-the live web app, also 20.0.0, on 2026-11-12) through its own "Import
-from File", in a fresh profile each:
+imports Pensum's exports into the Super Productivity release pinned in
+`tests/real_app/Dockerfile` (20.4.0 since 2026-12-24; first run by hand
+against the live web app, then 20.0.0, on 2026-11-12) through its own
+"Import from File", in a fresh profile each:
 
 - Super Productivity's fixture changed in Pensum (tasks added, subtasks,
   done, time spent, tags, a planned later day, a daily repeat rule with
@@ -459,7 +459,7 @@ for a non-empty tree, and now does it the same way.
 
 # Not yet checked
 
-- The data model above was read at 19.3.1; CI tests 20.0.0. A 19.3.x
-  app has not imported Pensum's files.
+- The data model above was read at 19.3.1; CI tests the pinned
+  release. A 19.3.x app has not imported Pensum's files.
 - The round trip on the owner's own data and devices: a checklist in
   [owner checks](owner-checks.md#round-trip-with-the-owners-data-2) (#2).
