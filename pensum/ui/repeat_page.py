@@ -5,9 +5,10 @@ from datetime import datetime
 
 from gi.repository import Adw, GLib, Gtk
 
+from pensum.day_text import short_date
 from pensum.i18n import N_, _
 from pensum.store import dates, reminders
-from pensum.store.repeat import instances, rules, schedule
+from pensum.store.repeat import instances, pause, rules, schedule
 
 DAY_NAMES = (N_("Monday"), N_("Tuesday"), N_("Wednesday"), N_("Thursday"), N_("Friday"),
              N_("Saturday"), N_("Sunday"))
@@ -44,7 +45,7 @@ def preset_labels(start):
             ("CUSTOM", _("Custom"))]
 
 
-def describe(cfg):
+def describe(cfg, today):
     """A short sentence for a rule, for the task page."""
     every = cfg.get("repeatEvery") or 1
     cycle = cfg.get("repeatCycle")
@@ -59,7 +60,21 @@ def describe(cfg):
         text = _(EVERY_ONE[cycle]) if every == 1 else _(EVERY_MANY[cycle]).format(n=every)
         if cycle == "MONTHLY" and cfg.get("monthlyLastDay"):
             text = _("{rule} on the last day").format(rule=text)
-    return _("{rule} (paused)").format(rule=text) if cfg.get("isPaused") else text
+    if not pause.is_paused(cfg, today):
+        return text
+    if pause.has_no_end(cfg):
+        return _("{rule} (paused)").format(rule=text)
+    # Translators: {date} is the first day with new tasks again ("6 Dec").
+    return _("{rule} (paused until {date})").format(
+        rule=text, date=short_date(cfg["resumeOnDay"], today))
+
+
+def pause_text(cfg, today):
+    """What the Paused switch says below its title."""
+    if pause.is_paused(cfg, today) and not pause.has_no_end(cfg):
+        return _("No new tasks before {date}").format(
+            date=short_date(cfg["resumeOnDay"], today))
+    return _("No new tasks while paused")
 
 
 class RepeatPage(Adw.NavigationPage):
@@ -108,8 +123,7 @@ class RepeatPage(Adw.NavigationPage):
         page.add(self.custom)
 
         self.rule_group = Adw.PreferencesGroup()
-        self.pause_row = Adw.SwitchRow(title=_("Paused"),
-                                       subtitle=_("No new tasks while paused"))
+        self.pause_row = Adw.SwitchRow(title=_("Paused"))
         self.pause_row.connect("notify::active", self._on_pause)
         self.rule_group.add(self.pause_row)
         # The time of day and the reminder every new task of the rule gets.
@@ -172,7 +186,9 @@ class RepeatPage(Adw.NavigationPage):
                                        if cfg.get("repeatCycle") in cycles else 0)
             for button, key in zip(self.day_buttons, schedule.WEEKDAYS):
                 button.set_active(bool(cfg.get(key)))
-            self.pause_row.set_active(bool(cfg.get("isPaused")))
+            today = self.window.ds.today()
+            self.pause_row.set_active(pause.is_paused(cfg, today))
+            self.pause_row.set_subtitle(pause_text(cfg, today))
             start, option = reminders.rule_time(cfg)
             if not self.time_row.has_focus():
                 self.time_row.set_text(start or "")

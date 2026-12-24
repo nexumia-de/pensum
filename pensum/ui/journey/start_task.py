@@ -47,7 +47,8 @@ class TaskPart:
             check = Gtk.CheckButton(group=first, valign=Gtk.Align.CENTER)
             check.connect("toggled", weakly(self._on_toggled), cfg)
             row = Adw.ActionRow(title=cfg.get("title") or t("ui.pick.untitled"),
-                                subtitle=describe(cfg), activatable_widget=check)
+                                subtitle=describe(cfg, page.window.ds.today()),
+                                activatable_widget=check)
             row.add_prefix(check)
             self.expander.add_row(row)
         group.add(self.expander)

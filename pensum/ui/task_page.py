@@ -382,7 +382,7 @@ class TaskPage(Adw.NavigationPage):
         from pensum.store.repeat import rules
         from pensum.ui.repeat_page import describe
         cfg = rules.rule_of(ds, task)
-        return describe(cfg) if cfg else _("Never")
+        return describe(cfg, ds.today()) if cfg else _("Never")
 
     def _on_repeat(self, *_):
         from pensum.ui.repeat_page import RepeatPage

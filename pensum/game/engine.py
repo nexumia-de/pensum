@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pensum.game import content, own, records
 from pensum.store import dates
+from pensum.store.repeat import pause
 
 log = logging.getLogger(__name__)
 TIMEOUT_SECONDS = 20
@@ -58,13 +59,14 @@ def host_input(ds, now=None):
     cfgs = ds.data.get("taskRepeatCfg") or {}
     found = records.load(ds)
     content.set_own(own.journeys(found))
+    today = ds.today(now)
     return {
-        "day": {"todayStr": ds.today(now),
+        "day": {"todayStr": today,
                 "startOfNextDayDiffMs": dates.day_offset_ms(ds.config),
                 "timeZone": time_zone()},
         "live": list(ds.tasks.values()),
         "archived": _archived(ds),
-        "repeatCfgs": [cfgs.get("entities", {})[i] for i in cfgs.get("ids", [])
+        "repeatCfgs": [pause.as_of(cfgs.get("entities", {})[i], today) for i in cfgs.get("ids", [])
                        if i in cfgs.get("entities", {})],
         "records": found,
         "journeys": content.builtin(),

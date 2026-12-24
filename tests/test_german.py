@@ -111,9 +111,9 @@ def test_the_repeat_page_is_german(window):
     check(labels(window.visible_page()),
           ["Wiederholung", "Pausiert", "Wiederholung beenden", "Einheit"],
           ["Repeat", "Paused", "Stop Repeating", "Unit"])
-    assert describe({"repeatCycle": "DAILY", "repeatEvery": 3}) == "Alle 3 Tage"
+    assert describe({"repeatCycle": "DAILY", "repeatEvery": 3}, "2026-11-04") == "Alle 3 Tage"
     assert describe({"repeatCycle": "MONTHLY", "repeatEvery": 1, "monthlyLastDay": True,
-                     "isPaused": True}) == "Jeden Monat am letzten Tag (pausiert)"
+                     "isPaused": True}, "2026-11-04") == "Jeden Monat am letzten Tag (pausiert)"
 
 
 def test_search_is_german(window):

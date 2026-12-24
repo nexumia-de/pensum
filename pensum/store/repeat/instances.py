@@ -10,7 +10,7 @@ from datetime import datetime
 
 from pensum.store import dates, defaults
 from pensum.store.defaults import TODAY_ID
-from pensum.store.repeat import schedule
+from pensum.store.repeat import pause, schedule
 
 REMIND_MINUTES = {"AtStart": 0, "m5": 5, "m10": 10, "m15": 15, "m30": 30, "h1": 60,
                   "d1": 1440, "d3": 4320, "w1": 10080}
@@ -71,10 +71,10 @@ def _valid_time(text):
 def create_for(ds, cfg, today, now, move_open=False):
     """Process one rule for `today`; returns the new instance, the open
     instance moved to the occurrence day (`move_open`), or None."""
-    if cfg.get("isPaused") or not cfg.get("id"):
+    if pause.is_paused(cfg, today) or not cfg.get("id"):
         return None
     day = schedule.newest_due_day(cfg, today)
-    if day is None:
+    if day is None or pause.is_paused(cfg, day, today):
         return None
     task_id = instance_id(cfg["id"], day)
     existing = live_instances(ds, cfg["id"])
@@ -185,7 +185,7 @@ def create_due(ds, now=None, move_open=False):
     today = ds.today(now)
     created = []
     for cfg in rules(ds):
-        if cfg.get("isPaused") or (schedule.last_creation_day(cfg) or "") >= today \
+        if pause.is_paused(cfg, today) or (schedule.last_creation_day(cfg) or "") >= today \
                 or today in (cfg.get("deletedInstanceDates") or ()):
             continue
         task = create_for(ds, cfg, today, now, move_open)

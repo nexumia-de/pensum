@@ -8,6 +8,9 @@ sources:
   - id: sp
     title: Super Productivity 19.3.1, commit 590178d7 (2026-11-04)
     url: https://github.com/johannesjo/super-productivity/tree/590178d7b9f1214385457625efb9f6abbbe9f980
+  - id: sp204
+    title: Super Productivity 20.4.0, commit a675fd10 (2026-12-18), pausing a repeat rule until a day
+    url: https://github.com/super-productivity/super-productivity/tree/a675fd10
 generated: { by: claude-code/2.1.318, at: 2026-11-12T15:00:00Z }
 ---
 
@@ -281,7 +284,8 @@ flags `monday` … `sunday`, `monthlyWeekOfMonth`/`monthlyWeekday`/
 `remindAt`, `defaultEstimate`, `priority`, `projectId`, `tagIds`,
 `notes`, `subTaskTemplates`, `shouldInheritSubtasks`,
 `repeatFromCompletionDate`, `waitForCompletion`, `skipOverdue`,
-`deletedInstanceDates`, `isPaused`, `order`, `quickSetting`, and
+`deletedInstanceDates`, `isPaused`, `resumeOnDay` (20.4), `order`,
+`quickSetting`, and
 `lastTaskCreation`/`lastTaskCreationDay` (when an instance was last
 made). Instances are normal tasks with `repeatCfgId`.
 
@@ -292,6 +296,16 @@ anew from Super Productivity's behaviour at the recorded commit):
   (checked every minute, `pensum/day_watch.py`), for every rule that is
   not paused, whose `lastTaskCreationDay` is before today and whose
   skipped days (`deletedInstanceDates`) do not contain today.
+- **Paused** (`pensum/store/repeat/pause.py`, the only reader of the
+  pause; `is-repeat-cfg-paused.util.ts` at 20.4.0[^sp204]): `isPaused`
+  alone pauses until the user resumes. With `resumeOnDay` (`YYYY-MM-DD`,
+  optional) the rule runs again from that logical day on; nothing is
+  written then, `isPaused` stays `true`. A fixed schedule drops the
+  occurrences before `resumeOnDay` (`lastTaskCreationDay` does not move);
+  a `repeatFromCompletionDate` rule keeps its due copy. Pausing or
+  resuming in Day Planner deletes `resumeOnDay`, as Super Productivity's
+  reducer does (`withPausePair`): an old day would end the new pause at
+  once. The Repeat page shows the day; Day Planner cannot set one.
 - **Which day:** only the newest occurrence on or before today (or
   `repeatUntilDay`), after `lastTaskCreationDay`; missed occurrences are
   never backfilled. The series starts at `startDate`, or at

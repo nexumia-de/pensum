@@ -4,7 +4,7 @@ updateTaskAfterMakingItRepeatable$, deleteTaskRepeatCfg). No GTK."""
 from pensum.store import dates, defaults
 from pensum.store.defaults import TODAY_ID
 from pensum.store.ids import new_id
-from pensum.store.repeat import schedule
+from pensum.store.repeat import pause, schedule
 from pensum.store.repeat.instances import noon_ms
 
 WORKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
@@ -97,7 +97,7 @@ def rule_of(ds, task):
 
 
 def set_paused(ds, cfg_id, paused):
-    ds.data["taskRepeatCfg"]["entities"][cfg_id]["isPaused"] = bool(paused)
+    pause.set_paused(ds.data["taskRepeatCfg"]["entities"][cfg_id], paused)
 
 
 def update(ds, cfg_id, **changes):
