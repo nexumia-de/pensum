@@ -50,6 +50,16 @@ def _advance(cfg, day):
     cfg["lastTaskCreationDay"] = day
 
 
+def drop_missed(cfg, today):
+    """The occurrences before `today` make no copy any more. Never moves
+    the last creation back, and not for a rule that repeats from
+    completion: its next day counts from the last creation."""
+    yesterday = dates.shift_day(today, -1)
+    if not cfg.get("repeatFromCompletionDate") \
+            and (schedule.last_creation_day(cfg) or "") < yesterday:
+        _advance(cfg, yesterday)
+
+
 def due_with_time(start_time, day, offset_ms):
     """The rule's clock time on its logical day; a time before the start
     of the next day belongs to that day's late night (getRepeatDueWithTime)."""

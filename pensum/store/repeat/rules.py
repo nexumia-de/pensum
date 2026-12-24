@@ -5,7 +5,7 @@ from pensum.store import dates, defaults
 from pensum.store.defaults import TODAY_ID
 from pensum.store.ids import new_id
 from pensum.store.repeat import pause, schedule
-from pensum.store.repeat.instances import noon_ms
+from pensum.store.repeat.instances import drop_missed, noon_ms
 
 WORKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
 
@@ -96,8 +96,15 @@ def rule_of(ds, task):
     return ds.data["taskRepeatCfg"]["entities"].get(task.get("repeatCfgId"))
 
 
-def set_paused(ds, cfg_id, paused):
-    pause.set_paused(ds.data["taskRepeatCfg"]["entities"][cfg_id], paused)
+def set_paused(ds, cfg_id, paused, now=None):
+    """Pause until resumed, or resume. A resume drops the occurrences that
+    passed during the pause; today's still comes (get-resume-cursor-changes.ts)."""
+    cfg = ds.data["taskRepeatCfg"]["entities"][cfg_id]
+    today = ds.today(now)
+    resumes = not paused and pause.is_paused(cfg, today)
+    pause.set_paused(cfg, paused)
+    if resumes:
+        drop_missed(cfg, today)
 
 
 def update(ds, cfg_id, **changes):
