@@ -102,6 +102,7 @@ python.install_sources(
 python.install_sources(
   'pensum/store/repeat/__init__.py',
   'pensum/store/repeat/instances.py',
+  'pensum/store/repeat/pause.py',
   'pensum/store/repeat/rules.py',
   'pensum/store/repeat/schedule.py',
   subdir: 'pensum' / 'store' / 'repeat',

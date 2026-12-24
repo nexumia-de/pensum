@@ -11,6 +11,7 @@ from gi.repository import GLib
 
 from pensum.game import content, engine, records, reminders, sentences, stages
 from pensum.i18n import _
+from pensum.store.repeat import pause
 
 log = logging.getLogger(__name__)
 DELAY_MS = 300
@@ -191,15 +192,34 @@ class JourneyModel:
         cfg = stages.bound_rule(self.window.ds, view)
         if not run or not cfg:
             return False
-        paused = bool(cfg.get("isPaused"))
+        today = view["todayStr"]
+        paused = pause.is_paused(cfg, today)
         before = self._paused_seen.get(cfg["id"])
         self._paused_seen[cfg["id"]] = paused
+        ended = pause.ended_on(cfg, today)
+        if ended:
+            # The day ended the pause, perhaps while Day Planner was
+            # closed: nothing was seen, so the records decide.
+            if not self._waits_for_rule(run["runId"], ended):
+                return False
+            return self.action("repeatPause", run["runId"], ended, False)
         if before is None or before == paused:
             return False
-        key = f"pause:{run['runId']}:{view['todayStr']}"
+        key = f"pause:{run['runId']}:{today}"
         if (self.records().get(key) or {}).get("action") == ("pause" if paused else "resume"):
             return False
-        return self.action("repeatPause", run["runId"], view["todayStr"], paused)
+        return self.action("repeatPause", run["runId"], today, paused)
+
+    def _waits_for_rule(self, run_id, day):
+        """Whether the run's newest pause record is a pause of its repeat
+        rule from before `day`; the user's own pause of the journey stays."""
+        prefix = f"pause:{run_id}:"
+        found = {key[len(prefix):]: record for key, record in self.records().items()
+                 if key.startswith(prefix)}
+        newest = max(found, default=day)
+        record = found.get(newest) or {}
+        return newest < day and record.get("action") == "pause" \
+            and record.get("source") == "repeat-cfg"
 
     def _record_reminders(self, view):
         """Record a followed task's reminder that appeared or went (QuestArc

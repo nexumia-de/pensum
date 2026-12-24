@@ -80,7 +80,7 @@ class SetupPage(JourneySubpage):
                         "or use another task."))
             if cfg:
                 row = Adw.ActionRow(title=_("Use the Suggested Schedule"), activatable=True,
-                                    subtitle=describe(cfg))
+                                    subtitle=describe(cfg, self.window.ds.today()))
                 row.connect("activated", lambda *_: self._reschedule(cfg, stage))
                 self.group().add(row)
         else:
@@ -93,7 +93,7 @@ class SetupPage(JourneySubpage):
         group = self.group(t("ui.setup.existing"), t("ui.pick.supported")) if existing else None
         for cfg in existing:
             row = Adw.ActionRow(title=cfg.get("title") or t("ui.pick.untitled"),
-                                subtitle=describe(cfg), activatable=True)
+                                subtitle=describe(cfg, self.window.ds.today()), activatable=True)
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             row.connect("activated", lambda _r, c=cfg: self._use(run, stage, c))
             group.add(row)

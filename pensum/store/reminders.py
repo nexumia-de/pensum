@@ -8,7 +8,7 @@ from datetime import datetime
 
 from pensum.i18n import N_, _
 from pensum.store import dates, planning, tasks
-from pensum.store.repeat import instances
+from pensum.store.repeat import instances, pause
 
 # Super Productivity's TaskReminderOptionId with a time, as minutes
 # before the task's time, and the label of each.
@@ -90,10 +90,11 @@ def next_at(ds, now=None):
 
 def expected(ds):
     """Whether a reminder is waiting or will come: an open task has one,
-    or a repeat rule that is not paused gives its instances one."""
+    or a repeat rule gives its instances one; one paused until a day
+    does so again from then on."""
     if pending(ds):
         return True
-    return any(not cfg.get("isPaused") and rule_time(cfg)[1] != NONE
+    return any(not pause.has_no_end(cfg) and rule_time(cfg)[1] != NONE
                for cfg in ds.data["taskRepeatCfg"]["entities"].values())
 
 

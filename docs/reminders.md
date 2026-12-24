@@ -63,9 +63,9 @@ values are transcribed, no code is copied.
   min**; tapping it opens the task and puts the reminder away. Each
   reminder is shown once while it waits. Logs name task ids only.
 - **While the window is closed** the application stays alive as long as
-  a reminder is pending or a repeat rule that is not paused will bring
-  one (Preferences → Reminders → **Remind When Closed**, on by
-  default). Without a window the watcher reads and writes the data
+  a reminder is pending or a repeat rule that is not paused, or only
+  until a day, will bring one (Preferences → Reminders → **Remind When
+  Closed**, on by default). Without a window the watcher reads and writes the data
   file, and creates the repeat instances of a new day, so a habit's
   reminder comes on a day Day Planner was not opened. A closed window
   stops its own timers, never writes its old data again and is freed

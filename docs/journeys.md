@@ -60,7 +60,11 @@ Day Planner adds no second implementation.
   that repeat daily, every 2–7 days, or on chosen weekdays every week,
   without repeat-from-completion or wait-for-completion (QuestArc game
   rules §2). Pausing the bound rule writes a pause record
-  (`repeatPause`).
+  (`repeatPause`). A rule paused until a day is given to the engine as
+  of today (running again from that day on), and a pause record of the
+  rule that is still open then gets its resume record for that day, also
+  when Day Planner was closed meanwhile; the user's own pause of the
+  journey stays (#196).
 - **Updates:** after each change the window asks the model
   (`pensum/ui/journey/model.py`) to evaluate after 300 ms in a thread;
   the request is made on the main thread, a late result from an older
