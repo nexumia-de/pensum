@@ -306,6 +306,14 @@ anew from Super Productivity's behaviour at the recorded commit):
   resuming in Day Planner deletes `resumeOnDay`, as Super Productivity's
   reducer does (`withPausePair`): an old day would end the new pause at
   once. The Repeat page shows the day; Day Planner cannot set one.
+- **Resumed by hand** (`rules.set_paused`;
+  `get-resume-cursor-changes.ts` at 20.4.0[^sp204]): the occurrences
+  that passed during the pause are dropped. `lastTaskCreationDay` moves
+  to the logical yesterday and `lastTaskCreation` to its noon, so
+  today's occurrence still comes (the Repeat page makes it at once, as
+  Super Productivity does); never backwards, not for a
+  `repeatFromCompletionDate` rule (its next day counts from there), and
+  only when the rule is paused as of today.
 - **Which day:** only the newest occurrence on or before today (or
   `repeatUntilDay`), after `lastTaskCreationDay`; missed occurrences are
   never backfilled. The series starts at `startDate`, or at

@@ -60,3 +60,16 @@ def test_a_pause_that_is_over_shows_as_running(app, tmp_path):
     iterate()
     assert cfg["isPaused"] is True and "resumeOnDay" not in cfg
     window.close()
+
+
+def test_resuming_makes_todays_copy_at_once(app, tmp_path):
+    """Not only at the next start or day change (#198)."""
+    window, page = open_page(app, tmp_path, 6)
+    window.settings.repeat_move_open = False
+    copy = f"rpt_r_{window.ds.today()}"
+    assert copy not in window.ds.tasks
+    page.pause_row.set_active(False)
+    iterate()
+    assert copy in window.ds.tasks
+    assert validate.problems(window.ds.data) == []
+    window.close()

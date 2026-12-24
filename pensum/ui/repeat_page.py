@@ -274,7 +274,11 @@ class RepeatPage(Adw.NavigationPage):
         cfg = self._rule()
         if self._updating or not cfg:
             return
-        rules.set_paused(self.window.ds, cfg["id"], row.get_active())
+        ds = self.window.ds
+        rules.set_paused(ds, cfg["id"], row.get_active())
+        if not row.get_active():
+            # Today's copy, without waiting for the next start or day.
+            instances.create_due(ds, move_open=self.window.settings.repeat_move_open)
         self._changed()
 
     def _on_stop(self, *args):
