@@ -52,46 +52,75 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today's tasks with their time and estimates</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/task-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/task-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A task with its timer running</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/task-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/task-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/lists-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/lists-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Projects and tags</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/lists-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/lists-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/project-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/project-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A project's tasks</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/project-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/project-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/journey-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/journey-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A habit journey: what it builds and its current station</caption>
-      <image>https://github.com/nexumia-de/pensum/releases/download/v0.8.1/journey-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pensum/releases/download/v0.9.0/journey-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.9.0" date="2026-12-27">
+      <description>
+        <ul>
+          <li>Build a habit of your own as a journey: answer a few questions or import a journey file.</li>
+          <li>You can start a journey tomorrow without opening the calendar.</li>
+          <li>After an update a message leads to what is new, and What's New in the main menu lists the latest changes.</li>
+          <li>The weekly look back tells you when this week brought your 10th, 25th, 50th or 100th time of a habit.</li>
+          <li>"What's New", "Report a Problem" and the Style setting are now in German in the German app.</li>
+          <li>Stations and What You Build say so when their journey was removed, instead of staying blank.</li>
+          <li>Closing Day Planner while it sends changes no longer cuts the send off; it finishes in the background.</li>
+          <li>Closing the window on the phone right after switching between lists can no longer crash Day Planner later.</li>
+          <li>Closed pages and dialogs no longer stay in memory, so Day Planner grows much less while you use it.</li>
+          <li>Day Planner no longer uses more memory each time its window is closed and opened again.</li>
+          <li>The sync page no longer asks for a folder in the GitHub repository, which could not work with Git Sync.</li>
+          <li>The weekly look back fits the phone: the 7 of the scale and the texts are no longer cut off.</li>
+          <li>Removing the journeys' data while a journey is open no longer leaves its page half drawn.</li>
+          <li>A removed journey no longer comes back on screen when it was removed right after another change.</li>
+          <li>Repeating tasks paused until a day in Super Productivity come back on that day.</li>
+          <li>Resuming a paused repeating task no longer brings back a day missed during the pause.</li>
+          <li>Send Changes offers Replace Sync Folder for changes it can't send one by one, such as a finished day.</li>
+          <li>An import no longer loses archived tasks, and warns before it drops changes that are not sent.</li>
+          <li>Send Changes keeps the tasks you add or edit while it runs, and the running timer goes on.</li>
+          <li>Changes sent right before closing the window are remembered as sent while Day Planner runs on for reminders.</li>
+          <li>Send Changes no longer repeats an old conflict or stays blocked after the desktop synced first.</li>
+          <li>Report a Problem no longer asks for the password of a locked keyring again with every letter you type.</li>
+          <li>Undo now takes back only the change it belongs to: what a sync brought in, your later edits and the running timer stay.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-12-22">
       <description>
         <ul>
