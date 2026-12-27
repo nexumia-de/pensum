@@ -3,6 +3,7 @@ row to tick under the growing card, A New Moment out of the bottom bar
 while a journey grows, and a scene whose height follows the number of
 places. Needs a display and QuestArc's engine."""
 import copy
+from datetime import datetime
 
 from test_ui import _widgets, iterate, needs_engine, new_window, settle, visible  # noqa: F401
 
@@ -14,9 +15,17 @@ from pensum.store import backup, dates, validate  # noqa: E402
 from pensum.ui.journey.today_step import todays_tasks  # noqa: E402
 
 
+# A Friday at 10:30: the demo's journey task repeats Monday to Friday, so
+# on a weekend the home rightly has no step for today.
+WORKDAY = int(datetime(2026, 11, 13, 10, 30).timestamp() * 1000)
+
+
 def _open_home(app, tmp_path, monkeypatch, scenario="3"):
     monkeypatch.setenv("PENSUM_DEMO_VALLEY", scenario)
-    window = new_window(app, tmp_path, demo.create())
+    real = dates.now_ms
+    offset = WORKDAY - real()
+    monkeypatch.setattr(dates, "now_ms", lambda: real() + offset)
+    window = new_window(app, tmp_path, demo.create(WORKDAY))
     window.journeys.refresh_now()
     window.show_journey()
     iterate()

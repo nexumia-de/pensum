@@ -1,0 +1,1 @@
+* **Fix** (#200): the tests of today's step on the Journeys home (`tests/test_journey_home_step.py`) run at a fixed Friday. The demo's journey task repeats Monday to Friday, so on a weekend three of them found no step and CI was red; the app was right.
