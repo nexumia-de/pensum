@@ -1,0 +1,1 @@
+* **Fix** (#201): `tests/test_journey_home_step.py` runs on a fixed Wednesday instead of the day of the run; three of its tests expected a step for today and failed on Saturdays and Sundays, when the demo's Monday-to-Friday journey has none. The weekend (no row, nothing called open on the card) has its own test. Only tests changed ([journeys](../journeys.md)).

@@ -1,11 +1,16 @@
 """Today's step on the Journeys home (#117): the growing stage's task as a
 row to tick under the growing card, A New Moment out of the bottom bar
 while a journey grows, and a scene whose height follows the number of
-places. Needs a display and QuestArc's engine."""
+places. Needs a display and QuestArc's engine.
+
+The demo's growing journey repeats Monday to Friday, so the tests run on
+a fixed day, not on the day of the run (#201)."""
 import copy
+from datetime import datetime
 
 from test_ui import _widgets, iterate, needs_engine, new_window, settle, visible  # noqa: F401
 
+import pytest  # noqa: E402
 from gi.repository import Gtk  # noqa: E402
 
 from pensum import demo  # noqa: E402
@@ -14,9 +19,26 @@ from pensum.store import backup, dates, validate  # noqa: E402
 from pensum.ui.journey.today_step import todays_tasks  # noqa: E402
 
 
+WEDNESDAY = datetime(2026, 12, 16, 10, 30)
+SATURDAY = datetime(2026, 12, 19, 10, 30)
+SUNDAY = datetime(2026, 12, 20, 10, 30)
+
+
+def _start_clock(monkeypatch, moment):
+    """Let the app's clock run on from this moment."""
+    offset = int(moment.timestamp() * 1000) - dates.now_ms()
+    real = dates.now_ms
+    monkeypatch.setattr(dates, "now_ms", lambda: real() + offset)
+
+
+@pytest.fixture(autouse=True)
+def workday(monkeypatch):
+    _start_clock(monkeypatch, WEDNESDAY)
+
+
 def _open_home(app, tmp_path, monkeypatch, scenario="3"):
     monkeypatch.setenv("PENSUM_DEMO_VALLEY", scenario)
-    window = new_window(app, tmp_path, demo.create())
+    window = new_window(app, tmp_path, demo.create(dates.now_ms()))
     window.journeys.refresh_now()
     window.show_journey()
     iterate()
@@ -155,8 +177,26 @@ def test_the_card_keeps_the_task_list_hint_without_a_step(app, tmp_path, monkeyp
 
 
 @needs_engine
+@pytest.mark.parametrize("day", [SATURDAY, SUNDAY], ids=["saturday", "sunday"])
+def test_a_day_off_shows_no_step(app, tmp_path, monkeypatch, day):
+    """A Monday-to-Friday journey asks for nothing on a weekend: no row,
+    and the card neither calls today open nor sends to the task list."""
+    _start_clock(monkeypatch, day)
+    window = _open_home(app, tmp_path, monkeypatch)
+    page = window.journey_page
+    assert window.ds.today() == f"{day:%Y-%m-%d}"
+    assert page.model.current() is not None
+    assert todays_tasks(window.ds, window.journeys.view) == []
+    assert not page.step.rows and not page.step.get_visible()
+    card = " ".join(_texts(page.card))
+    assert "Growing here" in card
+    assert "still open" not in card and "task list" not in card
+    window.close()
+
+
+@needs_engine
 def test_a_new_moment_is_the_main_action_while_no_journey_grows(app, tmp_path):
-    ds = demo.create()
+    ds = demo.create(dates.now_ms())
     records.write(ds, {key: "" for key in records.load(ds) if key.startswith("run:")})
     window = new_window(app, tmp_path, ds)
     window.journeys.refresh_now()
