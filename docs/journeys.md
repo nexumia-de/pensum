@@ -326,6 +326,10 @@ demo dataset (`PENSUM_DEMO=1`) has "First Things First" in the game at
 its second station with one gap (two on a weekend, so it is still on its way),
 at the moment "sitting down at my desk", with other places around it
 (`PENSUM_DEMO_VALLEY=1|3|6|6-stacked`, default 3: [Valley](valley.md)).
+Its task repeats Monday to Friday, so on a weekend the demo has no step
+for today: a test that needs one sets the clock to a weekday
+(`tests/test_journey_home_step.py`) or passes a fixed moment to
+`demo.create` (`tests/test_import.py`).
 
 Journeys of the user's own (the quick form, a journey file): [own journeys](own-journeys.md).
 
