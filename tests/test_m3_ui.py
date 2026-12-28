@@ -3,6 +3,7 @@ reminder (#20), the worklog (#22), the daily summary (#23), attachments
 (#25), the planner (#26) and menu folders (#27). Every change keeps
 `validate.problems()` empty."""
 import os
+from datetime import datetime
 
 import pytest
 
@@ -110,6 +111,21 @@ def test_break_reminder_and_the_break_counted(window, monkeypatch):
     valid(window)
 
 
+@pytest.mark.parametrize("moment, title", [
+    (datetime(2026, 12, 16, 10, 30), "14 Dec – 20 Dec"),
+    (datetime(2026, 12, 28, 10, 30), "28 Dec – 3 Jan 2027"),
+    (datetime(2027, 1, 2, 10, 30), "28 Dec 2026 – 3 Jan"),
+])
+def test_the_worklog_names_the_year_of_a_week_across_new_year(
+        window, monkeypatch, moment, title):
+    from pensum.ui.worklog_page import WorklogPage
+    monkeypatch.setattr(dates, "now_ms", lambda: int(moment.timestamp() * 1000))
+    page = WorklogPage(window, Context.today())
+    window.nav.push(page)
+    iterate()
+    assert page.group.get_title() == title
+
+
 def test_worklog_and_summary(window):
     from pensum.store import metric
     from pensum.ui.summary_page import SummaryPage
@@ -124,7 +140,8 @@ def test_worklog_and_summary(window):
     # Dates as everywhere else (#123), not "2026-12-08".
     from pensum.day_text import day_label, short_date
     assert day_label(today, today) in labels(page)
-    assert page.group.get_title() == f"{short_date(page.first)} – {short_date(page.last)}"
+    assert page.group.get_title() == (
+        f"{short_date(page.first, today)} – {short_date(page.last, today)}")
     assert today not in labels(page)
     summary = SummaryPage(window)
     window.nav.push(summary)
