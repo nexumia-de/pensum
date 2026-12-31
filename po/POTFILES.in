@@ -39,6 +39,7 @@ pensum/ui/journey/card.py
 pensum/ui/journey/change_moment_page.py
 pensum/ui/journey/choose_page.py
 pensum/ui/journey/continue_page.py
+pensum/ui/journey/ended.py
 pensum/ui/journey/graduate_page.py
 pensum/ui/journey/growing_card.py
 pensum/ui/journey/moment_page.py

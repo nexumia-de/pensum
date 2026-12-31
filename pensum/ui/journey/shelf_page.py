@@ -4,13 +4,15 @@ followed, with their last days, run and the quiet actions **Let It
 Graduate** and the weekly look back, or **Set up the task** when its
 task no longer repeats; **Running by themselves**, the
 graduated habits with **Answer One Question** or **Bring It Back**; and
-the finished journeys."""
+the finished journeys, of which one ended early can be removed
+(`ended.py`)."""
 from gi.repository import Adw, Gtk
 
 from pensum.game.content import t
 from pensum.game.sentences import plan_sentence, short_date
 from pensum.ui.journey.base import JourneySubpage
 from pensum.ui.journey.card import last_days
+from pensum.ui.journey.ended import ended_early, hint, journey_row
 from pensum.ui.journey.habits import habits_of
 
 FOLLOWED = ("maintained", "unbound", "unsupported-repeat")
@@ -63,18 +65,11 @@ class ShelfPage(JourneySubpage):
             for entry in graduated:
                 group.add(self._graduated(*entry))
         if finished:
-            journeys = self.group(t("ui.shelf.journeys"))
+            journeys = self.group(t("ui.shelf.journeys"),
+                                  hint() if ended_early(self.model) else None)
             for run in finished:
-                journey = self.model.journey(run["journeyId"])
-                if not journey:
-                    continue
-                done = [i for i, s in enumerate(run["stations"]) if s["state"] == "done"]
-                end = run["stations"][done[-1]].get("doneDay") if done else None
-                key = "ui.shelf.finished" if len(done) == len(run["stations"]) \
-                    else "ui.shelf.ended"
-                journeys.add(Adw.ActionRow(title=t(journey["title"]), subtitle=t(
-                    key, start=short_date(run["startDay"]),
-                    end=short_date(end) if end else "…")))
+                if self.model.journey(run["journeyId"]):
+                    journeys.add(journey_row(self.window, run))
 
     def _entry(self, run, stage):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=10,

@@ -62,7 +62,8 @@ replaces it, but not one that is walked or was walked: `keepJourney`
 gets the game view and refuses. An own journey's start page has (`start_about.py`)
 **Export as a File**, which writes the record as QuestArc reads it, and
 **Remove This Journey** with Undo: `forgetJourney` withdraws the record
-only while no run uses the journey, so what was walked stays readable.
+only while no run uses the journey, so what was walked stays readable
+(removing the ended run first frees it, [journeys](journeys.md#pages)).
 
 ## Open
 

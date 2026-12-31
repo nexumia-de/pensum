@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 06:31+0000\n"
+"POT-Creation-Date: 2026-12-31 09:36+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -992,6 +992,13 @@ msgstr ""
 "Aufgabe wiederholt sich weiter wie bisher; du kannst sie auf ihrer Seite "
 "„Repeat“ beenden."
 
+#: pensum/ui/journey/ended.py:41
+msgid ""
+"Removing a journey you ended also removes what it built. Your tasks stay."
+msgstr ""
+"Entfernst du eine beendete Reise, verschwindet auch, was sie gebaut hat. "
+"Deine Aufgaben bleiben."
+
 #: pensum/ui/journey/graduate_page.py:18
 msgid ""
 "To end the repeat, open the task, go to its Repeat page and stop the repeat. "
@@ -1279,7 +1286,7 @@ msgstr "Reisen auf „Heute“ ausblenden"
 msgid "Journeys stay in the lists"
 msgstr "Reisen bleiben in den Listen"
 
-#: pensum/ui/journey/today_invite.py:56 pensum/ui/repeat_page.py:293
+#: pensum/ui/journey/today_invite.py:56 pensum/ui/repeat_page.py:297
 #: pensum/ui/sync_send.py:193 pensum/ui/undo.py:26
 msgid "Undo"
 msgstr "Rückgängig"
@@ -1670,7 +1677,7 @@ msgstr "Lege zuerst eine Uhrzeit fest"
 msgid "Write the time like 14:30"
 msgstr "Schreibe die Uhrzeit so: 14:30"
 
-#: pensum/ui/repeat_page.py:293
+#: pensum/ui/repeat_page.py:297
 msgid "Stopped repeating"
 msgstr "Wiederholung beendet"
 

@@ -136,6 +136,7 @@ python.install_sources(
   'pensum/ui/journey/confirm_card.py',
   'pensum/ui/journey/continue_page.py',
   'pensum/ui/journey/drawing.py',
+  'pensum/ui/journey/ended.py',
   'pensum/ui/journey/graduate_page.py',
   'pensum/ui/journey/growing_card.py',
   'pensum/ui/journey/habits.py',

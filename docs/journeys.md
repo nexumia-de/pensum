@@ -183,6 +183,19 @@ navigation view so a swipe goes back:
   task no longer repeats gets **Set up the task**, the same set-up page
   for that habit), how it motivates you. The full list against QuestArc:
   [QuestArc coverage](questarc-coverage.md).
+- **Remove an ended journey** (`ended.py`, #205): End Journey keeps the
+  run, so its thing stands on in the Valley and it stays on the shelf. A
+  journey ended early (it left no habit) has a bin button in its row, on
+  the shelf and on the page of its moment (`place_page.py`). It acts at
+  once, with Undo: every record of the run (`records.of_run`) is
+  withdrawn, so the removal reaches the other devices with the records.
+  The moment, the tasks, their repeat rules and tracked time stay. Where
+  other journeys stand at the moment and the removed one was the first, its
+  kind of thing is kept as the place's (`choosePlaceKind`), because the
+  engine takes the kind from the first journey. Journeys walked to their
+  end stay: their habit is still followed. The engine has no action for
+  this yet (nexumia-de/quest-arc#259), so Day Planner withdraws the records
+  itself, through the engine's guard.
 - **What you build** (`build_page.py`, QuestArc behaviour, screen 3a):
   what grows (a ladder, each in its first version; at a place the kind is the
   place's and written through `choosePlaceKind`, QuestArc 4.3). There is no choice of
