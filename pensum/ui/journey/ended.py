@@ -14,7 +14,7 @@ def ended_early(model, anchor_id=None):
     """The runs the user ended before the last station and can remove,
     all or those of one moment."""
     return [run for run in (model.view or {}).get("finished") or ()
-            if run["runId"] in model.removable() and model.journey(run["journeyId"])
+            if run["runId"] in model.removable and model.journey(run["journeyId"])
             and (anchor_id is None or (run.get("anchor") or {}).get("id") == anchor_id)]
 
 
@@ -34,7 +34,7 @@ def journey_row(window, run):
     row = Adw.ActionRow(use_markup=False, title=title,
                         subtitle=t(key, start=short_date(run["startDay"]),
                                    end=short_date(end) if end else "…"))
-    if run["runId"] in window.journeys.removable():
+    if run["runId"] in window.journeys.removable:
         button = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
                             width_request=44, height_request=44, css_classes=["flat"],
                             tooltip_text=t("ui.preview.remove"))

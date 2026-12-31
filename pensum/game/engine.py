@@ -110,35 +110,31 @@ def evaluate_request(ds, now=None):
 
 
 def evaluate_and_diff(ds, before, now=None, request=None):
-    """(view, events since `before`) in two engine runs; no events
-    without an earlier view. `request` is a prepared evaluate_request."""
-    view = run(request or evaluate_request(ds, now))
-    if before is None:
-        return view, []
-    return view, run({"diff": {"before": before, "after": view}})
-
-
-def _changes(answer):
-    if isinstance(answer, dict) and set(answer) == {"error"}:
-        raise EngineError(answer["error"])
-    return answer
+    """(view, events since `before`, ids of the runs the user can remove)
+    in two engine runs; no events without an earlier view. A run can be
+    removed when `removeRun` returns changes for it (it was ended early);
+    asked only for finished runs that left no habit. `request` is a
+    prepared evaluate_request."""
+    request = request or evaluate_request(ds, now)
+    view = run(request)
+    asked = [r["runId"] for r in view.get("finished") or () if not r.get("habit")]
+    found = json.loads(request)["evaluateHost"]["records"] if asked else {}
+    batch = [] if before is None else [{"diff": {"before": before, "after": view}}]
+    batch += [{"action": {"name": "removeRun", "args": [view, found, run_id]}}
+              for run_id in asked]
+    answers = run({"batch": batch}) if batch else []
+    events = [] if before is None else answers.pop(0)
+    # An engine before 4.7 answers with an error: nothing can be removed.
+    return view, events, frozenset(run_id for run_id, changes in zip(asked, answers)
+                                   if changes and "error" not in changes)
 
 
 def action(name, *args):
     """The record changes of a user action (QuestArc actions.ts)."""
-    return _changes(run({"action": {"name": name, "args": list(args)}}))
-
-
-def removable(view, found):
-    """The ids of the runs the engine lets the user remove: those for which
-    `removeRun` returns changes (ended early). One engine run for all, none
-    while every finished journey left its habit."""
-    asked = [r["runId"] for r in (view or {}).get("finished") or () if not r.get("habit")]
-    if not asked:
-        return frozenset()
-    answers = run({"batch": [{"action": {"name": "removeRun", "args": [view, found, run_id]}}
-                             for run_id in asked]})
-    return frozenset(run_id for run_id, answer in zip(asked, answers) if _changes(answer))
+    answer = run({"action": {"name": name, "args": list(args)}})
+    if isinstance(answer, dict) and set(answer) == {"error"}:
+        raise EngineError(answer["error"])
+    return answer
 
 
 class Refused(EngineError):

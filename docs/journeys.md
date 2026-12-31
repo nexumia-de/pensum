@@ -194,8 +194,9 @@ navigation view so a swipe goes back:
   other journeys stand at the moment and the removed one was the first, its
   kind of thing is kept as the place's, because the engine takes the kind
   from the first journey. The button shows only where `removeRun` returns
-  changes (`model.removable()`, asked once per view for all finished runs
-  without a habit). Journeys walked to their end stay: their habit is
+  changes (`model.removable`, asked for the finished runs without a habit
+  in the engine run that also gives the events, so drawing a page starts
+  no engine). Journeys walked to their end stay: their habit is
   still followed. That holds too when a later version of the journey added
   a station, so that the run has no habit any more; such a run does not say
   "ended early" either (its `run-end` says `finished`). The order of the

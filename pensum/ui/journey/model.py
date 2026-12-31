@@ -27,13 +27,14 @@ class JourneyModel:
     def __init__(self, window):
         self.window = window
         self.view = None
+        # The ids of the view's runs the engine lets the user remove.
+        self.removable = frozenset()
         self.error = None
         self._source = None
         self._running = False
         self._again = False
         self._stopped = False
         self._paused_seen = {}
-        self._removable = (None, frozenset())
         # Each evaluation gets a number; a result older than the one shown
         # (a background run that finished late) is dropped, and so is one
         # from before the records went.
@@ -116,6 +117,7 @@ class JourneyModel:
         """No records, so no view: an evaluation still waiting is called off
         and the result of one already running is dropped (#181)."""
         self.view = None
+        self.removable = frozenset()
         self._shown = self._generation
         if self._source is not None:
             GLib.source_remove(self._source)
@@ -171,7 +173,7 @@ class JourneyModel:
             self._notify()
             return
         self.error = None
-        view, events = result
+        view, events, self.removable = result
         self.view = view
         forward = any(e["key"] in COMES_FORWARD for e in events or ())
         if events:
@@ -243,19 +245,6 @@ class JourneyModel:
 
     def journey(self, journey_id):
         return content.journey(journey_id)
-
-    def removable(self):
-        """The ids of the runs the engine lets the user remove (ended
-        early); asked once per view, when a page first needs it."""
-        view = self.view
-        if self._removable[0] is not view:
-            try:
-                found = engine.removable(view, self.records())
-            except engine.EngineError as error:
-                log.warning("removable journeys: %s", error)
-                found = frozenset()
-            self._removable = (view, found)
-        return self._removable[1]
 
     def active(self):
         return (self.view or {}).get("active")

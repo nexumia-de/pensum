@@ -163,6 +163,21 @@ def test_a_journey_that_can_no_longer_be_removed_is_not_said_to_be(app, tmp_path
 
 
 @needs_engine
+@pytest.mark.parametrize("show", [open_shelf, open_place])
+def test_drawing_the_button_starts_no_engine(app, tmp_path, monkeypatch, show):
+    """The pages are drawn again after every change in the background: the
+    answer comes with the view, not from a run that holds up the window."""
+    ds = fresh()
+    ended(ds, "r")
+    window = window_with(app, tmp_path, ds)
+    runs, run = [], engine.run
+    monkeypatch.setattr(engine, "run", lambda request: runs.append(request) or run(request))
+    assert len(removers(show(window))) == 1
+    assert runs == []
+    window.close()
+
+
+@needs_engine
 def test_a_running_journey_offers_no_removal(app, tmp_path):
     ds = fresh()
     started(ds)

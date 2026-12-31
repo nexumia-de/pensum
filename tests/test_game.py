@@ -89,7 +89,7 @@ def test_walk_a_journey_through_the_engine(ds):
     assert before["active"]["stations"][0]["state"] == "current"
 
     tasks.set_done(ds, task["id"], True, NOW)
-    after, events = engine.evaluate_and_diff(ds, before, NOW)
+    after, events, _removable = engine.evaluate_and_diff(ds, before, NOW)
     assert after["active"]["stations"][0]["completions"] == 1
     assert "totalXp" not in after and "mode" not in after
     message = sentences.message_for(events, after, content.journeys())
