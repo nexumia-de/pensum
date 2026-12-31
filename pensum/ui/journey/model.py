@@ -27,6 +27,8 @@ class JourneyModel:
     def __init__(self, window):
         self.window = window
         self.view = None
+        # The ids of the view's runs the engine lets the user remove.
+        self.removable = frozenset()
         self.error = None
         self._source = None
         self._running = False
@@ -115,6 +117,7 @@ class JourneyModel:
         """No records, so no view: an evaluation still waiting is called off
         and the result of one already running is dropped (#181)."""
         self.view = None
+        self.removable = frozenset()
         self._shown = self._generation
         if self._source is not None:
             GLib.source_remove(self._source)
@@ -170,7 +173,7 @@ class JourneyModel:
             self._notify()
             return
         self.error = None
-        view, events = result
+        view, events, self.removable = result
         self.view = view
         forward = any(e["key"] in COMES_FORWARD for e in events or ())
         if events:

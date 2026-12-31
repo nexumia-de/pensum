@@ -110,12 +110,23 @@ def evaluate_request(ds, now=None):
 
 
 def evaluate_and_diff(ds, before, now=None, request=None):
-    """(view, events since `before`) in two engine runs; no events
-    without an earlier view. `request` is a prepared evaluate_request."""
-    view = run(request or evaluate_request(ds, now))
-    if before is None:
-        return view, []
-    return view, run({"diff": {"before": before, "after": view}})
+    """(view, events since `before`, ids of the runs the user can remove)
+    in two engine runs; no events without an earlier view. A run can be
+    removed when `removeRun` returns changes for it (it was ended early);
+    asked only for finished runs that left no habit. `request` is a
+    prepared evaluate_request."""
+    request = request or evaluate_request(ds, now)
+    view = run(request)
+    asked = [r["runId"] for r in view.get("finished") or () if not r.get("habit")]
+    found = json.loads(request)["evaluateHost"]["records"] if asked else {}
+    batch = [] if before is None else [{"diff": {"before": before, "after": view}}]
+    batch += [{"action": {"name": "removeRun", "args": [view, found, run_id]}}
+              for run_id in asked]
+    answers = run({"batch": batch}) if batch else []
+    events = [] if before is None else answers.pop(0)
+    # An engine before 4.7 answers with an error: nothing can be removed.
+    return view, events, frozenset(run_id for run_id, changes in zip(asked, answers)
+                                   if changes and "error" not in changes)
 
 
 def action(name, *args):

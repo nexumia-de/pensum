@@ -71,7 +71,7 @@ only while no run uses the journey, so what was walked stays readable
   `quickSteps`, the Choose page offers neither **Your Own Habit** nor
   **Import a Journey File** (`own.available()` asks the engine once);
   own journeys already in the dataset are still listed. The manifest
-  pins 4.6.0, so this is only for a development setup.
+  pins 4.7.0, so this is only for a development setup.
 - QuestArc's plugin reads `journey:<id>` records since 4.5.0
   (QuestArc #40). A run of an own journey that reaches it by a backup
   has not been tried ([owner checks](owner-checks.md)).

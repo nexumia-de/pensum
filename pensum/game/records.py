@@ -72,14 +72,6 @@ def write(ds, changes):
             by_id[entry_id] = entry
 
 
-def of_run(found, run_id):
-    """The keys of every record that belongs to one run (`<kind>:<run>…`).
-    A journey, a moment and its place belong to no run."""
-    return [key for key in found
-            if key.split(":")[1:2] == [run_id]
-            and key.split(":")[0] not in ("journey", "anchor", "place")]
-
-
 def journey_ids(ds):
     """Ids of the tasks and repeat rules a journey's stages are bound to
     (`binding:<run>:<stage>` records)."""
