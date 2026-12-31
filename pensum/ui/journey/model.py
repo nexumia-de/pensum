@@ -33,6 +33,7 @@ class JourneyModel:
         self._again = False
         self._stopped = False
         self._paused_seen = {}
+        self._removable = (None, frozenset())
         # Each evaluation gets a number; a result older than the one shown
         # (a background run that finished late) is dropped, and so is one
         # from before the records went.
@@ -242,6 +243,19 @@ class JourneyModel:
 
     def journey(self, journey_id):
         return content.journey(journey_id)
+
+    def removable(self):
+        """The ids of the runs the engine lets the user remove (ended
+        early); asked once per view, when a page first needs it."""
+        view = self.view
+        if self._removable[0] is not view:
+            try:
+                found = engine.removable(view, self.records())
+            except engine.EngineError as error:
+                log.warning("removable journeys: %s", error)
+                found = frozenset()
+            self._removable = (view, found)
+        return self._removable[1]
 
     def active(self):
         return (self.view or {}).get("active")

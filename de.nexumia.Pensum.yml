@@ -48,8 +48,8 @@ modules:
       - install -Dm644 content/LICENSE /app/share/licenses/$FLATPAK_ID/questarc-journeys/LICENSE
     sources:
       - type: archive
-        url: https://github.com/nexumia-de/quest-arc/releases/download/v4.6.0/questarc-engine-4.6.0.tar.gz
-        sha256: e74fbc1ea472fbc014e4a8cc16e8fa564057cf5228d8a278d1fd0337ef38dd1c
+        url: https://github.com/nexumia-de/quest-arc/releases/download/v4.7.0/questarc-engine-4.7.0.tar.gz
+        sha256: dba68d6962cee552990b9cb0daf8d683299de0bc2d7f7227b46138c13f918665
         x-checker-data:
           type: json
           url: https://api.github.com/repos/nexumia-de/quest-arc/releases/latest

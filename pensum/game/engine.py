@@ -118,12 +118,27 @@ def evaluate_and_diff(ds, before, now=None, request=None):
     return view, run({"diff": {"before": before, "after": view}})
 
 
-def action(name, *args):
-    """The record changes of a user action (QuestArc actions.ts)."""
-    answer = run({"action": {"name": name, "args": list(args)}})
+def _changes(answer):
     if isinstance(answer, dict) and set(answer) == {"error"}:
         raise EngineError(answer["error"])
     return answer
+
+
+def action(name, *args):
+    """The record changes of a user action (QuestArc actions.ts)."""
+    return _changes(run({"action": {"name": name, "args": list(args)}}))
+
+
+def removable(view, found):
+    """The ids of the runs the engine lets the user remove: those for which
+    `removeRun` returns changes (ended early). One engine run for all, none
+    while every finished journey left its habit."""
+    asked = [r["runId"] for r in (view or {}).get("finished") or () if not r.get("habit")]
+    if not asked:
+        return frozenset()
+    answers = run({"batch": [{"action": {"name": "removeRun", "args": [view, found, run_id]}}
+                             for run_id in asked]})
+    return frozenset(run_id for run_id, answer in zip(asked, answers) if _changes(answer))
 
 
 class Refused(EngineError):

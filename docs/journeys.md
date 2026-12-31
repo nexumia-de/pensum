@@ -187,15 +187,21 @@ navigation view so a swipe goes back:
   run, so its thing stands on in the Valley and it stays on the shelf. A
   journey ended early (it left no habit) has a bin button in its row, on
   the shelf and on the page of its moment (`place_page.py`). It acts at
-  once, with Undo: every record of the run (`records.of_run`) is
-  withdrawn, so the removal reaches the other devices with the records.
+  once, with Undo: the engine's `removeRun` (QuestArc 4.7, #207) withdraws
+  every record of the run, so the removal reaches the other devices with
+  the records.
   The moment, the tasks, their repeat rules and tracked time stay. Where
   other journeys stand at the moment and the removed one was the first, its
-  kind of thing is kept as the place's (`choosePlaceKind`), because the
-  engine takes the kind from the first journey. Journeys walked to their
-  end stay: their habit is still followed. The engine has no action for
-  this yet (nexumia-de/quest-arc#259), so Day Planner withdraws the records
-  itself, through the engine's guard.
+  kind of thing is kept as the place's, because the engine takes the kind
+  from the first journey. The button shows only where `removeRun` returns
+  changes (`model.removable()`, asked once per view for all finished runs
+  without a habit). Journeys walked to their end stay: their habit is
+  still followed. That holds too when a later version of the journey added
+  a station, so that the run has no habit any more; such a run does not say
+  "ended early" either (its `run-end` says `finished`). The order of the
+  changes (`run` before `run-end`) matters only to a host that writes
+  record by record: Day Planner writes them, and Undo's old values, in one
+  step (`records.write`, then one save of the dataset).
 - **What you build** (`build_page.py`, QuestArc behaviour, screen 3a):
   what grows (a ladder, each in its first version; at a place the kind is the
   place's and written through `choosePlaceKind`, QuestArc 4.3). There is no choice of
@@ -323,8 +329,8 @@ The engine is found where `PENSUM_QUESTARC_DIR` points (a QuestArc
 release archive, or a QuestArc checkout after `npm ci && npm run build`)
 and run with `PENSUM_GJS` (default `gjs`); in the Flatpak it is
 `/app/share/questarc`, from the release archive the manifest pins
-(module `questarc-engine`, QuestArc 4.6.0, updated by the update check;
-Day Planner needs 4.6.0 or newer (**Tomorrow** as a start day; own
+(module `questarc-engine`, QuestArc 4.7.0, updated by the update check;
+Day Planner needs 4.7.0 or newer (`removeRun`; **Tomorrow** as a start day since 4.6.0; own
 journeys since 4.4.0; the kind of thing per place; the Valley (`valley` view and layout),
 the flowers and the retired markers are in the pictures and the engine
 of 4.2.0, the place's kind and marker of 4.3.0). QuestArc's button

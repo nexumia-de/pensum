@@ -19,12 +19,6 @@ from gi.repository import Adw  # noqa: E402  (after journey_support chose the ve
 REMOVE = "Remove This Journey"
 
 
-def test_the_records_of_a_run_are_only_its_own():
-    found = {"run:r": {}, "stage:r:one": {}, "pause:r:2026-12-01": {}, "run:r2": {},
-             "stage:r2:r": {}, "anchor:r": {}, "place:r": {}, "journey:r": {}, "settings": {}}
-    assert records.of_run(found, "r") == ["run:r", "stage:r:one", "pause:r:2026-12-01"]
-
-
 def ended(ds, run_id, journey_id="gentle-morning", start=None, moment="up"):
     """A journey started at a moment and ended by the user."""
     started(ds, journey_id, run_id, start)
@@ -116,7 +110,9 @@ def test_the_other_things_at_the_moment_keep_their_kind(app, tmp_path, monkeypat
     before = window.journeys.records()
     first, second = window.journeys.view["valley"][0]["things"]
     alone = copy.deepcopy(ds)
-    records.write(alone, {key: "" for key in records.of_run(before, "first")})
+    changes = engine.action("removeRun", window.journeys.view, before, "first")
+    assert changes.pop("place:up")
+    records.write(alone, changes)
     # the test means something only while the two journeys differ
     assert engine.evaluate(alone)["valley"][0]["things"][0]["ladder"] != first["ladder"]
     page = open_place(window)
@@ -129,6 +125,40 @@ def test_the_other_things_at_the_moment_keep_their_kind(app, tmp_path, monkeypat
     iterate()
     assert window.journeys.records() == before
     valid(window)
+    window.close()
+
+
+@needs_engine
+@pytest.mark.parametrize("show", [open_shelf, open_place])
+def test_a_finished_journey_without_its_habit_stays(app, tmp_path, show):
+    """A later version of its journey has one more station, so the last
+    one is not done: the engine removes only what the user ended (#207)."""
+    ds = fresh()
+    stage_id = demo_journey.finished(ds, ds.today(), "r", "up")
+    records.write(ds, {"anchor:up": {"kind": "routine", "words": "getting up"},
+                       f"stage-done:r:{stage_id}": ""})
+    window = window_with(app, tmp_path, ds)
+    [run] = window.journeys.view["finished"]
+    assert run["runId"] == "r" and not run.get("habit")
+    page = show(window)
+    assert not removers(page)
+    assert not any("ended early" in s for s in labels(page))
+    window.close()
+
+
+@needs_engine
+def test_a_journey_that_can_no_longer_be_removed_is_not_said_to_be(app, tmp_path, monkeypatch):
+    """A sync resumed it on another device while its row was still shown."""
+    ds = fresh()
+    ended(ds, "r")
+    window = window_with(app, tmp_path, ds)
+    [button] = removers(open_shelf(window))
+    records.write(window.ds, {"run-end:r": ""})
+    before, toasts = window.journeys.records(), []
+    monkeypatch.setattr(window.toasts, "add_toast", toasts.append)
+    button.emit("clicked")
+    iterate()
+    assert window.journeys.records() == before and toasts == []
     window.close()
 
 
