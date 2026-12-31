@@ -57,6 +57,7 @@ its issue). Files are under `pensum/ui/journey/` unless a path says otherwise.
 | `checkPlan` | the plan check at the start and from the menu | covered | `start_page.py`, `plan_check.py` |
 | `pairStage` | Pair it with | covered | `pair_row.py` (set-up, station details) |
 | `withdraw` | Undo (end, change of moment), suggestion | covered | `run_page.py`, `change_moment_page.py` |
+| none yet (nexumia-de/quest-arc#259) | remove a journey ended early (+ Undo) | only in Day Planner (#205) | `ended.py` |
 | `quick`, `quickSteps` | the quick form: a habit of the user's own as a journey | covered | `quick_page.py`, `quick_preview.py`, `pensum/game/own.py` ([own journeys](own-journeys.md)) |
 | `keepJourney`, `forgetJourney` | keep a journey of the user's own (form or file), remove it while no run uses it | covered | `quick_preview.py`, `own_file.py`, `start_about.py` |
 

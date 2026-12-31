@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pensum\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 06:31+0000\n"
+"POT-Creation-Date: 2026-12-31 09:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -938,6 +938,11 @@ msgid ""
 "as it is; you can stop it on its Repeat page."
 msgstr ""
 
+#: pensum/ui/journey/ended.py:41
+msgid ""
+"Removing a journey you ended also removes what it built. Your tasks stay."
+msgstr ""
+
 #: pensum/ui/journey/graduate_page.py:18
 msgid ""
 "To end the repeat, open the task, go to its Repeat page and stop the repeat. "
@@ -1204,7 +1209,7 @@ msgstr ""
 msgid "Journeys stay in the lists"
 msgstr ""
 
-#: pensum/ui/journey/today_invite.py:56 pensum/ui/repeat_page.py:293
+#: pensum/ui/journey/today_invite.py:56 pensum/ui/repeat_page.py:297
 #: pensum/ui/sync_send.py:193 pensum/ui/undo.py:26
 msgid "Undo"
 msgstr ""
@@ -1579,7 +1584,7 @@ msgstr ""
 msgid "Write the time like 14:30"
 msgstr ""
 
-#: pensum/ui/repeat_page.py:293
+#: pensum/ui/repeat_page.py:297
 msgid "Stopped repeating"
 msgstr ""
 

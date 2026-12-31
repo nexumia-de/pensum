@@ -108,7 +108,8 @@ here; Day Planner asks the engine and draws.
   its journey's title. One card **Your routine here**: the steps in words,
   each **Still followed** or **Runs by itself** (then also "Nothing is
   ticked or counted for it any more."), what waits with **Waiting**, or
-  "Nothing stands here yet." Then **Extend This Moment**
+  "Nothing stands here yet." Journeys ended early here follow as rows with
+  **Remove This Journey** ([journeys](journeys.md#pages), #205). Then **Extend This Moment**
   (`ChoosePage(anchor_id)` → the start page with the moment chosen). The
   journey's own page (`run_page.py`) is set in the same piece, with the
   versions of its own thing only. At 720 px and wider the piece stands on

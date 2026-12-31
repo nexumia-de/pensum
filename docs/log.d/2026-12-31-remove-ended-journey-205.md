@@ -1,0 +1,1 @@
+* **Feature** (#205): a journey ended early can be removed with Undo, on the shelf and on the page of its moment ([journeys](../journeys.md#pages), "Remove an ended journey"): all records of the run are withdrawn, the tasks and the moment stay, and other journeys there keep their kind of thing. Pinned by `tests/test_journey_remove_ended.py`.

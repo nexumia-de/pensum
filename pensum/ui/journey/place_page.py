@@ -1,8 +1,9 @@
 """The place (QuestArc docs/behaviour.md, screen 0b): a place without a
 growing journey opens here, also where nothing stands yet. The place
 piece, large; the versions that stand and the line of state, once for each
-thing; one card "Your routine here" with the steps in words; **Extend
-This Moment**. Back leads to the Valley."""
+thing; one card "Your routine here" with the steps in words; the
+journeys ended early here, which can be removed; **Extend This Moment**.
+Back leads to the Valley."""
 from gi.repository import Adw, Gtk
 
 from pensum.game import content, moments
@@ -10,6 +11,7 @@ from pensum.game.content import t
 from pensum.game.sentences import capitalise
 from pensum.ui.journey import place_piece
 from pensum.ui.journey.base import JourneySubpage
+from pensum.ui.journey.ended import ended_early, hint, journey_row
 from pensum.ui.journey.habits import habit_banners
 
 
@@ -92,6 +94,12 @@ class PlacePage(JourneySubpage):
         right.append(routine_card(view, anchor))
         for banner in habit_banners(self, self.anchor_id):
             right.append(banner)
+        ended = ended_early(self.model, self.anchor_id)
+        if ended:
+            group = Adw.PreferencesGroup(title=t("ui.shelf.journeys"), description=hint())
+            for run in ended:
+                group.add(journey_row(self.window, run))
+            right.append(group)
         extend = Gtk.Button(label=t("ui.anchor.extend"), css_classes=["pensum-bar-button"])
         extend.connect("clicked", lambda *_: self._extend())
         right.append(extend)
