@@ -3,6 +3,7 @@ buttons below a widget, and the check that the dataset stays valid.
 Imported only after the tests checked for a display."""
 import json
 import os
+import time
 
 import gi
 import pytest
@@ -28,6 +29,16 @@ def iterate(times=20):
     for _ in range(times):
         while ctx.pending():
             ctx.iteration(False)
+
+
+def wait_for(done):
+    """Run the main loop until done() is true. Not a fixed time: a busy CI
+    runner needs longer than any that fits a quiet one."""
+    ctx, end = GLib.MainContext.default(), time.monotonic() + 30
+    while not done():
+        assert time.monotonic() < end, "timed out"
+        ctx.iteration(False)
+        time.sleep(0.002)
 
 
 def labels(widget):

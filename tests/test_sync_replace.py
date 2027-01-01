@@ -307,7 +307,7 @@ def test_split_ops_file_changed_meanwhile_is_not_overwritten(tmp_path):
     assert reader.read(folder).data == snapshot.data
 
 
-def test_replace_through_git_sync_hands_over_on_day_planner(tmp_path):
+def test_replace_through_git_sync_hands_over_on_day_planner(tmp_path, needs_git):
     from github_fake import serve
     from test_sync_github import Desktop, git
     from pensum.sync.github import GitHub
@@ -328,7 +328,7 @@ def test_replace_through_git_sync_hands_over_on_day_planner(tmp_path):
         server.shutdown()
 
 
-def test_git_sync_stale_send_is_not_replaced_over(tmp_path):
+def test_git_sync_stale_send_is_not_replaced_over(tmp_path, needs_git):
     """The desktop synced before it took the phone's send: main and the
     base have the same syncVersion, main's change is not imported."""
     from github_fake import serve

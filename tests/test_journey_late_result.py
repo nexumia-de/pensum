@@ -6,7 +6,6 @@ engine (PENSUM_QUESTARC_DIR, PENSUM_GJS)."""
 import copy
 import os
 import threading
-import time
 
 import pytest
 
@@ -18,7 +17,7 @@ from gi.repository import GLib  # noqa: E402
 from pensum.game import content, engine, records  # noqa: E402
 from pensum.ui.journey import model as journey_model  # noqa: E402
 from journey_support import (fresh, iterate, labels, needs_engine, started,  # noqa: E402
-                             valid, window_with)
+                             valid, wait_for, window_with)
 
 pytestmark = needs_engine
 # On the home only while the started journey is shown.
@@ -46,14 +45,6 @@ class Held:
 
     def release(self):
         self._go.set()
-
-
-def wait_for(done):
-    ctx, end = GLib.MainContext.default(), time.monotonic() + 30
-    while not done():
-        assert time.monotonic() < end, "timed out"
-        ctx.iteration(False)
-        time.sleep(0.002)
 
 
 @pytest.fixture
