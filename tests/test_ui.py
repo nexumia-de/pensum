@@ -844,7 +844,7 @@ def settle(window, seconds=10):
 
 
 @needs_engine
-def test_journey_comes_forward_only_for_its_own_task(app, tmp_path):
+def test_journey_comes_forward_only_for_its_own_task(app, tmp_path, monkeypatch):
     from pensum.game import content, engine, records
     from pensum.store import tasks
     window = new_window(app, tmp_path)
@@ -892,12 +892,17 @@ def test_journey_comes_forward_only_for_its_own_task(app, tmp_path):
     strip = window.list_page.strip
     assert strip.get_visible() and strip.growth.count == 0
     assert strip.title.get_label() == "A gentle morning"
+    # Noted as the growing starts: on a busy machine its 600 ms are over
+    # before settle() returns.
+    grown, attach = [], strip.growth.attach
+    monkeypatch.setattr(strip.growth, "attach", lambda picture: (
+        grown.append(list(strip.growth.new)), attach(picture)))
     tasks.set_done(window.ds, stage_task, True)
     window.changed()
     settle(window)
     assert visible(window) is window.list_page
     assert window.journeys.active()["stations"][0]["completions"] == 1
-    assert strip.growth.count > 0 and list(strip.growth.new) == list(range(strip.growth.count))
+    assert strip.growth.count > 0 and grown == [list(range(strip.growth.count))]
     assert "1 of 5 days" in strip.state.get_label()
     assert "flowers, in bud" in strip.words
     # Only on Today, and not when switched off in the preferences.
