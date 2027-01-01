@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pensum bundles phosh-toolkit's shared package and QuestArc's engine archive; everything else comes from the GNOME runtime. Super Productivity's default values ship as MIT data.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.318, at: 2026-11-05T00:30:00Z }
+generated: { by: claude-code/2.1.358, at: 2027-01-01T15:40:00Z }
 ---
 
 # Rules
@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.27.0` (commit `20aa356`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.32.0` (commit `f6b4e2d`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 | `questarc-engine` | release archive `v4.7.0` (sha256 `dba68d69…`) | engine AGPL-3.0-or-later (same author); journeys in `content/journeys/` CC BY-SA 4.0 | `LICENSE` → `…/questarc-engine/`, `content/LICENSE` → `…/questarc-journeys/` |
 
 | `python3-build-tools` | wheels: setuptools 84.2.1, setuptools-scm 10.3.4, vcs-versioning 2.6.0, packaging 26.4, scikit-build-core 1.2.1, pathspec 1.1.1 | MIT; packaging Apache-2.0 OR BSD-2-Clause; scikit-build-core Apache-2.0; pathspec MPL-2.0 | each wheel's `dist-info/licenses/` → `…/python3-build-tools/<wheel>/`; the modules themselves are removed after the build (pure-Python build tools, not shipped) |
@@ -31,9 +31,13 @@ requires; Pensum calls `argon2_hash` of the bindings directly, so
 `argon2-cffi` itself is not needed. Licences read from the sdists' and
 wheels' files on 2026-11-12. `x-checker-data` asks PyPI's JSON API.
 
-Only `lib/phosh_toolkit/` is installed; Pensum uses `settings`
-(`JsonStore`, `app_dir`), `style` (light/dark), `feedback` ("Report a
-Problem…", [below](#report-a-problem)) and, since `v0.21.0`, `whats_new`
+Only `lib/phosh_toolkit/` is installed, by the toolkit's own
+`scripts/install-lib.sh`, which knows the files of the package
+([toolkit usage](../../phosh-toolkit/docs/toolkit-usage.md#3c-shared-python-package));
+it exists from `v0.29.0` on, so never pin an older tag. Pensum uses
+`settings` (`JsonStore`, `app_dir`, with its `state_file`), `style`
+(light/dark), `feedback` ("Report a Problem…",
+[below](#report-a-problem)) and, since `v0.21.0`, `whats_new`
 with `whats_new_dialog` and `release_notes`
 ([release notes in the app](release-channels.md#release-notes-in-the-app)),
 since `v0.22.0` also `closing` (its `free_window()` since `v0.25.0`) and `widgets`
