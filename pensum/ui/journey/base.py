@@ -1,8 +1,6 @@
 """What every page pushed from the journey page shares: a header, a
 scrolling preferences page and an optional main action in the bottom
 bar, and a redraw when the game view changes."""
-import weakref
-
 from gi.repository import Adw, Gtk
 from phosh_toolkit import closing
 from phosh_toolkit.widgets import weakly
@@ -19,8 +17,10 @@ def listen(page, callback):
     the page is on the navigation stack: a popped one would keep reacting (a
     set-up page would show the journey after every change in the task
     lists). The listener removes itself then, and does not keep the page
-    alive until the next change (docs/closed-pages.md)."""
-    ref, call, listeners = weakref.ref(page), weakly(callback), page.window.journeys.listeners
+    alive until the next change (docs/closed-pages.md). It watches the
+    widget, not its Python object, which may go while the page is shown
+    (#214)."""
+    ref, call, listeners = page.weak_ref(), weakly(callback), page.window.journeys.listeners
 
     def on_change():
         alive = ref()

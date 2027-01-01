@@ -1,8 +1,8 @@
 """Closed pages and dialogs are freed (#176, docs/closed-pages.md): each
 kind is opened over demo data, closed as the user does, and then nothing
 may hold it; closing writes nothing into the dataset. What this does not
-show: the memory of a phone and the GTK of the GNOME runtime. Needs a
-display; the journey pages also need the engine."""
+show: the memory of a phone. Needs a display; the journey pages also need
+the engine."""
 import copy
 import gc
 import importlib
@@ -10,7 +10,6 @@ import os
 import shutil
 import threading
 import time
-import weakref
 from collections import Counter
 
 import pytest
@@ -58,8 +57,9 @@ def inside(widget):
 
 def parts(widget):
     """Weak references to `widget` and those in it that hold Python data
-    (a task's row, the notes); the others have no Python object to watch."""
-    return [weakref.ref(w) for w in inside(widget) if vars(w) or w is widget]
+    (a task's row, the notes). To the widgets, not their Python objects:
+    those may go while the widget is still there (#214)."""
+    return [w.weak_ref() for w in inside(widget) if vars(w) or w is widget]
 
 
 def left(refs):
@@ -367,7 +367,7 @@ def sync(window, tmp_path):
     run_until(lambda: page.get_parent() is None)
     window.show_sync()
     wait(0.4)
-    return weakref.ref(window.nav.get_visible_page())
+    return window.nav.get_visible_page().weak_ref()
 
 
 def test_a_send_answered_after_going_back_is_kept(window, sync, tmp_path, monkeypatch, capfd):

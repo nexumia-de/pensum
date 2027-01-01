@@ -2,8 +2,6 @@
 list takes its place. A pointer drags at once; a finger drags after a long
 press, because until then a drag scrolls the list. While a drag is near
 the upper or lower edge of the list, the list scrolls."""
-import weakref
-
 from gi.repository import Gdk, GLib, GObject, Graphene, Gtk
 
 from pensum.store import order, sections
@@ -19,8 +17,10 @@ _scroll = {"speed": 0, "scroller": None, "tick": 0}
 
 def _of(widget, handler):
     """`handler` with `widget` as its last argument, for the widget's own
-    controllers: they must not keep it alive (docs/closed-pages.md)."""
-    ref = weakref.ref(widget)
+    controllers: they must not keep it alive (docs/closed-pages.md). The
+    widget is watched, not its Python object, which may go while the row is
+    shown (#214)."""
+    ref = widget.weak_ref()
 
     def call(*args):
         alive = ref()
