@@ -15,6 +15,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import GLib  # noqa: E402
 
+from journey_support import wait_for  # noqa: E402
 from pensum import demo, settings  # noqa: E402
 from pensum.store import backup, dates, tasks, validate  # noqa: E402
 from pensum.store.dataset import Context  # noqa: E402
@@ -110,6 +111,7 @@ def test_a_task_the_list_shows_comes_into_view(window):
     frames()
     page = window.list_page
     adjustment = page.scroller.get_vadjustment()
+    wait_for(lambda: adjustment.get_upper() > adjustment.get_page_size() > 0)
     adjustment.set_value(adjustment.get_upper())
     frames(0.2)
     assert adjustment.get_value() > 0
@@ -118,8 +120,11 @@ def test_a_task_the_list_shows_comes_into_view(window):
     frames()
     row = page.row_of(added(window, "Sow the beans")["id"])
     assert row is not None
-    found, bounds = row.compute_bounds(page.scroller)
-    assert found and 0 <= bounds.get_y() < page.scroller.get_height()
+
+    def in_view():
+        found, bounds = row.compute_bounds(page.scroller)
+        return found and 0 <= bounds.get_y() < page.scroller.get_height()
+    wait_for(in_view)
     assert window.get_focus() is page.entry.get_delegate()
 
 
@@ -129,16 +134,14 @@ def test_the_syntax_shows_while_the_empty_field_has_the_focus(window):
     hint = page.add_bar.hint
     assert not hint.get_visible()
     page.entry.grab_focus()
-    frames(0.2)
-    assert hint.get_visible()
+    wait_for(hint.get_visible)
     assert hint.get_label() == "+project  #tag  30m  p1  @tomorrow  @14:30"
     page.entry.set_text("Call")
     assert not hint.get_visible()
     page.entry.set_text("")
     assert hint.get_visible()
     window.list_page.rows[0].grab_focus()
-    frames(0.2)
-    assert not hint.get_visible()
+    wait_for(lambda: not hint.get_visible())
 
 
 def test_the_hint_names_only_the_syntax_switched_on(window):

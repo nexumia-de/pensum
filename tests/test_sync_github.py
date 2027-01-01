@@ -59,7 +59,7 @@ class Desktop:
 
 
 @pytest.fixture
-def env(tmp_path):
+def env(tmp_path, needs_git):
     desktop = Desktop(tmp_path)
     server, api = serve(desktop.origin, token=TOKEN, repository=REPO)
     yield desktop, (lambda: GitHub(REPO, TOKEN, api=api)), api
@@ -216,7 +216,7 @@ def test_concurrent_writes_and_wrong_token_are_refused(env):
         reader.read(GitHub(REPO, "wrong", api=api))
 
 
-def test_only_the_top_level_counts_and_empty_repository(tmp_path):
+def test_only_the_top_level_counts_and_empty_repository(tmp_path, needs_git):
     """Git Sync looks nowhere else (tabularium, docs/protocol.md), #150."""
     origin = tmp_path / "origin.git"
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)

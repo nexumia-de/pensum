@@ -3,7 +3,7 @@ type: Playbook
 title: Development environment
 description: Hosts, host packages, and how to run, test, screenshot and build Pensum.
 tags: [development, environment, testing, flatpak]
-generated: { by: claude-code/2.1.357, at: 2026-12-23T04:00:00Z }
+generated: { by: claude-code/2.1.358, at: 2027-01-01T18:14:00Z }
 ---
 
 # Hosts
@@ -260,5 +260,39 @@ later ops a reader would have to replay. Hosts:
 flatpak-builder --user --install --force-clean --disable-rofiles-fuse build-dir de.nexumia.Pensum.yml
 ```
 
-Not yet built in the cloud container; CI builds it for x86_64 and
-aarch64.
+CI builds it for x86_64 and aarch64. In the cloud container it builds
+for x86_64 (2027-01-01) after the remote was added; hosts:
+`dl.flathub.org` and the modules' `github.com` and
+`files.pythonhosted.org`:
+
+```sh
+flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+# Tests in the shipped runtime
+
+`scripts/check.sh` tests on Ubuntu's GTK 4.14, libadwaita 1.5 and Python
+3.12; users get the GNOME 51 runtime's GTK 4.24, libadwaita 1.10 and
+Python 3.14. With `runtime-tests: require` in
+`.github/workflows/flatpak.yml` the same tests run a second time inside
+the Flatpak CI just built, on x86_64 and aarch64, and a failure there
+fails *Flatpak OK*, which a merge needs. By hand, with the app
+[built](#flatpak) and installed from the same commit (arguments go to
+pytest):
+
+```sh
+../phosh-toolkit/scripts/test-in-runtime.sh de.nexumia.Pensum tests/test_ui.py
+```
+
+How it works: [tests in the shipped runtime](../../phosh-toolkit/docs/runtime-tests.md).
+What differs here:
+
+- The runtime has no `git`. The 14 tests that play the desktop and GitHub
+  with a real repository are skipped there (fixture `needs_git` in
+  `tests/conftest.py`); the `test` job runs them. Without `git` anywhere
+  else they fail.
+- gjs is the runtime's and QuestArc's engine the one the app ships, so
+  the journey tests run what users run. Without the engine they fail
+  (`tests/conftest.py` sets `PENSUM_REQUIRE_ENGINE`).
+- A runner can be slow: wait for the state a test needs
+  (`journey_support.wait_for`), not for a fixed time.

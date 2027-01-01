@@ -1,6 +1,8 @@
 """Shared fixtures: private XDG directories and Super Productivity's own
 test backups (tests/fixtures, from its e2e and validation fixtures)."""
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -11,6 +13,22 @@ import pytest
 sys.path.append(str(Path(__file__).resolve().parents[2] / "phosh-toolkit" / "lib"))
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+# Run inside the built Flatpak (docs/dev-environment.md, "Tests in the
+# shipped runtime"). The app ships QuestArc's engine, so a test that needs
+# it fails there without it instead of being skipped.
+IN_FLATPAK = Path("/.flatpak-info").exists()
+if IN_FLATPAK:
+    os.environ.setdefault("PENSUM_REQUIRE_ENGINE", "1")
+
+
+@pytest.fixture
+def needs_git():
+    """For tests on a real Git repository. Git plays the desktop and GitHub
+    there; the app never runs it, and the GNOME runtime has none. Anywhere
+    else a missing git fails the test."""
+    if IN_FLATPAK and not shutil.which("git"):
+        pytest.skip("needs git, which the GNOME runtime does not have")
 
 
 @pytest.fixture(autouse=True)

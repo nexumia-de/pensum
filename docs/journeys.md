@@ -4,7 +4,7 @@ title: QuestArc's journeys in Day Planner
 description: How Day Planner shows QuestArc's journeys natively - the engine through gjs, the choice records in pluginUserData, setting up a stage's task with its repeat rule, the pages, and how to run it in development.
 tags: [journeys, questarc, game, gjs]
 resource: ../pensum/game/
-generated: { by: claude-code/2.1.318, at: 2026-11-12 }
+generated: { by: claude-code/2.1.358, at: 2027-01-01T18:14:00Z }
 ---
 
 # QuestArc's journeys in Day Planner
@@ -341,7 +341,8 @@ Without it the page says "Journeys Are Not Installed". On the cloud host gjs com
 package or from the GNOME runtime through bwrap ([development environment](dev-environment.md)).
 Tests that need the engine are skipped without it; `scripts/check.sh`, which
 CI runs, fetches the archive the manifest pins, installs gjs and sets
-`PENSUM_REQUIRE_ENGINE=1`, so they must pass there. Screenshots: the
+`PENSUM_REQUIRE_ENGINE=1`, so they must pass there, and so they must [in the
+shipped runtime](dev-environment.md#tests-in-the-shipped-runtime). Screenshots: the
 demo dataset (`PENSUM_DEMO=1`) has "First Things First" in the game at
 its second station with one gap (two on a weekend, so it is still on its way),
 at the moment "sitting down at my desk", with other places around it

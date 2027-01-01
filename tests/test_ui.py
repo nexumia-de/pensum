@@ -17,6 +17,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from journey_support import needs_engine  # noqa: E402
 from pensum import demo, settings  # noqa: E402
 from pensum.store import backup, validate  # noqa: E402
 from pensum.store.dataset import Context  # noqa: E402
@@ -780,11 +781,6 @@ def test_make_a_task_repeat_and_stop_with_undo(app, tmp_path):
     window.flush()
     assert validate.problems(backup.read(window.files.path)) == []
     window.close()
-
-
-needs_engine = pytest.mark.skipif(
-    not os.environ.get("PENSUM_QUESTARC_DIR") and not os.environ.get("PENSUM_REQUIRE_ENGINE"),
-    reason="needs gjs and QuestArc's engine (PENSUM_QUESTARC_DIR, PENSUM_GJS)")
 
 
 def visible(window):
