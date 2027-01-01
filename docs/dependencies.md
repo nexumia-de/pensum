@@ -68,8 +68,8 @@ Pensum's package; its licence text goes to
 |---|---|---|---|
 | `playwright` (npm, `tests/real_app/package.json`) | 1.64.1 | Apache-2.0 | real-app test |
 | Super Productivity Docker image `johannesjo/super-productivity` | the release and digest pinned in `tests/real_app/Dockerfile` | MIT (© 2018 Johannes Millan) | real-app test, CI only |
-| `wsgidav` (PyPI, `tests/real_app/requirements-webdav.txt`) | 4.4.0 | MIT | sync test's WebDAV server |
-| its dependencies: `cheroot` 11.1.2, `jaraco.functools` 4.6.0, `more-itertools` 11.2.1, `defusedxml` 0.7.1, `Jinja2` 3.1.6, `MarkupSafe` 3.0.4, `json5` 0.17.3, `PyYAML` 6.0.3 | as listed | BSD-3-Clause (cheroot), MIT (jaraco.functools, more-itertools, PyYAML), PSF-2.0 (defusedxml), BSD-3-Clause (Jinja2, MarkupSafe), Apache-2.0 (json5) | the same |
+| `wsgidav` (PyPI, `tests/real_app/requirements-webdav.txt`) | 4.4.1 | MIT | sync test's WebDAV server |
+| its dependencies: `cheroot` 11.1.2, `jaraco.functools` 4.6.0, `more-itertools` 11.2.1, `defusedxml` 0.7.1, `Jinja2` 3.1.6, `MarkupSafe` 3.0.4, `json5` 0.18.0, `PyYAML` 6.0.5 | as listed | BSD-3-Clause (cheroot), MIT (jaraco.functools, more-itertools, PyYAML), PSF-2.0 (defusedxml), BSD-3-Clause (Jinja2, MarkupSafe), Apache-2.0 (json5) | the same |
 
 Licences read from each package's `LICENSE` file or licence metadata on
 2026-11-12. None of these is bundled. Dependabot updates them.
