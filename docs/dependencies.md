@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pensum bundles phosh-toolkit's shared package and QuestArc's engine archive; everything else comes from the GNOME runtime. Super Productivity's default values ship as MIT data.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.358, at: 2027-01-01T18:14:00Z }
+generated: { by: claude-code/2.1.358, at: 2027-01-01T21:04:00Z }
 ---
 
 # Rules
@@ -44,6 +44,12 @@ since `v0.22.0` also `closing` (its `free_window()` since `v0.25.0`) and `widget
 ([closed pages](closed-pages.md)),
 since `v0.23.0` `i18n` ([translations](translations.md#phosh-toolkits-texts))
 ([shared code](../../phosh-toolkit/docs/shared-connection.md#used-by)).
+
+Two bots propose a new toolkit tag: the update check for the module,
+Dependabot (weekly) for the workflows in `.github/workflows/`. Dependabot
+skips releases younger than three days by default; `.github/dependabot.yml`
+excludes the toolkit, and only the toolkit, from that wait
+([why](../../phosh-toolkit/docs/dependency-updates.md#dependabots-waiting-time)).
 
 QuestArc's engine ([journeys](journeys.md)): Only `engine.mjs`, `engine-cli.mjs` and `content/` are installed, to
 `/app/share/questarc/`; the runtime's `gjs` runs the engine. The

@@ -1,0 +1,1 @@
+* **Update** (#215): `.github/dependabot.yml` excludes phosh-toolkit from Dependabot's default three-day wait, so the weekly run can propose a fresh toolkit tag for the reusable workflows; third-party actions keep the wait. Not seen in a Dependabot run yet. [Dependencies](../dependencies.md#modules).
