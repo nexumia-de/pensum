@@ -10,6 +10,12 @@ updates:
     groups:
       actions:
         patterns: ['*']
+    # Dependabot skips releases younger than three days by default. The
+    # toolkit is our own and is tagged more often than that, so its
+    # newest tag would wait another week (docs/dependencies.md).
+    cooldown:
+      default-days: 3
+      exclude: ['nexumia-de/phosh-toolkit/*']
   # Playwright and the Super Productivity image of the real-app test.
   - package-ecosystem: npm
     directory: /tests/real_app
