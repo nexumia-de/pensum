@@ -18,6 +18,9 @@ sources:
   - id: pensum-190
     resource: https://github.com/nexumia-de/pensum/issues/190
     title: Pensum, closing a phone-sized window can crash the app
+  - id: pensum-214
+    resource: https://github.com/nexumia-de/pensum/issues/214
+    title: "Pensum, weakref.ref on a widget may be dead while the widget is shown"
 ---
 
 # How they go
@@ -96,6 +99,12 @@ nothing.
   hold the page or its own widget, nor may a handler inside a part the
   page keeps as a plain object (`TaskPart`, `BuildPart`): Python's
   collector does not see those cycles.
+* Never watch a widget with Python's `weakref.ref(widget)`; use
+  `widget.weak_ref()` or `weakly()`. The GNOME 51 runtime's PyGObject drops
+  a widget's Python object as soon as no Python code refers to it, and the
+  reference is dead while the widget is still shown. The drag handlers and
+  `listen()` did that until #214 and worked only because something else
+  held each row and page (`page.rows`, a button's lambda).[^pensum-214]
 * An answer that writes data or settings takes `window.holder()`, not the
   window. If losing the answer would do harm, the work goes through
   `app.under_way.run()`.
@@ -112,10 +121,13 @@ the page is gone.
 
 # Tests
 
+They run on Ubuntu and, in CI, inside the built app
+([tests in the shipped runtime](dev-environment.md#tests-in-the-shipped-runtime)).
+
 `tests/test_closed_pages_ui.py` opens and closes every page and dialog
-class twice and finds no weak reference to it or to a part with Python
-data alive; the dataset is the same before and after, so taking a page
-apart writes nothing. It also covers a page closed while it opens, notes
+class twice and finds no weak reference (`widget.weak_ref()`, see above) to
+it or to a part with Python data alive; the dataset is the same before and
+after, so taking a page apart writes nothing. It also covers a page closed while it opens, notes
 typed right before going back, a send answered late, the row menu that
 moves its own row, and rows replaced while their menu is open.[^pensum-176]
 
@@ -130,6 +142,11 @@ no window and with another one.[^pensum-186] A phone-sized window closed
 right after a switch between the lists and a list checks only the order,
 libadwaita's callback before the split view is freed; the write into freed
 memory itself would show only in valgrind.[^pensum-190]
+
+`tests/test_widget_references_ui.py` takes away what holds a shown row,
+section or page and then drags it or changes the game view; with
+`weakref.ref()` it fails in the runtime and passes on Ubuntu. It emits the
+drag's signals, no pointer moves.[^pensum-214]
 
 `tests/test_send_while_closing_ui.py` runs the application in a process of
 its own (`tests/closing_app.py`), closes or quits it during a slow send or
@@ -146,8 +163,7 @@ Memory of the process from the 5th to the 30th time, demo data, Ubuntu
 | The window opened and closed (#186, measured apart) | 263 → 361 MB | 248 → 251 MB |
 
 Not shown: the sync page's Replace and Choose the Repository dialogs (plain
-dialogs as the tested ones), the memory on the phone, the GTK of the GNOME runtime (the
-tests ran with GTK 4.14.5 and libadwaita 1.5.0), the file choosers of the
+dialogs as the tested ones), the memory on the phone, the file choosers of the
 portal, a send to a real server while the app closes, and whether the phone
 lets the app finish it in the background.
 
@@ -155,3 +171,4 @@ lets the app finish it in the background.
 [^pensum-186]: nexumia-de/pensum#186.
 [^pensum-188]: nexumia-de/pensum#188.
 [^pensum-190]: nexumia-de/pensum#190 and nexumia-de/phosh-toolkit#256.
+[^pensum-214]: nexumia-de/pensum#214, found in nexumia-de/nauta#247.
