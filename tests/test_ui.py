@@ -15,7 +15,7 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 from journey_support import needs_engine  # noqa: E402
 from pensum import demo, settings  # noqa: E402
@@ -1194,13 +1194,20 @@ def test_opening_a_task_focuses_no_text_field(app, tmp_path):
     window.close()
 
 
-def _frames(seconds=0.5):
-    """Run the main loop with its frame clock for a while: GTK moves the
-    focus off a destroyed widget only at the next frame."""
+def _frames(window, seconds=0.5):
+    """Run the main loop for a while and until the window has drawn a
+    frame: GTK moves the focus off a destroyed widget only then, and on a
+    busy machine one stall can use up the time before any frame (#217)."""
+    clock = window.get_frame_clock()
+    drawn = []
+    handler = clock.connect("after-paint", lambda _: drawn.append(True))
+    clock.request_phase(Gdk.FrameClockPhase.AFTER_PAINT)
     end = time.monotonic() + seconds
     ctx = GLib.MainContext.default()
-    while time.monotonic() < end:
+    while time.monotonic() < end or (not drawn and time.monotonic() < end + 10):
         ctx.iteration(False)
+    clock.disconnect(handler)
+    assert drawn, "no frame was drawn"
 
 
 def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
@@ -1220,7 +1227,7 @@ def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
         task["dueDay"] = "2020-01-01"
         overdue.append(task["id"])
     window.changed()
-    _frames()
+    _frames(window)
     page = window.list_page
     first_open = page.open_list.get_first_child().task_id
     adjustment = page.scroller.get_vadjustment()
@@ -1230,7 +1237,7 @@ def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
         row = next(r for r in page.rows if r.task_id == task_id and r.get_parent())
         row.check.grab_focus()
         row.check.set_active(True)
-        _frames()
+        _frames(window)
         assert ds.task(task_id)["isDone"]
         assert not _typing(window)
 
@@ -1246,7 +1253,7 @@ def test_ticking_the_only_overdue_task_focuses_no_text_field(app, tmp_path):
     task = tasks.add_task(ds, "Return the books", today)
     task["dueDay"] = "2020-01-01"
     window.changed()
-    _frames()
+    _frames(window)
     page = window.list_page
     tick(task["id"])
     assert window.get_focus() is None
